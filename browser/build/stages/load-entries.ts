@@ -6,7 +6,7 @@ import type { BuildContext } from '../buildContext'
 
 export function loadEntries(datasetDir: string): { quantities: RawEntry[]; math: RawEntry[] } {
   const load = (file: string) =>
-    yamlLoad(readFileSync(resolve(datasetDir, file), 'utf-8')) as RawEntry[]
+    yamlLoad(readFileSync(resolve(datasetDir, file), 'utf-8'), { json: true }) as RawEntry[]
   return { quantities: load('quantities.yaml'), math: load('math.yaml') }
 }
 

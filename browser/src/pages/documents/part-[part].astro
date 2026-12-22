@@ -134,9 +134,7 @@ const allDocs = getAllDocuments()
             <div class={`p-6 rounded-2xl border ${publisher === 'IEC' ? 'bg-red-50/30 dark:bg-red-950/10 border-red-200/50 dark:border-red-800/30' : 'bg-brand-50/30 dark:bg-brand-950/10 border-brand-200/50 dark:border-brand-800/30'}`}>
               <div class="flex items-start gap-4">
                 <div class="flex-shrink-0">
-                  {publisher === 'IEC'
-                    ? <img src={asset('/img/logo-iec.svg')} alt="IEC" class="h-10 w-auto rounded" />
-                    : <img src={asset('/img/logo-iso.svg')} alt="ISO" class="h-10 w-auto rounded" />}
+                  <span class={`inline-flex h-10 px-2.5 items-center rounded text-xs font-bold tracking-wider ${publisher === 'IEC' ? 'bg-iec-50 dark:bg-iec-950/40 text-iec-600 dark:text-iec-400' : 'bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400'}`}>{publisher}</span>
                 </div>
                 <div class="min-w-0 flex-1">
                   <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">Obtain the Standard</h2>

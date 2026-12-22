@@ -57,7 +57,7 @@ describe('i18n', () => {
       expect(keys).toContain('nav.kinds')
       expect(keys).toContain('page.quantities.title')
       expect(keys).toContain('label.definition')
-      expect(keys).toContain('footer.content')
+      expect(keys).toContain('footer.disclaimer')
     })
 
     it('every key resolves in both languages', () => {
