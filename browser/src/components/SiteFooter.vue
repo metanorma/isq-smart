@@ -11,9 +11,7 @@ import { asset } from '../lib/asset'
         <!-- Brand -->
         <div class="lg:col-span-1">
           <div class="flex items-center gap-2 mb-4">
-            <img :src="asset('/img/logo-iso.svg')" alt="ISO" class="h-6 w-auto rounded opacity-90" />
-            <span class="text-white/30 text-xs">+</span>
-            <img :src="asset('/img/logo-iec.svg')" alt="IEC" class="h-6 w-auto rounded opacity-90" />
+            <span class="text-white/60 text-sm font-semibold tracking-tight">ISQ Browser</span>
           </div>
           <p class="text-xs text-white/40 leading-relaxed max-w-xs" data-i18n="footer.brand_desc">
             ISO 80000 &amp; IEC 80000 — the international standards for quantities, units, and mathematical notation.
@@ -60,8 +58,8 @@ dcterms: urn:iso:std:iso:80000:...</pre>
 
       <!-- Bottom bar -->
       <div class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span class="text-xs text-white/25"><span data-i18n="label.copyright">Content copyright © ISO and IEC. All rights reserved.</span></span>
-        <span class="text-xs text-white/25" data-i18n="footer.info_service">An information service of <a href="https://www.iso.org/committee/46202.html" target="_blank" rel="noopener" class="hover:text-white/50 transition-colors">ISO/TC&nbsp;12</a> &amp; <a href="https://www.iec.ch/dyn/www/f?p=103:7:528830564991517::::FSP_ORG_ID,FSP_LANG_ID:1215,25" target="_blank" rel="noopener" class="hover:text-white/50 transition-colors">IEC/TC&nbsp;25</a>, developed by Ribose.</span>
+        <span class="text-xs text-white/25 text-center sm:text-left" data-i18n="footer.disclaimer">A community contribution designed to assist users of ISO|IEC 80000 — not an official ISO or IEC publication, and not affiliated with or endorsed by ISO or IEC.</span>
+        <a :href="asset('/about') + '#disclaimer'" class="text-xs text-white/30 hover:text-white/60 transition-colors whitespace-nowrap" data-i18n="disclaimer.link">Status &amp; disclaimer</a>
       </div>
     </div>
   </footer>

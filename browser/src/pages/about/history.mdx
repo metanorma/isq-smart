@@ -6,7 +6,6 @@ description: "From the ISO 31 and IEC 60027 predecessors to today's harmonized s
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import SectionHead from '../../components/SectionHead.astro'
 import AboutNav from '../../components/AboutNav.astro'
-import { asset } from '../../lib/asset'
 
 export const timeline = [
   { year: '1950s', label: 'IEC 60027 series begins — letter symbols for electrical technology', publisher: 'IEC', era: 'predecessor' },
@@ -19,11 +18,6 @@ export const timeline = [
   { year: '2022', label: 'Part 6 second edition — adds elementary charge and induced voltage, aligned with redefined SI', publisher: 'IEC' },
   { year: '2025', label: 'Part 13 second edition — new binary prefix definitions (robi, quebi) matching SI prefixes', publisher: 'IEC' },
 ]
-export const publisherLogo = (pub) => {
-  if (pub === 'BIPM') return asset('/img/logo-bipm.svg')
-  if (pub === 'IEC') return asset('/img/logo-iec.svg')
-  return asset('/img/logo-iso.svg')
-}
 
 <div>
   {/* Hero */}
@@ -53,7 +47,7 @@ export const publisherLogo = (pub) => {
             <div class={`relative flex gap-5 ${i === 0 ? 'pb-6' : 'py-6'}`}>
               <div class="relative z-10 flex-shrink-0">
                 <div class={`w-12 h-12 rounded-full border-2 flex items-center justify-center overflow-hidden ${t.highlight ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700' : t.era === 'predecessor' ? 'bg-slate-50 dark:bg-dark-700 border-slate-200 dark:border-dark-600' : t.publisher === 'BIPM' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : t.publisher === 'IEC' ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-200 dark:border-teal-800' : 'bg-brand-50 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800'}`}>
-                  <img src={publisherLogo(t.publisher)} alt={t.publisher} class={`w-6 h-6 object-contain ${t.era === 'predecessor' ? 'opacity-40' : ''}`} />
+                  <span class={`text-[10px] font-bold leading-none text-slate-600 dark:text-slate-300 ${t.era === 'predecessor' ? 'opacity-50' : ''}`}>{t.publisher === 'ISO & IEC' ? 'ISO·IEC' : t.publisher}</span>
                 </div>
               </div>
               <div class={`flex-1 pt-1 min-w-0 ${t.era === 'predecessor' ? 'opacity-50' : ''}`}>

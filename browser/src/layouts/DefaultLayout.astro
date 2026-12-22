@@ -10,6 +10,7 @@ import SearchHint from '../components/SearchHint.vue'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import MobileNav from '../components/MobileNav.vue'
+import DisclaimerNotice from '../components/DisclaimerNotice.astro'
 import { coreLinks, secondaryEntries, navLinks, isActive, isNavGroup } from '../lib/nav'
 import type { NavEntry } from '../lib/nav'
 
@@ -20,6 +21,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
 <BaseLayout title={Astro.props.title} titleKey={Astro.props.titleKey} description={Astro.props.description} isErrorPage={Astro.props.isErrorPage}>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium">Skip to content</a>
   <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-dark-950 transition-colors">
+    <DisclaimerNotice />
     <header class="sticky top-0 z-40 border-b bg-white dark:bg-dark-900 border-slate-200/60 dark:border-dark-600/60">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center h-14 gap-5">

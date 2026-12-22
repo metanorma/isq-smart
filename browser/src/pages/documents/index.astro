@@ -137,11 +137,7 @@ const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
               ? 'bg-iec-50 dark:bg-iec-950/50 border border-iec-200/60 dark:border-iec-800/40'
               : 'bg-brand-50 dark:bg-brand-950/50 border border-brand-200/60 dark:border-brand-800/40'}`}
             >
-              <img
-                src={asset(doc.publisher === 'IEC' ? '/img/logo-iec.svg' : '/img/logo-iso.svg')}
-                alt={doc.publisher}
-                class="h-5 w-auto"
-              />
+              <span class={`text-[10px] font-bold tracking-tight ${doc.publisher === 'IEC' ? 'text-iec-600 dark:text-iec-400' : 'text-brand-600 dark:text-brand-400'}`}>{doc.publisher}</span>
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2">

@@ -84,8 +84,6 @@ export const messages = {
       "related": "Related",
       "download_rdf": "Download RDF",
       "citation": "Citation",
-      "provided_by": "Provided by",
-      "copyright": "Content copyright © ISO and IEC. All rights reserved.",
       "identifier": "ISQ Identifiers",
       "unit_not_found": "Unit Not Found",
       "iso_urn": "ISO URN",
@@ -205,7 +203,7 @@ export const messages = {
       "presentations": {
         "browser_title": "Presentations — ISQ Browser",
         "title": "Presentations",
-        "intro": "Talks about the ISQ Browser and the ISO 80000 & IEC 80000 information service — slides you can open right here, and downloadable PDFs. Feel free to reuse them.",
+        "intro": "Talks about the ISQ Browser — the ISO 80000 & IEC 80000 dataset, the SMART ontology, and the measurement framework. Slides you can open right here, and downloadable PDFs. Feel free to reuse them.",
         "open_slides": "Open slides",
         "download_pdf": "Download PDF"
       },
@@ -441,8 +439,14 @@ export const messages = {
       "normative": "Normative",
       "reference": "Reference"
     },
+    "disclaimer": {
+      "link": "Status & disclaimer"
+    },
+    "notice": {
+      "independent": "<strong>Community contribution.</strong> The ISQ Browser is a community contribution designed to assist users of ISO|IEC 80000. It is not an official ISO or IEC publication, and is not affiliated with, endorsed by, or approved by ISO or IEC. No licensing agreement with ISO or IEC is in place."
+    },
     "footer": {
-      "content": "Content copyright © ISO and IEC. All rights reserved.",
+      "disclaimer": "A community contribution designed to assist users of ISO|IEC 80000 — not an official ISO or IEC publication, and not affiliated with or endorsed by ISO or IEC.",
       "brand_desc": "ISO 80000 & IEC 80000 — the international standards for quantities, units, and mathematical notation.",
       "browse": "Browse",
       "linked_data": "Linked Data",
@@ -455,8 +459,7 @@ export const messages = {
       "api_reference": "API & Reference",
       "presentations": "Presentations",
       "urn_identifiers": "ISO-IEC URN identifiers",
-      "jsonld_rdf": "JSON-LD + RDF/Turtle vocabulary",
-      "info_service": "An information service of ISO/TC 12 & IEC/TC 25, developed by Ribose."
+      "jsonld_rdf": "JSON-LD + RDF/Turtle vocabulary"
     },
     "home": {
       "hero_title": "International System of Quantities",
@@ -582,8 +585,6 @@ export const messages = {
       "related": "Associés",
       "download_rdf": "Télécharger RDF",
       "citation": "Citation",
-      "provided_by": "Fourni par",
-      "copyright": "Contenu copyright © ISO et CEI. Tous droits réservés.",
       "identifier": "Identifiants ISQ",
       "unit_not_found": "Unité introuvable",
       "iso_urn": "URN ISO",
@@ -703,7 +704,7 @@ export const messages = {
       "presentations": {
         "browser_title": "Présentations — Navigateur ISQ",
         "title": "Présentations",
-        "intro": "Présentations sur le Navigateur ISQ et le service d'information ISO 80000 et CEI 80000 — diapositives ouvrables ici même, et PDF téléchargeables. Libres à réutiliser.",
+        "intro": "Présentations sur le Navigateur ISQ — le jeu de données ISO 80000 & CEI 80000, l'ontologie SMART et le cadre de mesure. Diapositives ouvrables ici même, et PDF téléchargeables. Libres à réutiliser.",
         "open_slides": "Ouvrir les diapositives",
         "download_pdf": "Télécharger le PDF"
       },
@@ -916,8 +917,14 @@ export const messages = {
       "normative": "Normatif",
       "reference": "Référence"
     },
+    "disclaimer": {
+      "link": "Statut et avertissement"
+    },
+    "notice": {
+      "independent": "<strong>Contribution communautaire.</strong> Le Navigateur ISQ est une contribution communautaire conçue pour aider les utilisateurs de ISO|CEI 80000. Ce n'est pas une publication officielle de l'ISO ou de la CEI, et il n'est pas affilié à, ni approuvé par, l'ISO ou la CEI. Aucun accord de licence n'est en place avec l'ISO ou la CEI."
+    },
     "footer": {
-      "content": "Contenu copyright © ISO et CEI. Tous droits réservés.",
+      "disclaimer": "Une contribution communautaire conçue pour aider les utilisateurs de ISO|CEI 80000 — pas une publication officielle de l'ISO ou de la CEI, et sans affiliation ni approbation de l'ISO ou de la CEI.",
       "brand_desc": "ISO 80000 & CEI 80000 — les normes internationales pour les grandeurs, unités et notation mathématique.",
       "browse": "Parcourir",
       "linked_data": "Données liées",
@@ -930,8 +937,7 @@ export const messages = {
       "api_reference": "API et référence",
       "presentations": "Présentations",
       "urn_identifiers": "Identifiants URN ISO-CEI",
-      "jsonld_rdf": "Vocabulaire JSON-LD + RDF/Turtle",
-      "info_service": "Un service d'information de l'ISO/TC 12 et de la CEI/TC 25, développé par Ribose."
+      "jsonld_rdf": "Vocabulaire JSON-LD + RDF/Turtle"
     },
     "home": {
       "hero_title": "Système international des grandeurs",

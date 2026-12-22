@@ -14,9 +14,9 @@ export const presentations: Presentation[] = [
   {
     slug: 'isq-tc12',
     title: 'ISQ in SMART',
-    venue: 'ISO/TC 12',
+    venue: 'Community contribution',
     date: 'November 2026',
-    summary: 'The International System of Quantities as an information service — the dataset, the SMART ontology, the measurement hierarchy, and the measurement intake contract.',
+    summary: 'The International System of Quantities as linked data — the dataset, the SMART ontology, the measurement hierarchy, and the measurement intake contract.',
     slides: '/deck/isq-tc12.html',
     pdf: '/deck/isq-tc12.pdf',
     pdfSize: '14 MB',
