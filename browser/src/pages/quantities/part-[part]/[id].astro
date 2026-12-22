@@ -43,7 +43,7 @@ export async function getStaticPaths() {
     // Deduplicate by entry ID — keep last (latest edition) when multiple editions exist
     const byId = new Map<string, Entry>()
     for (const entry of data.entries) byId.set(entry.id, entry)
-    for (const [id, entry] of byId) {
+    for (const [id] of byId) {
       paths.push({
         params: { part: p.partKey, id },
         props: {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { Entry, PartMeta, QuantityEntry, MathEntry } from '../types'
+import type { PartMeta, QuantityEntry, MathEntry } from '../types'
 import {
   resolveEntryDetailView,
   stripStem,

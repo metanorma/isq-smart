@@ -1,6 +1,5 @@
 ---
 import DefaultLayout from '../layouts/DefaultLayout.astro'
-import IsqLogo from '../components/IsqLogo.vue'
 import RecentEntries from '../components/RecentEntries.vue'
 import { getDomains, getPartsByDomain, partUrl, entryUrl } from '../data/PartRegistry'
 import { partEntryCount, isBilingual } from '../data/index'
@@ -8,7 +7,7 @@ import { publicationDocuments } from '../data/generated/iso80000'
 import { units, dimensions } from '../data/generated/unitsdb'
 import { quantitiesIndex } from '../data/generated/domain-index'
 import { generateIndexJsonLd } from '../data/serialization'
-import { accentGradient, accentColors, neonColors } from '../composables/useAccent'
+import { accentGradient, neonColors } from '../composables/useAccent'
 import { asset } from '../lib/asset'
 
 
@@ -136,7 +135,7 @@ const marqueeItems = quantitiesIndex.slice(0, 80).map(e => ({ text: e.t, sym: e.
         <!-- Symbol marquee -->
         <div class="hero-marquee mt-10 overflow-hidden">
           <div class="hero-marquee-track">
-            {[0, 1].map(pass => marqueeItems.map((item, i) => (
+            {[0, 1].map(() => marqueeItems.map(item => (
               <span class="inline-flex items-center gap-2 text-xs text-brand-300/30 whitespace-nowrap">
                 {item.sym && <span class="font-mono text-brand-400/25">{item.sym}</span>}
                 <span>{item.text}</span>

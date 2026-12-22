@@ -34,10 +34,6 @@ function prefixFor(qname: string): string {
   return qname.split(':')[0]
 }
 
-function localFor(qname: string): string {
-  return qname.split(':').slice(1).join(':')
-}
-
 function nsUri(prefix: string): string {
   return ontologyPrefixes.find((p: { prefix: string }) => p.prefix === prefix)?.uri || ''
 }

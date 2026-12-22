@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import type { Entry } from '../data/types'
 import { entryUrl } from '../data/PartRegistry'
 

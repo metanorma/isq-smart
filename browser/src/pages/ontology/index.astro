@@ -22,10 +22,8 @@ const dtPropCount = allEntities.filter(e => e.type === 'datatypeProperty').lengt
 const annPropCount = allEntities.filter(e => e.type === 'annotationProperty').length
 const totalPropCount = objPropCount + dtPropCount + annPropCount
 const conceptCount = allEntities.filter(e => e.type === 'concept').length
-const conceptSchemeCount = allEntities.filter(e => e.type === 'conceptScheme').length
 const shapeCount = allEntities.filter(e => e.type === 'shape').length
 const individualCount = allEntities.filter(e => e.type === 'individual').length
-const ontologyCount = allEntities.filter(e => e.type === 'ontology').length
 
 // Ontology structure
 const primaryQname = Object.keys(ontologyImportChain)[0]

@@ -1,4 +1,3 @@
-import type { Entry, Lang } from './types'
 import { EntryNameResolver } from './EntryNameResolver'
 import { EntryTextRenderer } from './EntryTextRenderer'
 import { EntryUnitResolver } from './EntryUnitResolver'
