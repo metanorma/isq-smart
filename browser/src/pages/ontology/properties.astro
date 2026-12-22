@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
-import { ontologyEntities, ontologyTypeMeta } from '../../data/generated/ontology'
+import { ontologyEntities } from '../../data/generated/ontology'
 
 interface Entity {
   uri: string
@@ -17,7 +17,6 @@ interface Entity {
 }
 
 const allEntities = ontologyEntities as readonly Entity[]
-const typeMeta = ontologyTypeMeta as Record<string, { label: string; color: string; colorDot: string }>
 
 const objProps = allEntities.filter(e => e.type === 'objectProperty')
 const dtProps = allEntities.filter(e => e.type === 'datatypeProperty')

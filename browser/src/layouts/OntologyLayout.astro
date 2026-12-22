@@ -3,7 +3,6 @@ import DefaultLayout from './DefaultLayout.astro'
 import OntologySidebar from '../components/OntologySidebar.vue'
 import { ontologyEntities } from '../data/generated/ontology'
 import { buildOntologyTree } from '../data/ontology/OntologyTree'
-import { asset } from '../lib/asset'
 
 interface Props {
   title: string
@@ -12,7 +11,6 @@ interface Props {
 
 const { title, description } = Astro.props
 const tree = buildOntologyTree(ontologyEntities as any)
-const pathname = Astro.url.pathname
 ---
 
 <DefaultLayout title={title} description={description}>

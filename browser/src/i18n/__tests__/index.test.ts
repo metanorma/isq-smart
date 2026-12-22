@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { t, tMap, getLangFromPath, allKeys } from '../index'
-import type { Lang } from '../index'
 
 describe('i18n', () => {
   describe('t() translation function', () => {

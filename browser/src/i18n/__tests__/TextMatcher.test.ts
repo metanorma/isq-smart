@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { TextMatcher, buildTextMatcher } from '../TextMatcher'
+import { buildTextMatcher } from '../TextMatcher'
 import { ENG, FRA } from '../Language'
 
 describe('TextMatcher', () => {

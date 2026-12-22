@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { coreLinks, secondaryEntries, navLinks, isActive, isNavGroup } from '../nav'
-import type { NavEntry, NavGroup, NavLink } from '../nav'
+import type { NavEntry, NavGroup } from '../nav'
 
 describe('nav link arrays', () => {
   it('coreLinks contains math, quantities, kinds, units, dimensions', () => {

@@ -2,7 +2,7 @@
 import OntologyLayout from '../../layouts/OntologyLayout.astro'
 import { asset } from '../../lib/asset'
 import OntologyLink from '../../components/OntologyLink.astro'
-import { ontologyEntities, ontologyTypeMeta, ontologyPrefixes, ontologyNamespaces, ontologyImportChain } from '../../data/generated/ontology'
+import { ontologyEntities, ontologyTypeMeta, ontologyNamespaces } from '../../data/generated/ontology'
 import { resolveOntologyEntityView, type OntologyEntityData } from '../../data/ontologyViewModel'
 import { toTurtle, toJsonLd } from '../../lib/rdf'
 
@@ -26,12 +26,6 @@ const allEntities = ontologyEntities as readonly Entity[]
 const typeMeta = ontologyTypeMeta as Record<string, { label: string; color: string; colorDot: string }>
 
 const entity = allEntities.find(e => e.slug === slug)
-
-function badgeColor(e: Entity) {
-  if (e.ontology === 'smart') return 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400'
-  if (e.ontology === 'isq') return 'bg-brand-50 text-brand-600 dark:bg-brand-900/40 dark:text-brand-400'
-  return 'bg-slate-100 text-slate-600 dark:bg-dark-700 dark:text-slate-400'
-}
 
 // Resolve all derived views via the indexed view model
 const view = entity ? resolveOntologyEntityView(entity, allEntities) : null
@@ -349,7 +343,7 @@ function truncate(s: string, n: number) {
                               </tr>
                             </thead>
                             <tbody>
-                              {s.constraints.map((c, i) => (
+                              {s.constraints.map(c => (
                                 <tr class="border-b border-slate-100 dark:border-dark-700/60 last:border-0">
                                   <td class="px-3 py-1.5">
                                     <OntologyLink qname={c.path} spanClass="font-mono" />
@@ -487,7 +481,7 @@ function truncate(s: string, n: number) {
                         </tr>
                       </thead>
                       <tbody>
-                        {entity.constraints.map((c, i) => (
+                        {entity.constraints.map(c => (
                           <tr class="border-b last:border-b-0">
                             <td class="py-2 px-3">
                               <OntologyLink qname={c.path} spanClass="text-gray-700" />

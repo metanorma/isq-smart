@@ -47,6 +47,9 @@ jobs:
       - name: Type check
         run: cd browser && npx astro check
 
+      - name: Test
+        run: cd browser && npm test
+
       - uses: actions/upload-artifact@v7
         with:
           name: dist
