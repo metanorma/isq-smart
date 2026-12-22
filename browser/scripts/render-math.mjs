@@ -65,7 +65,7 @@ const exprs = new Set()
 
 for (const path of [quantitiesPath, mathPath]) {
   if (!existsSync(path)) continue
-  const data = yamlLoad(readFileSync(path, 'utf-8'))
+  const data = yamlLoad(readFileSync(path, 'utf-8'), { json: true })
   for (const entry of data) collectFromEntry(entry, exprs)
 }
 
