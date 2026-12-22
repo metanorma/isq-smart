@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Purpose
 
-This repo produces the **ISQ Browser** — a static SPA for browsing the ISO 80000 & IEC 80000 series of quantities, units, and mathematical notation.
+This repo produces the **ISQ Browser** — a static site for browsing the ISO 80000 & IEC 80000 series of quantities, units, and mathematical notation.
 
 ## Naming Convention: ISO 80000 & IEC 80000
 
@@ -27,17 +27,34 @@ The Ruby gems live in their own repositories:
 
 | Directory | Description |
 |---|---|
-| `browser/` | Astro 7 + Vue 3 (islands) + TypeScript + Tailwind CSS v4 static site. Vite plugins generate data at build time |
+| `browser/` | Astro 7 + Vue 3 (islands) + TypeScript + Tailwind CSS v4 static site |
+| `browser/build/` | Build-time data pipeline: the two Vite plugins and their `stages/` |
+| `browser/public/ontologies/` | ISQ domain ontology layer (`isq.ttl`, shapes, examples) |
+| `browser/public/exports/` | Pre-generated RDF downloads (TTL/JSON-LD) |
 | `bin/` | Dev scripts: `bin/check` (astro check), `bin/dev`, `bin/build` |
+| `docs/adr/` | Architecture decision records (e.g. Pendrill concept hierarchy) |
 
 ## Commands
 
+Run from `browser/` (CI uses Node 24):
+
 ```bash
-cd browser && npm run dev          # Astro dev server → http://localhost:4321
-cd browser && npm run build        # astro build
-cd browser && npm run build:check  # astro build && astro check
-bin/check                          # Type check (astro check)
+npm run dev          # Astro dev server → http://localhost:4321
+npm run build        # astro build → browser/dist/
+npm run build:check  # astro build && astro check
+npm test             # vitest run (57 files / 609 tests)
+npx vitest run src/data/__tests__/urn.test.ts    # single test file
+npx vitest run -t "some test name"               # single test by name
+bin/check            # from repo root: astro check (type check)
 ```
+
+`npm run dev` / `npm run build` automatically run two npm pre-scripts:
+- `scripts/generate-messages.mjs` compiles `src/i18n/messages.yaml` → `src/i18n/messages.ts`. Edit the YAML, never the generated TS.
+- `scripts/render-math.mjs` pre-renders AsciiMath formulas from the YAML dataset to MathML/LaTeX in `src/data/generated/math-cache.json` (skipped when newer than sources).
+
+Tests use Vitest + happy-dom (`browser/vitest.config.ts`) and cover `src/**/__tests__/*.test.ts` and `build/__tests__/*.test.ts`.
+
+CI: `.github/workflows/build.yml` checks out the three data repos, runs `npm ci`, `npx astro check`, `npm run build`; `deploy.yml` publishes `browser/dist/` to GitHub Pages on push to `main`.
 
 ## External Data Repos
 
@@ -45,36 +62,39 @@ The browser reads raw data files from three GitHub repos at build time. Clone or
 
 ```bash
 cd isq-smart
-git clone https://github.com/metanorma/iso-iec-80000.git    # YAML source data
+git clone https://github.com/metanorma/iso-iec-80000.git    # YAML source data (private)
 git clone https://github.com/unitsml/unitsdb.git             # UnitsML units/dimensions
 git clone https://github.com/metanorma/sdu-smart.git         # SmartSDU TTL (ontology browser)
 ```
 
 Paths are configurable via env vars (defaults assume these directories exist at repo root):
 
-| Env var | Default | Source |
-|---|---|---|
-| `ISO_80000_DIR` | `iso-iec-80000` | `metanorma/iso-iec-80000` |
-| `UNITSDB_DIR` | `unitsdb` | `unitsml/unitsdb` |
-| `SDU_SMART_DIR` | `sdu-smart` | `metanorma/sdu-smart` |
+| Env var | Default | Source | Read from |
+|---|---|---|---|
+| `ISO_80000_DIR` | `iso-iec-80000` | `metanorma/iso-iec-80000` | `sources/dataset/*.yaml` |
+| `UNITSDB_DIR` | `unitsdb` | `unitsml/unitsdb` | `*.yaml` |
+| `SDU_SMART_DIR` | `sdu-smart` | `metanorma/sdu-smart` | `reference-docs/.../information_model/` |
 
-CI (GHA) checks out all three repos as workspace subdirectories automatically.
+CI checks out all three repos as workspace subdirectories (sdu-smart is sparse-checked to `reference-docs`).
+
+**Read-only consumer rule:** these three repos are immutable inputs. Never modify them and never propose PRs to them. Any ontology term, class, or property this site needs is modelled in this repo's own layer: `browser/public/ontologies/isq.ttl` (plus `isq.shacl.ttl`, `isq-examples.ttl`), subclassing or referencing upstream terms.
 
 ## Browser Architecture
 
-- **Framework**: Astro 7 with file-based routing. Vue 3 components used as hydrated islands for interactive parts only.
-- **Build-time data pipeline**: Two Vite plugins (`yaml-data`, `ontology-data`) read YAML/Turtle sources and generate ~40 TypeScript modules into `src/data/generated/`
-- **Pages**: Native `.astro` templates with data fetched in frontmatter. Dynamic routes use `getStaticPaths()`. Vue islands hydrate with `client:load`, `client:idle`, or `client:visible` directives.
-- **Routing**: File-based — each `.astro` file in `src/pages/` maps to a URL. No client-side router (MPA model).
-
-### Data flow
-
-- YAML sources (`iso-iec-80000/sources/dataset/*.yaml`) → Vite `yaml-data` plugin → TypeScript modules
-- SmartSDU Turtle files (`sdu-smart/reference-docs/`) + ISO 80000 Turtle files (`public/ontologies/`) → Vite `ontology-data` plugin → ontology browser data
-- UnitsML YAML files (`unitsdb/*.yaml`) → Vite `yaml-data` plugin → units and dimensions pages
-- Astro pages fetch data in frontmatter at build time → static HTML output
-- Vue islands receive data as props, hydrate client-side for interactivity
+- **Framework**: Astro 7 with static output and file-based routing in `src/pages/` — `.astro` pages and some `.mdx` prose pages. No client-side router. Vue 3 components are hydrated islands for interactive parts only; plain `.astro` markup ships no JS.
+- **Base path**: `base: '/isq-smart/'` in `astro.config.ts` (GitHub Pages). Build internal links with `asset()` from `src/lib/PathResolver.ts`; never hardcode root-relative paths. `src/site.config.ts` is the single source for `SITE_URL` and `EXCLUDED_PARTS` (parts omitted from build and runtime).
+- **Build-time data pipeline**: `browser/build/` has two Vite plugins sharing one `BuildContext` (`build/buildContext.ts`):
+  - `yaml-data-plugin.ts` runs the ordered stages in `build/stages/` (load-entries, parts, units, dimensions, xrefs, documents, kinds, hierarchy, entities, concept-links) over the YAML datasets.
+  - `ontology-data-plugin.ts` + `ontology-extract.ts` parse the Turtle files (sdu-smart core ontology, SHACL shapes, taxonomies, plus `public/ontologies/isq*.ttl`) with n3.
+  Both write TypeScript modules into `src/data/generated/` (gitignored, ~50 modules): regenerated on every build, cached in dev after first run. Astro pages read them in frontmatter at build time → static HTML.
+- **Data layer**: `src/data/` holds runtime models over the generated modules (`PartRegistry`, `EntryModel`, `DataLoader`, `ontologyConfig`, `ontologyViewModel`, serializers, `urn`). `src/lib/` holds cross-cutting helpers (nav, search, accents, RDF/Turtle writing).
+- **Ontology**: two layers — SmartSDU core (`smart:` prefix, from sdu-smart TTL) and the ISQ domain (`isq:`, from `public/ontologies/isq.ttl`). `src/data/ontologyConfig.ts` is the single source of truth for namespaces and class/property qnames; `src/composables/useOntology.ts` provides qname lookup; `OntologyPanelLayout.vue` renders the shared panels. Concept model: `docs/adr/001-pendrill-concept-hierarchy.md`.
+- **i18n (EN/FR)**: UI strings live in `src/i18n/messages.yaml` (compiled to `messages.ts`). Markup marks translatable text with `data-i18n="key"` (also `data-i18n-html`, `data-i18n-placeholder`); the client `DomTranslator` (`src/i18n/client.ts`) swaps text at runtime. Server-side helpers `t()`/`tMap()` are in `src/i18n/index.ts`. Dataset entries carry `en`/`fr` text directly.
+- **Navigation / routes**: `src/lib/nav.ts` defines the header — core links (`Quantities`, `Math`, `Units`) plus an `Explore` group with `Learn` and `Services` sections. Main routes: `/quantities`, `/kinds`, `/math`, `/units`, `/dimensions`, `/ontology`, `/documents`, `/presentations`, `/methodology`, `/about`, `/reference`, `/terminology`.
 
 ### RDF exports
 
-The `rake export:all` task in the isq gem generates static RDF files (TTL/JSON-LD) served from `public/exports/`. These are **downloadable files only** — the browser does not consume them at build or runtime. JSON-LD/Turtle downloads on entry pages are generated client-side.
+Two mechanisms:
+
+- `*.jsonld.ts` / `*.ttl.ts` endpoint files next to page routes (e.g. `quantities/part-[part]/[id].jsonld.ts`, `ontology/full.ttl.ts`) emit per-entry JSON-LD and Turtle at build time. Helpers: `src/data/TurtleSerializer.ts`, `JsonLdSerializer.ts`, `src/lib/rdf.ts`, `turtle-writer.ts`.
+- `public/exports/` holds pre-generated RDF files produced by the `rake export:all` task in the isq gem. These are **downloadable files only** — the browser does not consume them at build or runtime.
