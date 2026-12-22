@@ -11,6 +11,7 @@ export interface DesignationLang {
   noun?: string
   gender?: string
   adj?: string
+  grammar?: { gender?: string[] }
 }
 
 export interface Designation {

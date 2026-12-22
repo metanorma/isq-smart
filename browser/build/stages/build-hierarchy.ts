@@ -87,7 +87,7 @@ export function buildHierarchy(
     }
   }
 
-  const hierarchy: ConceptHierarchy = {}
+  const hierarchy: Record<string, HierarchyEntry> = {}
   for (const [id, { broader, narrower }] of adjacency) {
     const entry: HierarchyEntry = {
       broader: [...broader].sort(),

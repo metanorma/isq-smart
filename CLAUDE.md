@@ -31,7 +31,7 @@ The Ruby gems live in their own repositories:
 | `browser/build/` | Build-time data pipeline: the two Vite plugins and their `stages/` |
 | `browser/public/ontologies/` | ISQ domain ontology layer (`isq.ttl`, shapes, examples) |
 | `browser/public/exports/` | Pre-generated RDF downloads (TTL/JSON-LD) |
-| `bin/` | Dev scripts: `bin/check` (astro check), `bin/dev`, `bin/build` |
+| `bin/` | Dev scripts: `bin/check` (type check), `bin/dev`, `bin/build` |
 | `docs/adr/` | Architecture decision records (e.g. Pendrill concept hierarchy) |
 
 ## Commands
@@ -41,11 +41,12 @@ Run from `browser/` (CI uses Node 24):
 ```bash
 npm run dev          # Astro dev server → http://localhost:4321
 npm run build        # astro build → browser/dist/
-npm run build:check  # astro build && astro check
-npm test             # vitest run (57 files / 609 tests)
+npm run build:check  # astro build && tsc type check
+npm run check        # astro sync && tsc --noEmit --runExternalCode
+npm test             # vitest run (58 files / 613 tests)
 npx vitest run src/data/__tests__/urn.test.ts    # single test file
 npx vitest run -t "some test name"               # single test by name
-bin/check            # from repo root: astro check (type check)
+bin/check            # from repo root: type check (astro sync + tsc)
 ```
 
 `npm run dev` / `npm run build` automatically run two npm pre-scripts:

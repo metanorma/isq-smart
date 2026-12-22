@@ -4,5 +4,11 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": [".astro/types.d.ts", "src/**/*", "astro.config.ts"],
-  "exclude": ["dist", "node_modules", "build", "src/data/generated"]
+  "exclude": ["dist", "node_modules", "build", "src/data/generated"],
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
 }

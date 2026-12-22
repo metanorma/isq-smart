@@ -444,8 +444,9 @@ describe('buildDimensions', () => {
 
         const result = buildDimensions(isoUnits, emptyDir, makeCtx(), emptyDir)
 
-        // Returns the same units unchanged
-        expect(result).toBe(isoUnits)
+        // Returns the same units unchanged alongside empty dimensions
+        expect(result.isoUnits).toBe(isoUnits)
+        expect(result.physicalDimensions).toEqual([])
         expect(isoUnits[0]!.dimensionRef).toBeUndefined()
 
         const content = readFileSync(resolve(emptyDir, 'physical-dimensions.ts'), 'utf-8')

@@ -48,7 +48,7 @@ export function buildDimensions(
 
   if (!existsSync(unitsmlDimsPath) || !existsSync(unitsmlQuantitiesPath)) {
     writeFileSync(resolve(generatedDir, 'physical-dimensions.ts'), 'export const physicalDimensions = []\n')
-    return isoUnits
+    return { isoUnits, physicalDimensions: [] }
   }
 
   const dimsData = yamlLoad(readFileSync(unitsmlDimsPath, 'utf-8')) as DimensionsYaml
