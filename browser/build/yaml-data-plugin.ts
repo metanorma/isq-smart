@@ -18,6 +18,7 @@ import { buildConceptLinks } from './stages/build-concept-links'
 
 export function yamlDataPlugin(paths: BuildPaths): Plugin {
   const { sourcesDir, generatedDir, unitsdbDir } = paths
+  let buildGeneration: Promise<void> | null = null
 
   async function generateFiles() {
     const raw = loadEntries(paths.datasetDir)
@@ -76,9 +77,11 @@ export function yamlDataPlugin(paths: BuildPaths): Plugin {
         return
       }
 
-      console.log('[yaml-data] Generating data files...')
-      await generateFiles()
-      console.log('[yaml-data] Done')
+      if (!buildGeneration) {
+        console.log('[yaml-data] Generating data files...')
+        buildGeneration = generateFiles().then(() => console.log('[yaml-data] Done'))
+      }
+      await buildGeneration
     },
   }
 }

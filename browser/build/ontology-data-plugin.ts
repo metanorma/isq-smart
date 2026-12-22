@@ -17,6 +17,7 @@ import { externalMeta } from './external-vocabulary'
 
 export function ontologyDataPlugin(paths: BuildPaths): Plugin {
   const { ontologySrcDir: ontoDir, ontologyRefDir: refDir, generatedDir: genDir } = paths
+  let buildGenerated = false
 
   function generateOntologyData() {
     // ── Collect TTL file paths ──
@@ -90,8 +91,11 @@ export function ontologyDataPlugin(paths: BuildPaths): Plugin {
         return
       }
 
+      if (isBuild && buildGenerated) return
+
       console.log('[ontology-data] Generating ontology data...')
       generateOntologyData()
+      buildGenerated = true
       console.log('[ontology-data] Done')
     },
   }
