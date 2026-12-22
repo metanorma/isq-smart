@@ -49,14 +49,15 @@ git clone https://github.com/metanorma/sdu-smart.git         # SmartSDU TTL (ont
 |---------|-------------|
 | `npm run dev` | Start Astro dev server with HMR |
 | `npm run build` | Production build to `dist/` |
-| `npm run build:check` | Build + `astro check` type-checking |
+| `npm run build:check` | Build + `tsc` type-checking |
+| `npm run check` | Type-check only (`astro sync` + `tsc --noEmit --runExternalCode`) |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run Vitest unit tests |
 
 For type-checking alone:
 
 ```bash
-npx astro check
+npm run check
 ```
 
 ## Architecture

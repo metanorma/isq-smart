@@ -45,7 +45,7 @@ jobs:
         run: cd browser && npm run build
 
       - name: Type check
-        run: cd browser && npx astro check
+        run: cd browser && npm run check
 
       - name: Test
         run: cd browser && npm test

@@ -1,41 +1,12 @@
 // Pure logic extracted from ontology-data-plugin.ts for testability.
 // All functions are side-effect free (no file I/O) unless they take an n3 Store.
 
-import { Store } from 'n3'
+import type { Quad, Store, Term } from 'n3'
 import type { ExternalMetaEntry } from './external-vocabulary'
 
-// ── n3 library type shims (n3 ships without TypeScript declarations) ──
-
-/** Minimal RDF term interface matching n3/lib/Term.js */
-export interface RdfTerm {
-  termType: 'NamedNode' | 'Literal' | 'BlankNode' | 'Variable' | 'DefaultGraph'
-  value: string
-  /** Present on Literal terms — the literal's datatype IRI */
-  datatype?: { value: string } | null
-}
-
-/** Minimal RDF quad interface matching n3/lib/Quad.js */
-export interface RdfQuad {
-  subject: RdfTerm
-  predicate: RdfTerm
-  object: RdfTerm
-  graph: RdfTerm
-}
-
-/** Subset of n3 Store API used by classification logic */
-export interface RdfStore {
-  getQuads(
-    subject: string | RdfTerm | null,
-    predicate: string | null,
-    object: string | null,
-    graph: string | null,
-  ): RdfQuad[]
-  getObjects(
-    subject: string | RdfTerm,
-    predicate: string,
-    graph: string | null,
-  ): RdfTerm[]
-}
+export type RdfTerm = Term
+export type RdfQuad = Quad
+export type RdfStore = Pick<Store, 'getQuads' | 'getObjects'>
 
 // ── Entity type definitions ──
 
@@ -279,6 +250,7 @@ export function classifyEntities(
       altLabel: altLabel || undefined,
       seeAlso: seeAlso.length ? seeAlso : undefined,
       ontology,
+      type: 'external',
     }
 
     if (types.includes(OWL + 'Ontology')) {
