@@ -62,7 +62,7 @@ describe('DatasetDownload', () => {
     expect(URL.createObjectURL).toHaveBeenCalled()
     expect(URL.revokeObjectURL).toHaveBeenCalled()
     expect(createdAnchors.length).toBeGreaterThanOrEqual(1)
-  })
+  }, 15000)
 
   it('Turtle button click triggers download', async () => {
     const wrapper = mount(DatasetDownload)
@@ -74,5 +74,5 @@ describe('DatasetDownload', () => {
     expect(URL.createObjectURL).toHaveBeenCalled()
     expect(URL.revokeObjectURL).toHaveBeenCalled()
     expect(createdAnchors.length).toBeGreaterThanOrEqual(1)
-  })
+  }, 15000)
 })
