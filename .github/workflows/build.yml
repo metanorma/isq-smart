@@ -41,11 +41,11 @@ jobs:
       - name: Install dependencies
         run: cd browser && npm ci
 
-      - name: Type check
-        run: cd browser && npx astro check
-
       - name: Build
         run: cd browser && npm run build
+
+      - name: Type check
+        run: cd browser && npx astro check
 
       - uses: actions/upload-artifact@v7
         with:
