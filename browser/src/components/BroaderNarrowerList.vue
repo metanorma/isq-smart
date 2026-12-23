@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HierarchyEntry } from '../data/ontology'
 import { asset } from '../lib/asset'
 
 interface LinkedNode {
@@ -10,34 +9,12 @@ interface LinkedNode {
 }
 
 const props = defineProps<{
-  entryId: string
-  hierarchy?: Record<string, HierarchyEntry>
-  resolveLabel?: (id: string) => string | undefined
+  broader?: LinkedNode[]
+  narrower?: LinkedNode[]
 }>()
 
-const broader = computed<LinkedNode[]>(() => {
-  const node = props.hierarchy?.[props.entryId]
-  if (!node) return []
-  return (node.broader || [])
-    .filter(id => id !== props.entryId)
-    .map(id => ({
-      id,
-      label: props.resolveLabel?.(id) ?? id,
-      isKind: id.startsWith('kind-'),
-    }))
-})
-
-const narrower = computed<LinkedNode[]>(() => {
-  const node = props.hierarchy?.[props.entryId]
-  if (!node) return []
-  return (node.narrower || [])
-    .filter(id => id !== props.entryId)
-    .map(id => ({
-      id,
-      label: props.resolveLabel?.(id) ?? id,
-      isKind: id.startsWith('kind-'),
-    }))
-})
+const broader = computed<LinkedNode[]>(() => props.broader ?? [])
+const narrower = computed<LinkedNode[]>(() => props.narrower ?? [])
 
 function href(id: string): string {
   if (id.startsWith('kind-')) return asset(`/kinds/${id.replace(/^kind-/, '')}`)

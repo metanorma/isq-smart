@@ -34,6 +34,43 @@ export interface OntologyGroup {
   totalCount: number
 }
 
+export interface SidebarEntity {
+  slug: string
+  label: string
+  qname: string
+}
+
+export interface SidebarEntityTypeGroup {
+  type: EntityType
+  label: string
+  entities: SidebarEntity[]
+}
+
+export interface SidebarTreeGroup {
+  prefix: string
+  label: string
+  groups: SidebarEntityTypeGroup[]
+  totalCount: number
+}
+
+/** Strip a built tree down to the fields the ontology sidebar renders. */
+export function toSidebarTree(groups: readonly OntologyGroup[]): SidebarTreeGroup[] {
+  return groups.map(group => ({
+    prefix: group.prefix,
+    label: group.label,
+    totalCount: group.totalCount,
+    groups: group.groups.map(typeGroup => ({
+      type: typeGroup.type,
+      label: typeGroup.label,
+      entities: typeGroup.entities.map(entity => ({
+        slug: entity.slug,
+        label: entity.label,
+        qname: entity.qname,
+      })),
+    })),
+  }))
+}
+
 const TYPE_LABELS: Record<string, string> = {
   class: 'Classes',
   objectProperty: 'Object Properties',
