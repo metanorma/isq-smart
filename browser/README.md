@@ -2,7 +2,7 @@
 
 A static site for browsing the **ISO 80000 & IEC 80000** series of international standards — quantities, units of measurement, and mathematical notation.
 
-Built with **Astro 7** (file-based routing, static SSR) and **Vue 3** islands for interactive components. All data is compiled at build time from YAML and Turtle sources.
+Built with **Astro 7** (file-based routing, static output) and **Vue 3** islands for interactive components. All data is compiled at build time from YAML and Turtle sources.
 
 ## Naming Convention
 
@@ -26,7 +26,7 @@ The Astro dev server auto-generates TypeScript data modules from YAML/Turtle sou
 
 ## Prerequisites
 
-- **Node.js** >= 20 (tested with 22.x)
+- **Node.js** >= 22 (tested with 24.x)
 - **npm** >= 9
 
 External data repos must be cloned at the repo root (or configured via env vars):
@@ -51,6 +51,7 @@ git clone https://github.com/metanorma/sdu-smart.git         # SmartSDU TTL (ont
 | `npm run build` | Production build to `dist/` |
 | `npm run build:check` | Build + `tsc` type-checking |
 | `npm run check` | Type-check only (`astro sync` + `tsc --noEmit --runExternalCode`) |
+| `npm run lint` | Biome lint |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run Vitest unit tests |
 
@@ -64,7 +65,7 @@ npm run check
 
 ### Stack
 
-- **Astro 7** — host framework, file-based routing, static-first SSR
+- **Astro 7** — host framework, file-based routing, static output
 - **Vue 3** — interactive islands only (via `@astrojs/vue`)
 - **Tailwind CSS 4** — via `@tailwindcss/vite`
 - **Vite 8** — bundled with Astro
@@ -78,7 +79,7 @@ sdu-smart/reference-docs/*.ttl            ─┤
 public/ontologies/*.ttl                   ─┘
 ```
 
-Two Vite plugins (`yaml-data`, `ontology-data`) read source files and generate ~40 TypeScript modules:
+Two Vite plugins (`yaml-data`, `ontology-data`) read source files and generate ~50 TypeScript modules:
 - `part-*.ts` — per-part entry data
 - `meta.ts` — part metadata (titles, descriptions, icons)
 - `domain-index.ts` — lightweight entry summaries for listing pages
@@ -128,7 +129,7 @@ The build produces a fully static multi-page site in `dist/`:
 
 ```bash
 npm run build
-# dist/ contains 1300+ static HTML pages + assets
+# dist/ contains 1,700+ static HTML pages + assets
 ```
 
 ### GitHub Pages

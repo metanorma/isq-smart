@@ -10,8 +10,8 @@ The **ISQ Browser** is a static web application for browsing the
 https://www.iso.org/standard/30669.html[ISO 80000 & IEC 80000] series of international standards
 defining quantities, units of measurement, and mathematical notation.
 
-The browser is built as a fully static SPA with no backend. All data is compiled into
-JavaScript bundles at build time from YAML and Turtle sources.
+The browser is a fully static Astro site with no backend. All data is compiled at
+build time from YAML and Turtle sources into static HTML and TypeScript data modules.
 
 === Related repositories
 
@@ -69,7 +69,7 @@ ISO_80000_DIR=../iso-iec-80000 UNITSDB_DIR=../unitsdb SDU_SMART_DIR=../sdu-smart
 ----
 cd browser
 npm install
-npm run dev          # → http://localhost:5173
+npm run dev          # → http://localhost:4321
 ----
 
 == Architecture

@@ -36,14 +36,15 @@ The Ruby gems live in their own repositories:
 
 ## Commands
 
-Run from `browser/` (CI uses Node 24):
+Run from `browser/` (CI uses Node 24; `.nvmrc` pins 24):
 
 ```bash
 npm run dev          # Astro dev server → http://localhost:4321
 npm run build        # astro build → browser/dist/
 npm run build:check  # astro build && tsc type check
-npm run check        # astro sync && tsc --noEmit --runExternalCode
-npm test             # vitest run (58 files / 613 tests)
+npm run check        # astro sync && tsc --noEmit --runExternalCode (app + build + tests)
+npm run lint         # Biome lint
+npm test             # vitest run
 npx vitest run src/data/__tests__/urn.test.ts    # single test file
 npx vitest run -t "some test name"               # single test by name
 bin/check            # from repo root: type check (astro sync + tsc)
@@ -55,7 +56,7 @@ bin/check            # from repo root: type check (astro sync + tsc)
 
 Tests use Vitest + happy-dom (`browser/vitest.config.ts`) and cover `src/**/__tests__/*.test.ts` and `build/__tests__/*.test.ts`.
 
-CI: `.github/workflows/build.yml` checks out the three data repos, runs `npm ci`, `npx astro check`, `npm run build`; `deploy.yml` publishes `browser/dist/` to GitHub Pages on push to `main`.
+CI: `.github/workflows/build.yml` runs lint, build, type-check and tests on pull requests; `deploy.yml` runs the same checks, builds once, and publishes `browser/dist/` to GitHub Pages on push to `main`.
 
 ## External Data Repos
 
