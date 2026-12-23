@@ -3,13 +3,7 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
 import UnitBrowser from '../../components/UnitBrowser.vue'
 import { units } from '../../data/generated/unitsdb'
-import { symbolCache } from '../../data/generated/symbol-cache'
-import { pickMathExpressions } from '../../data/mathCache'
 
-const browserSymbolCache = pickMathExpressions(
-  symbolCache,
-  units.flatMap(unit => unit.symbols),
-)
 ---
 
 <DefaultLayout titleKey="page.units.browser_title" description="Browse all units defined in the ISO 80000 & IEC 80000 series.">
@@ -49,6 +43,6 @@ const browserSymbolCache = pickMathExpressions(
     </section>
 
     <!-- Interactive unit browser (search, group-by-part, list) -->
-    <UnitBrowser client:idle units={units} symbolCache={browserSymbolCache} />
+    <UnitBrowser client:idle />
   </div>
 </DefaultLayout>

@@ -5,6 +5,7 @@ import type { CombinedSearchResult } from '../composables/useSearch'
 import { applyLanguage, getStoredLang } from '../i18n/client'
 import { entryUrl } from '../data/PartRegistry'
 import { asset } from '../lib/asset'
+import { highlightText } from '../lib/text'
 
 const input = ref<HTMLInputElement>()
 
@@ -15,6 +16,7 @@ const domainOpts: { key: 'all' | 'quantities' | 'math' | 'ontology'; label: stri
   { key: 'ontology', label: 'Ontology' },
 ]
 const activeIndex = ref(-1)
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 type SearchWindow = Window & { __isqSearchPending?: boolean }
 
@@ -29,9 +31,13 @@ onMounted(() => {
     openSearch()
   }
 })
-onUnmounted(() => window.removeEventListener('open-search', onOpenEvent))
+onUnmounted(() => {
+  window.removeEventListener('open-search', onOpenEvent)
+  if (searchTimer) clearTimeout(searchTimer)
+})
 
 watch(searchOpen, async (v) => {
+  if (searchTimer) clearTimeout(searchTimer)
   if (v) {
     activeIndex.value = -1
     searchDomain.value = 'all'
@@ -43,7 +49,12 @@ watch(searchOpen, async (v) => {
 
 watch(searchQuery, (q) => {
   activeIndex.value = -1
-  performSearch(q)
+  if (searchTimer) clearTimeout(searchTimer)
+  if (!q.trim()) {
+    performSearch('')
+    return
+  }
+  searchTimer = setTimeout(() => performSearch(q), 120)
 })
 
 function resultHref(r: CombinedSearchResult): string {
@@ -80,10 +91,7 @@ function onKey(e: KeyboardEvent) {
 function go() { closeSearch() }
 
 function highlight(text: string, query: string): string {
-  if (!query) return text
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const re = new RegExp(`(${escaped})`, 'gi')
-  return text.replace(re, '<mark class="bg-amber-200/80 dark:bg-amber-700/50 text-amber-900 dark:text-amber-200 rounded-sm px-0.5 -mx-0.5">$1</mark>')
+  return highlightText(text, query)
 }
 
 function getEntryName(r: CombinedSearchResult): string {

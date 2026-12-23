@@ -10,20 +10,27 @@ export function buildDomainIndex(
   const STEM_WRAP_RE = /^stem:\[([^\]]+)\]$/
   const STEM_INLINE_RE = /stem:\[([^\]]+)\]/g
 
-  const qIndex: { i: string; n: string; t: string; s: string[]; u: string[]; p: string; d: string }[] = []
-  const mIndex: { i: string; n: string; t: string; s: string[]; u: string[]; p: string; d: string }[] = []
+  type IndexItem = {
+    i: string; n: string; t: string; s: string[]; u: string[]; p: string; d: string
+    fn: string; fd: string
+  }
+  const qIndex: IndexItem[] = []
+  const mIndex: IndexItem[] = []
+  const cleanText = (text: string | undefined) =>
+    (text ?? '').replace(STEM_INLINE_RE, (_, expr) => expr.replace(/^"|"$/g, ''))
 
   for (const e of allEntries) {
     const pk = e.part.toString()
-    const defText = (e.def?.en ?? '').replace(STEM_INLINE_RE, (_, expr) => expr.replace(/^"|"$/g, ''))
-    const item = {
+    const item: IndexItem = {
       i: e.id,
       n: e.num,
-      t: (e.designations[0]?.designation.en?.text ?? '').replace(STEM_INLINE_RE, (_, expr) => expr.replace(/^"|"$/g, '')),
+      t: cleanText(e.designations[0]?.designation.en?.text),
       s: (e.symbols ?? []).map(s => s.replace(STEM_WRAP_RE, '$1')),
       u: (e.units ?? []).flatMap(u => (u.symbol ?? []).map(s => s.replace(STEM_WRAP_RE, '$1'))),
       p: pk,
-      d: defText,
+      d: cleanText(e.def?.en),
+      fn: e.designations.map(d => cleanText(d.designation.fr?.text)).filter(Boolean).join(' '),
+      fd: cleanText(e.def?.fr),
     }
     if (pk.startsWith('2-')) mIndex.push(item)
     else qIndex.push(item)

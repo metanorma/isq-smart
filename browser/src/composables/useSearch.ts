@@ -3,6 +3,7 @@ import { getPartMeta } from '../data/PartRegistry'
 import { SearchEngine } from '../lib/SearchEngine'
 import type { SearchResult, SearchDomain } from '../lib/SearchEngine'
 import type { OntologyEntityData } from '../data/ontologyViewModel'
+import { foldText } from '../lib/text'
 
 export type { SearchResult, SearchDomain } from '../lib/SearchEngine'
 export { MATCH_LABELS } from '../lib/SearchEngine'
@@ -39,11 +40,12 @@ function loadEngine(): Promise<SearchEngine> {
 
 function searchOntologyEntities(query: string, limit: number): OntologySearchResult[] {
   if (!ontologyEntities) return []
-  const q = query.toLowerCase()
+  const q = foldText(query).trim()
+  if (!q) return []
   const hits: OntologySearchResult[] = []
   for (const e of ontologyEntities) {
     if (e.type === 'ontology' || e.ontology === 'external') continue
-    const hay = `${e.label} ${e.qname} ${e.description ?? ''}`.toLowerCase()
+    const hay = foldText(`${e.label} ${e.qname} ${e.description ?? ''}`)
     if (!hay.includes(q)) continue
     hits.push({
       kind: 'ontology',
@@ -64,22 +66,27 @@ export const searchDomain = ref<SearchDomain>('all')
 export const searchResults = shallowRef<CombinedSearchResult[]>([])
 
 let previouslyFocused: HTMLElement | null = null
+let searchRequestId = 0
 
 export async function performSearch(query: string) {
+  const requestId = ++searchRequestId
   if (!query.trim()) {
     searchResults.value = []
     return
   }
+  const domain = searchDomain.value
   const engine = await loadEngine()
+  if (requestId !== searchRequestId) return
   const entries: CombinedSearchResult[] = engine
-    .search(query, searchDomain.value)
+    .search(query, domain)
     .map(r => ({ ...r, kind: 'entry' as const }))
   const ontology: OntologySearchResult[] =
-    searchDomain.value === 'ontology'
+    domain === 'ontology'
       ? searchOntologyEntities(query, 30)
-      : searchDomain.value === 'all'
+      : domain === 'all'
         ? searchOntologyEntities(query, 6)
         : []
+  if (requestId !== searchRequestId) return
   searchResults.value = [...entries, ...ontology].slice(0, 30)
 }
 
@@ -88,6 +95,7 @@ export function matchLabel(field: string): string {
 }
 
 export function openSearch() {
+  searchRequestId++
   if (typeof document !== 'undefined') {
     const active = document.activeElement
     previouslyFocused = active instanceof HTMLElement && active !== document.body ? active : null
@@ -98,6 +106,7 @@ export function openSearch() {
 }
 
 export function closeSearch() {
+  searchRequestId++
   searchOpen.value = false
   if (previouslyFocused?.isConnected) previouslyFocused.focus()
   previouslyFocused = null

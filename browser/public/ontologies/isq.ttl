@@ -11,10 +11,10 @@
 
 <https://w3id.org/standards/isq/ontologies/core/> rdf:type owl:Ontology ;
   owl:imports <https://w3id.org/standards/smart/ontologies/core/> ;
-  dcterms:title "ISO/IEC 80000 Domain Ontology"@en ;
-  dcterms:description "Extends the SmartSDU Core Ontology with domain classes for ISO/IEC 80000 quantities, units, and mathematical concepts, and models the full quantity–entity–measurement hierarchy of Pendrill (2024)."@en ;
+  dcterms:title "ISO 80000 & IEC 80000 Domain Ontology"@en ;
+  dcterms:description "Extends the SmartSDU Core Ontology with domain classes for ISO 80000 & IEC 80000 quantities, units, and mathematical concepts, and models the full quantity–entity–measurement hierarchy of Pendrill (2024)."@en ;
   dcterms:publisher <https://www.iso.org> , <https://www.iec.ch> ;
-  rdfs:label "ISO/IEC 80000 Domain Ontology"@en ;
+  rdfs:label "ISO 80000 & IEC 80000 Domain Ontology"@en ;
   owl:versionInfo "1.1.0" .
 
 #################################################################
@@ -25,7 +25,7 @@
 isq:Quantity rdf:type owl:Class ;
   rdfs:subClassOf smart:TermEntry ;
   rdfs:label "Quantity"@en ;
-  skos:definition "A physical quantity as defined in ISO/IEC 80000, with associated symbols, definitions, and units of measurement."@en ;
+  skos:definition "A physical quantity as defined in the ISO 80000 & IEC 80000 series, with associated symbols, definitions, and units of measurement."@en ;
   skos:prefLabel "Quantity"@en .
 
 ### Unit
@@ -39,7 +39,7 @@ isq:Unit rdf:type owl:Class ;
 isq:MathConcept rdf:type owl:Class ;
   rdfs:subClassOf smart:TermEntry ;
   rdfs:label "Mathematical concept"@en ;
-  skos:definition "A mathematical concept as defined in ISO/IEC 80000 Part 2."@en ;
+  skos:definition "A mathematical concept as defined in ISO 80000-2."@en ;
   skos:prefLabel "Mathematical concept"@en .
 
 ### Dimension
@@ -48,7 +48,7 @@ isq:Dimension rdf:type owl:Class ;
   rdfs:label "Dimension"@en ;
   skos:definition "A dimensional domain that groups quantities sharing the same dimensional expression, relating base quantity dimensions (length, mass, time, electric current, thermodynamic temperature, amount of substance, luminous intensity)."@en ;
   skos:prefLabel "Dimension"@en ;
-  skos:scopeNote "Each part of ISO/IEC 80000 defines quantities in a distinct dimensional domain. Quantities with the same dimension are of the same kind and can be meaningfully compared."@en .
+  skos:scopeNote "Each part of the ISO 80000 & IEC 80000 series defines quantities in a distinct dimensional domain. Quantities with the same dimension are of the same kind and can be meaningfully compared."@en .
 
 ### KindOfQuantity
 isq:KindOfQuantity rdf:type owl:Class ;
@@ -56,7 +56,7 @@ isq:KindOfQuantity rdf:type owl:Class ;
   rdfs:label "Kind of quantity"@en ;
   skos:definition "A grouping of quantities that share the same dimension and can therefore be compared, ordered, and added — the most abstract level (L0) of the quantity hierarchy (Dybkaer 2010; Pendrill 2024, Table 1.1)."@en ;
   skos:prefLabel "Kind of quantity"@en ;
-  skos:scopeNote "Only the quantity axis reaches level 0. Examples: space, time, temperature. Kinds are assembled from the ISO/IEC 80000 dataset by shared dimension vector."@en .
+  skos:scopeNote "Only the quantity axis reaches level 0. Examples: space, time, temperature. Kinds are assembled from the ISO 80000 & IEC 80000 dataset by shared dimension vector."@en .
 
 ### EntityKind
 isq:EntityKind rdf:type owl:Class ;
@@ -128,7 +128,7 @@ isq:MeasuredQuantity rdf:type owl:Class ;
   rdfs:label "Measured quantity"@en ;
   skos:definition "The quantity as measured — the measurement result Qm = {Q}·[Q]: a numerical value paired with a unit, obtained by measurement, optionally with its uncertainty (Pendrill 2019; JCGM 200:2012, VIM)."@en ;
   skos:prefLabel "Measured quantity"@en ;
-  skos:scopeNote "The only level of the hierarchy that carries a numerical value. ISO/IEC 80000 itself publishes no instances at this level; measured quantities arise in application and registry contexts."@en .
+  skos:scopeNote "The only level of the hierarchy that carries a numerical value. The ISO 80000 & IEC 80000 series publishes no instances at this level; measured quantities arise in application and registry contexts."@en .
 
 #################################################################
 #    Object Properties

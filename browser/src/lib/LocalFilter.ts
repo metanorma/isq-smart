@@ -1,4 +1,4 @@
-import { highlightText } from './text'
+import { foldText, highlightText } from './text'
 
 export class LocalFilter<T> {
   constructor(
@@ -7,14 +7,14 @@ export class LocalFilter<T> {
   ) {}
 
   filter(query: string): T[] {
-    const q = query.toLowerCase().trim()
+    const q = foldText(query).trim()
     if (!q) return [...this.items]
     return this.items.filter(item =>
       this.fields.some(field => {
         const val = item[field]
         if (val == null) return false
-        if (Array.isArray(val)) return val.some(v => String(v).toLowerCase().includes(q))
-        return String(val).toLowerCase().includes(q)
+        if (Array.isArray(val)) return val.some(v => foldText(String(v)).includes(q))
+        return foldText(String(val)).includes(q)
       })
     )
   }

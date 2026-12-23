@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { PART_TITLES } from '../shared'
 
 describe('PART_TITLES', () => {
-  it('contains all 13 ISO/IEC 80000 parts', () => {
+  it('contains all 13 ISO 80000 & IEC 80000 parts', () => {
     const keys = Object.keys(PART_TITLES)
     expect(keys).toHaveLength(13)
     for (let i = 1; i <= 13; i++) {

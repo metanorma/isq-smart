@@ -179,7 +179,7 @@ smart:TermShape
     ] ;
 .
 
-# PublicationDocument instances for ISO/IEC 80000 parts
+# PublicationDocument instances for ISO 80000 & IEC 80000 parts
 
 isq:PartDocumentShape
     a sh:NodeShape ;
