@@ -153,6 +153,53 @@ a.xref:hover {
   font-style: italic;
   font-size: 0.9em;
 }
+.example-block {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-brand-200);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: color-mix(in oklab, var(--color-brand-50) 55%, transparent);
+}
+.dark .example-block {
+  border-left-color: var(--color-brand-800);
+  background: rgb(227 6 19 / 0.08);
+}
+.example-block > * + * { margin-top: 0.75rem; }
+.example-title,
+.admonition-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-slate-500);
+}
+.admonition {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-amber-400);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: color-mix(in oklab, var(--color-amber-50) 60%, transparent);
+}
+.dark .admonition { background: rgb(245 158 11 / 0.08); }
+.admonition > * + * { margin-top: 0.5rem; }
+.adoc-list {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+.adoc-list li + li { margin-top: 0.25rem; }
+.definition-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.85rem;
+  margin: 0.5rem 0;
+}
+.definition-list dt {
+  font-weight: 600;
+  color: var(--color-slate-700);
+}
+.dark .definition-list dt { color: var(--color-slate-200); }
+.definition-list dd { margin: 0; }
 
 /* ── Animations ── */
 @keyframes fadeIn {

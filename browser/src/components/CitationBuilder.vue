@@ -6,7 +6,7 @@ import {
 } from '../data/citation'
 import { entryUrn } from '../data/urn'
 import { generateEntryJsonLd, jsonLdToTurtle } from '../data/serialization'
-import { entryUrl } from '../data'
+import { entryUrl } from '../data/PartRegistry'
 import { downloadFile } from '../lib/download'
 import { useToast } from '../composables/useToast'
 import { SITE_URL } from '../site.config'

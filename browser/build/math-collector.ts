@@ -3,12 +3,10 @@ import { resolve } from 'node:path'
 import type { RawEntry } from './types'
 
 export const MATH_CACHE_SCHEMA_VERSION = 2
-export const MATH_RENDERER_VERSION = 2
+export const MATH_RENDERER_VERSION = 3
 
-const ASCIIMATH_INLINE = /stem:\[([^\]]+)\]/g
-const ASCIIMATH_BLOCK = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
-const LATEX_INLINE = /latexmath:\[([^\]]+)\]/g
-const LATEX_BLOCK = /\[latexmath%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const ASCIIMATH_BLOCK = /\[stem(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const LATEX_BLOCK = /\[latexmath(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
 const STEM_WRAP = /^stem:\[([^\]]+)\]$/
 const LATEX_WRAP = /^latexmath:\[([^\]]+)\]$/
 
@@ -52,11 +50,37 @@ export const MathCollector = {
   collect(entries: RawEntry[]): Set<string> {
     const exprs = new Set<string>()
 
+    const collectInline = (text: string, prefix: string) => {
+      let from = 0
+      while (true) {
+        const start = text.indexOf(`${prefix}[`, from)
+        if (start === -1) break
+        const open = start + prefix.length + 1
+        let end = -1
+        for (let i = open; i < text.length; i++) {
+          if (text[i] === '\\' && text[i + 1] === ']') {
+            i++
+            continue
+          }
+          if (text[i] === ']') {
+            end = i
+            break
+          }
+        }
+        if (end === -1) break
+        const expr = text.slice(open, end).replaceAll('\\]', ']').trim()
+        if (expr) exprs.add(expr)
+        from = end + 1
+      }
+    }
+
     const collectFrom = (obj: Record<string, string | undefined> | undefined) => {
       if (!obj) return
       for (const text of Object.values(obj)) {
         if (typeof text !== 'string') continue
-        for (const re of [ASCIIMATH_INLINE, ASCIIMATH_BLOCK, LATEX_INLINE, LATEX_BLOCK]) {
+        collectInline(text, 'stem:')
+        collectInline(text, 'latexmath:')
+        for (const re of [ASCIIMATH_BLOCK, LATEX_BLOCK]) {
           re.lastIndex = 0
           let m
           while ((m = re.exec(text)) !== null) exprs.add(m[1].trim())

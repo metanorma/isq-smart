@@ -27,10 +27,8 @@ const quantitiesPath = resolve(datasetDir, 'quantities.yaml')
 const mathPath = resolve(datasetDir, 'math.yaml')
 const cachePath = resolve(generatedDir, 'math-cache.json')
 
-const ASCIIMATH_INLINE = /stem:\[([^\]]+)\]/g
-const ASCIIMATH_BLOCK = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
-const LATEX_INLINE = /latexmath:\[([^\]]+)\]/g
-const LATEX_BLOCK = /\[latexmath%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const ASCIIMATH_BLOCK = /\[stem(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const LATEX_BLOCK = /\[latexmath(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
 const STEM_WRAP = /^stem:\[([^\]]+)\]$/
 const LATEX_WRAP = /^latexmath:\[([^\]]+)\]$/
 
@@ -57,10 +55,35 @@ function collectMatches(text, regex, target) {
   while ((m = regex.exec(text)) !== null) target.add(m[1].trim())
 }
 
+function collectInline(text, prefix, target) {
+  if (typeof text !== 'string') return
+  let from = 0
+  while (true) {
+    const start = text.indexOf(`${prefix}[`, from)
+    if (start === -1) break
+    const open = start + prefix.length + 1
+    let end = -1
+    for (let i = open; i < text.length; i++) {
+      if (text[i] === '\\' && text[i + 1] === ']') {
+        i++
+        continue
+      }
+      if (text[i] === ']') {
+        end = i
+        break
+      }
+    }
+    if (end === -1) break
+    const expr = text.slice(open, end).replaceAll('\\]', ']').trim()
+    if (expr) target.add(expr)
+    from = end + 1
+  }
+}
+
 function collectFromText(text, asciimath, latex) {
-  collectMatches(text, ASCIIMATH_INLINE, asciimath)
+  collectInline(text, 'stem:', asciimath)
+  collectInline(text, 'latexmath:', latex)
   collectMatches(text, ASCIIMATH_BLOCK, asciimath)
-  collectMatches(text, LATEX_INLINE, latex)
   collectMatches(text, LATEX_BLOCK, latex)
 }
 

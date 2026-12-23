@@ -3,7 +3,7 @@ import { watch, nextTick, ref, onMounted, onUnmounted } from 'vue'
 import { searchOpen, searchQuery, searchDomain, searchResults, performSearch, closeSearch, matchLabel, openSearch } from '../composables/useSearch'
 import type { CombinedSearchResult } from '../composables/useSearch'
 import { applyLanguage, getStoredLang } from '../i18n/client'
-import { entryUrl } from '../data'
+import { entryUrl } from '../data/PartRegistry'
 import { asset } from '../lib/asset'
 
 const input = ref<HTMLInputElement>()

@@ -16,7 +16,7 @@ import { xrefMap } from './generated/xref-map'
 import { units } from './generated/unitsdb'
 import { EntryContentRenderer, type EntryViewCaches } from './EntryContentRenderer'
 import { EntryAccentResolver, type EntryAccentStyle } from './EntryAccentResolver'
-import { renderInline } from './asciidoc'
+import { renderInline } from './asciidocInline'
 import { asset } from '../lib/asset'
 
 const unitSlugMap = new Map(units.map(u => [u.name, u.slug]))
