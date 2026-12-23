@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { RawEntry } from './types'
 
@@ -85,11 +85,16 @@ export const MathCollector = {
     latex: Record<string, string>
   }> {
     const cachePath = resolve(this.generatedDir, 'math-cache.json')
-    if (!existsSync(cachePath)) {
-      console.warn('[math] No pre-rendered cache found at', cachePath)
-      return { mathml: {}, mathmlBlock: {}, latex: {} }
+    let cache: MathCacheFile
+    try {
+      cache = JSON.parse(readFileSync(cachePath, 'utf-8')) as MathCacheFile
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        console.warn('[math] No pre-rendered cache found at', cachePath)
+        return { mathml: {}, mathmlBlock: {}, latex: {} }
+      }
+      throw error
     }
-    const cache = JSON.parse(readFileSync(cachePath, 'utf-8')) as MathCacheFile
     if (
       cache.schemaVersion !== MATH_CACHE_SCHEMA_VERSION
       || cache.rendererVersion !== MATH_RENDERER_VERSION

@@ -3,7 +3,7 @@
 // Vite build plugin reads. Runs outside Vite's module system.
 
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as yamlLoad } from 'js-yaml'
@@ -38,9 +38,17 @@ function decodeEntities(s) {
   return s.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
 }
 
+function isMissingFile(error) {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+}
+
 function hashFile(path) {
-  if (!existsSync(path)) return ''
-  return createHash('sha256').update(readFileSync(path)).digest('hex')
+  try {
+    return createHash('sha256').update(readFileSync(path)).digest('hex')
+  } catch (error) {
+    if (isMissingFile(error)) return ''
+    throw error
+  }
 }
 
 function collectMatches(text, regex, target) {
@@ -87,20 +95,28 @@ const sources = {
   math: hashFile(mathPath),
 }
 
-if (existsSync(cachePath)) {
-  const existing = JSON.parse(readFileSync(cachePath, 'utf-8'))
-  if (isMathCacheCurrent(existing, { plurimathVersion, sources })) {
-    console.log('[math] Cache is up to date, skipping render')
-    process.exit(0)
-  }
+let existing = null
+try {
+  existing = JSON.parse(readFileSync(cachePath, 'utf-8'))
+} catch (error) {
+  if (!isMissingFile(error)) throw error
+}
+if (existing && isMathCacheCurrent(existing, { plurimathVersion, sources })) {
+  console.log('[math] Cache is up to date, skipping render')
+  process.exit(0)
 }
 
 const asciimathExprs = new Set()
 const latexExprs = new Set()
 
 for (const path of [quantitiesPath, mathPath]) {
-  if (!existsSync(path)) continue
-  const data = yamlLoad(readFileSync(path, 'utf-8'))
+  let data
+  try {
+    data = yamlLoad(readFileSync(path, 'utf-8'))
+  } catch (error) {
+    if (isMissingFile(error)) continue
+    throw error
+  }
   for (const entry of data) collectFromEntry(entry, asciimathExprs, latexExprs)
 }
 
@@ -184,7 +200,7 @@ if (failures.length > 0) {
   Object.assign(mathmlBlock, latexMathmlBlock)
   Object.assign(latex, latexLatex)
 
-  if (!existsSync(generatedDir)) mkdirSync(generatedDir, { recursive: true })
+  mkdirSync(generatedDir, { recursive: true })
   writeFileSync(cachePath, JSON.stringify({
     schemaVersion: MATH_CACHE_SCHEMA_VERSION,
     rendererVersion: MATH_RENDERER_VERSION,
