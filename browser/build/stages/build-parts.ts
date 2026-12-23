@@ -21,6 +21,7 @@ function writePart(
   domain: 'quantities' | 'math',
   rawEntries: RawEntry[],
   globalMathCache: Record<string, string>,
+  globalMathBlockCache: Record<string, string>,
   globalLatexCache: Record<string, string>,
   partExprs: Set<string>,
   summaries: Record<string, PartSummary>,
@@ -43,9 +44,11 @@ function writePart(
   const bilingual = rawEntries.some(e => e.def?.fr || e.remarks?.fr || e.designations?.some(d => d.designation.fr?.text))
 
   const partMathCache: Record<string, string> = {}
+  const partMathBlockCache: Record<string, string> = {}
   const partLatexCache: Record<string, string> = {}
   for (const expr of partExprs) {
     if (globalMathCache[expr]) partMathCache[expr] = globalMathCache[expr]
+    if (globalMathBlockCache[expr]) partMathBlockCache[expr] = globalMathBlockCache[expr]
     if (globalLatexCache[expr]) partLatexCache[expr] = globalLatexCache[expr]
   }
 
@@ -62,6 +65,7 @@ function writePart(
     + `export const editions = ${JSON.stringify(editions)} as string[]\n`
     + `export const bilingual = ${bilingual}\n`
     + `export const mathCache = ${JSON.stringify(partMathCache)} as Record<string, string>\n`
+    + `export const mathBlockCache = ${JSON.stringify(partMathBlockCache)} as Record<string, string>\n`
     + `export const latexCache = ${JSON.stringify(partLatexCache)} as Record<string, string>\n`,
   )
 }
@@ -69,6 +73,7 @@ function writePart(
 export function buildParts(
   raw: { quantities: RawEntry[]; math: RawEntry[] },
   globalMathCache: Record<string, string>,
+  globalMathBlockCache: Record<string, string>,
   globalLatexCache: Record<string, string>,
   generatedDir: string,
   ctx: BuildContext,
@@ -90,14 +95,14 @@ export function buildParts(
   for (const pk of qParts) {
     const partEntries = raw.quantities.filter(e => e.part.toString() === pk)
     const partExprs = MathCollector.collect(partEntries)
-    writePart(pk, 'quantities', partEntries, globalMathCache, globalLatexCache, partExprs, summaries, ctx, generatedDir)
+    writePart(pk, 'quantities', partEntries, globalMathCache, globalMathBlockCache, globalLatexCache, partExprs, summaries, ctx, generatedDir)
   }
 
   const mParts = sortKeys(new Set(raw.math.map(e => e.part.toString()))).filter(pk => !ctx.isExcluded(pk))
   for (const pk of mParts) {
     const partEntries = raw.math.filter(e => e.part.toString() === pk)
     const partExprs = MathCollector.collect(partEntries)
-    writePart(pk, 'math', partEntries, globalMathCache, globalLatexCache, partExprs, summaries, ctx, generatedDir)
+    writePart(pk, 'math', partEntries, globalMathCache, globalMathBlockCache, globalLatexCache, partExprs, summaries, ctx, generatedDir)
   }
 
   if (mParts.length) ctx.routes.add('/math')

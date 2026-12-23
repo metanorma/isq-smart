@@ -93,11 +93,14 @@ html { scroll-behavior: smooth; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
 /* ── MathML ── */
-math[display="inline"] {
+math[displaystyle="false"],
+math[display="inline"]:not([displaystyle]) {
+  display: inline;
   font-size: 1.05em;
   vertical-align: baseline;
 }
-math[display="block"] {
+math[displaystyle="true"],
+math[display="block"]:not([displaystyle]) {
   display: block;
   margin: 0.75rem 0;
   font-size: 1.1em;

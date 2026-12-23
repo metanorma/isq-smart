@@ -25,6 +25,7 @@ interface Props {
   entryId: string
   entries: Entry[]
   mathCache: Record<string, string>
+  mathBlockCache: Record<string, string>
   latexCache: Record<string, string>
 }
 
@@ -44,6 +45,7 @@ export async function getStaticPaths() {
           entryId: id,
           entries: [...byId.values()],
           mathCache: data.mathCache,
+          mathBlockCache: data.mathBlockCache,
           latexCache: data.latexCache,
         },
       })
@@ -52,7 +54,7 @@ export async function getStaticPaths() {
   return paths
 }
 
-const { partKey, entryId, entries, mathCache, latexCache } = Astro.props
+const { partKey, entryId, entries, mathCache, mathBlockCache, latexCache } = Astro.props
 const meta = getPartMeta(partKey)!
 
 const entry = entries.find(e => e.id === entryId)!
@@ -65,7 +67,7 @@ const view = resolveEntryDetailView(
   getPartEditions(partKey),
   isBilingual(partKey),
   entries,
-  { mathCache, latexCache },
+  { mathCache, mathBlockCache, latexCache },
 )
 ---
 

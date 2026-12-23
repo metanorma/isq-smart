@@ -27,11 +27,11 @@ export function yamlDataPlugin(paths: BuildPaths): Plugin {
 
     MathCollector.generatedDir = generatedDir
     const allExprs = MathCollector.collect(allEntries)
-    const { mathml: globalMathCache, latex: globalLatexCache } = await MathCollector.render(allExprs)
+    const { mathml: globalMathCache, mathmlBlock: globalMathBlockCache, latex: globalLatexCache } = await MathCollector.render(allExprs)
 
     if (!existsSync(generatedDir)) mkdirSync(generatedDir, { recursive: true })
 
-    const { summaries } = buildParts(raw, globalMathCache, globalLatexCache, generatedDir, ctx)
+    const { summaries } = buildParts(raw, globalMathCache, globalMathBlockCache, globalLatexCache, generatedDir, ctx)
 
     const kindResult = buildKinds(raw.quantities, ctx, generatedDir)
     buildHierarchy(raw.quantities, kindResult, ctx, generatedDir)
