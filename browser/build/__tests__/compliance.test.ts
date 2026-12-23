@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
 const browserRoot = resolve(__dirname, '..', '..')
@@ -45,6 +45,36 @@ describe('ISO/IEC compliance contract', () => {
     ]
     const offenders = contents
       .filter(c => forbidden.some(re => re.test(c.text)))
+      .map(c => c.file)
+    expect(offenders).toEqual([])
+  })
+
+  it('does not publish ISO or IEC logo assets', () => {
+    expect(existsSync(join(browserRoot, 'public', 'img', 'logo-iso.svg'))).toBe(false)
+    expect(existsSync(join(browserRoot, 'public', 'img', 'logo-iec.svg'))).toBe(false)
+
+    const distImg = join(browserRoot, 'dist', 'img')
+    if (existsSync(distImg)) {
+      expect(existsSync(join(distImg, 'logo-iso.svg'))).toBe(false)
+      expect(existsSync(join(distImg, 'logo-iec.svg'))).toBe(false)
+    }
+
+    // Source artwork stays preserved outside the published public/ directory
+    expect(existsSync(join(browserRoot, '..', 'img', 'logo-iso.svg'))).toBe(true)
+    expect(existsSync(join(browserRoot, '..', 'img', 'logo-iec.svg'))).toBe(true)
+  })
+
+  it('uses the ISO 80000 & IEC 80000 series naming, not joint ISO/IEC 80000 naming', () => {
+    // This page explains the distinction and necessarily names the incorrect form.
+    const allowed = new Set(['src/pages/reference/urn-patterns.astro'])
+    const forbidden = [
+      /ISO\/IEC 80000/i,
+      /ISO\/CEI 80000/i,
+      /joint ISO and IEC/i,
+      /conjointe de l['’]ISO et de la CEI/i,
+    ]
+    const offenders = contents
+      .filter(c => !allowed.has(c.file) && forbidden.some(re => re.test(c.text)))
       .map(c => c.file)
     expect(offenders).toEqual([])
   })
