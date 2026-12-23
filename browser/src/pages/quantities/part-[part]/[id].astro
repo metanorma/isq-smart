@@ -330,6 +330,13 @@ const view = resolveEntryDetailView(
           if (id.startsWith('kind-')) return kindOfQuantities.find(k => k.id === id)?.prefLabel.en
           return entries.find(e => e.id === id)?.designations?.[0]?.designation?.en?.text ?? id
         }
+        const toLinked = (ids: readonly string[] | undefined) => (ids ?? [])
+          .filter(id => id !== entry.id)
+          .map(id => ({
+            id,
+            label: resolveLabel(id) ?? id,
+            isKind: id.startsWith('kind-'),
+          }))
         return (kind || entIds.length > 0 || hierarchyNode) ? (
           <div class="mt-10 p-5 rounded-xl bg-gradient-to-br from-indigo-50/50 to-violet-50/30 dark:from-indigo-950/20 dark:to-violet-950/10 border border-indigo-200/40 dark:border-indigo-800/30">
             <div class="flex items-center gap-2 mb-4">
@@ -344,7 +351,11 @@ const view = resolveEntryDetailView(
               </a>
             )}
             <div class="mt-2">
-              <BroaderNarrowerList client:idle entryId={entry.id} hierarchy={conceptHierarchy} resolveLabel={resolveLabel} />
+              <BroaderNarrowerList
+                client:idle
+                broader={toLinked(hierarchyNode?.broader)}
+                narrower={toLinked(hierarchyNode?.narrower)}
+              />
             </div>
             {entIds.length > 0 && (
               <div class="mt-3">

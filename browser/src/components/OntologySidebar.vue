@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import type { OntologyGroup } from '../data/ontology/OntologyTree'
+import type { SidebarTreeGroup } from '../data/ontology/OntologyTree'
 import { asset } from '../lib/asset'
 
 const props = defineProps<{
-  tree: OntologyGroup[]
+  tree: SidebarTreeGroup[]
 }>()
 
 const expanded = ref<Set<string>>(new Set())

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildOntologyTree } from '../OntologyTree'
+import { buildOntologyTree, toSidebarTree } from '../OntologyTree'
 import type { OntologyEntity } from '../OntologyTree'
 
 function makeEntity(
@@ -94,5 +94,30 @@ describe('buildOntologyTree', () => {
       'SHACL Shapes',
       'Individuals',
     ])
+  })
+})
+
+describe('toSidebarTree', () => {
+  it('keeps only sidebar fields and drops descriptions/uris', () => {
+    const entities = [
+      { ...makeEntity('isq:Quantity', 'Quantity', 'isq', 'class', 'isq-quantity'), description: 'A long description' },
+    ]
+    const sidebar = toSidebarTree(buildOntologyTree(entities))
+    expect(sidebar).toEqual([
+      {
+        prefix: 'isq',
+        label: 'ISQ Ontology',
+        totalCount: 1,
+        groups: [
+          {
+            type: 'class',
+            label: 'Classes',
+            entities: [{ slug: 'isq-quantity', label: 'Quantity', qname: 'isq:Quantity' }],
+          },
+        ],
+      },
+    ])
+    expect(JSON.stringify(sidebar)).not.toContain('A long description')
+    expect(JSON.stringify(sidebar)).not.toContain('https://example.org')
   })
 })
