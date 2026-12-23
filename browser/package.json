@@ -11,7 +11,9 @@
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build:check": "astro build && tsc --noEmit --runExternalCode",
     "preview": "astro preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "biome lint . --diagnostic-level=error",
+    "lint:fix": "biome lint --write . --diagnostic-level=error"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
@@ -24,8 +26,8 @@
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
     "@astrojs/vue": "^7.1.7",
+    "@biomejs/biome": "^2.6.12",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/js-yaml": "^4.0.9",
     "@types/n3": "^1.26.6",
     "@types/node": "^26.6.12",
     "@vue/test-utils": "^2.6.0",

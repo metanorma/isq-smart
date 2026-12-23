@@ -3,8 +3,8 @@
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": [".astro/types.d.ts", "src/**/*", "astro.config.ts"],
-  "exclude": ["dist", "node_modules", "build", "src/data/generated"],
+  "include": [".astro/types.d.ts", "src/**/*", "build/**/*", "astro.config.ts", "vitest.config.ts"],
+  "exclude": ["dist", "node_modules", "src/data/generated"],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",
