@@ -229,7 +229,7 @@ en:
         q0_def: "The most abstract grouping — quantities sharing a dimension, comparable and addable."
         q1_term: "quantity, Q = X"
         q1_example: length
-        q1_def: "A named, defined concept — the level ISO/IEC 80000 publishes."
+        q1_def: "A named, defined concept — the level published by the ISO 80000 & IEC 80000 series."
         q1_entity_term: kind of entity
         q1_entity_example: physical body
         q1_entity_def: The abstract category of things quantities can characterize.
@@ -419,7 +419,7 @@ en:
   home:
     hero_title: International System of Quantities
     hero_subtitle: Quantities and Units
-    hero_description: The joint ISO and IEC international standard defining quantities, units, and mathematical notation used in science and engineering.
+    hero_description: The ISO 80000 & IEC 80000 international standards define quantities, units, and mathematical notation used in science and engineering.
     hero_browse_quantities: Browse Quantities
     hero_math: Math Notation
     hero_units: Units
@@ -688,7 +688,7 @@ fr:
         q0_def: "Le regroupement le plus abstrait — des grandeurs partageant une même dimension, comparables et additibles."
         q1_term: "grandeur, Q = X"
         q1_example: longueur
-        q1_def: "Un concept nommé et défini — le niveau publié par l'ISO/CEI 80000."
+        q1_def: "Un concept nommé et défini — le niveau publié par la série ISO 80000 et CEI 80000."
         q1_entity_term: genre d'entité
         q1_entity_example: corps physique
         q1_entity_def: La catégorie abstraite des choses que les grandeurs peuvent caractériser.
@@ -856,7 +856,7 @@ fr:
   home:
     hero_title: Système international des grandeurs
     hero_subtitle: Grandeurs et unités
-    hero_description: La norme internationale conjointe de l'ISO et de la CEI définissant les grandeurs, unités et notation mathématique utilisées en science et en ingénierie.
+    hero_description: Les normes internationales ISO 80000 et CEI 80000 définissent les grandeurs, unités et notations mathématiques utilisées en science et en ingénierie.
     hero_browse_quantities: Parcourir les grandeurs
     hero_math: Notation mathématique
     hero_units: Unités

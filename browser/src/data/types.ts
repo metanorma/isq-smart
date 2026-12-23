@@ -64,7 +64,7 @@ export interface MathEntry {
 
 export type Entry = QuantityEntry | MathEntry
 
-// ISO/IEC 80000 information model types
+// ISO 80000 & IEC 80000 information model types
 export interface TermEntryData {
   id: string
   partKey: string
