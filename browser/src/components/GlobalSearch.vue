@@ -2,6 +2,7 @@
 import { watch, nextTick, ref, onMounted, onUnmounted } from 'vue'
 import { searchOpen, searchQuery, searchDomain, searchResults, performSearch, closeSearch, matchLabel, openSearch } from '../composables/useSearch'
 import type { CombinedSearchResult } from '../composables/useSearch'
+import { applyLanguage, getStoredLang } from '../i18n/client'
 import { entryUrl } from '../data'
 import { asset } from '../lib/asset'
 
@@ -24,6 +25,7 @@ watch(searchOpen, async (v) => {
     activeIndex.value = -1
     searchDomain.value = 'all'
     await nextTick()
+    applyLanguage(getStoredLang())
     input.value?.focus()
   }
 })
@@ -83,12 +85,12 @@ function getEntryName(r: CombinedSearchResult): string {
     <div v-if="searchOpen" class="search-overlay fixed inset-0 z-50" @keydown="onKey" @click.self="closeSearch">
       <div class="absolute inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-md" @click="closeSearch" />
 
-      <div class="search-modal relative max-w-2xl mx-auto bg-white dark:bg-dark-900 rounded-2xl shadow-2xl shadow-brand-950/20 overflow-hidden border border-slate-200/50 dark:border-dark-600/50 sm:mt-[10vh] sm:mx-4 fixed sm:relative inset-0 sm:inset-auto rounded-none sm:rounded-2xl" role="dialog" aria-modal="true" aria-label="Search">
+      <div class="search-modal relative max-w-2xl mx-auto bg-white dark:bg-dark-900 rounded-2xl shadow-2xl shadow-brand-950/20 overflow-hidden border border-slate-200/50 dark:border-dark-600/50 sm:mt-[10vh] sm:mx-4 fixed sm:relative inset-0 sm:inset-auto rounded-none sm:rounded-2xl" role="dialog" aria-modal="true" aria-label="Search" data-i18n-aria-label="action.search_short">
         <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-dark-600">
           <svg class="w-5 h-5 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" aria-label="Search" data-i18n-placeholder="action.search_placeholder" placeholder="Search quantities, symbols, definitions, units…" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
+          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" aria-label="Search" data-i18n-aria-label="action.search_short" data-i18n-placeholder="action.search_placeholder" placeholder="Search quantities, symbols, definitions, units…" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
           <kbd class="text-xs bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded-md text-slate-400 dark:text-slate-500 font-mono border border-slate-200 dark:border-dark-600 flex-shrink-0 hidden sm:inline">ESC</kbd>
-          <button @click="closeSearch" aria-label="Close search" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+          <button @click="closeSearch" aria-label="Close search" data-i18n-aria-label="action.search_close" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -101,6 +103,7 @@ function getEntryName(r: CombinedSearchResult): string {
               :key="d.key"
               @click="searchDomain = d.key; performSearch(searchQuery)"
               :aria-pressed="searchDomain === d.key"
+              :data-i18n="'action.search_domain_' + d.key"
               :class="['px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200', searchDomain === d.key ? 'bg-white dark:bg-dark-700 text-slate-800 dark:text-slate-200 shadow-sm border border-slate-200/80 dark:border-dark-500' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300']"
             >{{ d.label }}</button>
           </div>
@@ -141,7 +144,7 @@ function getEntryName(r: CombinedSearchResult): string {
                   <span>{{ r.partTitle }}</span>
                   <template v-if="r.matchField">
                     <span class="text-slate-300 dark:text-slate-600">&middot;</span>
-                    <span class="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-700/40">in {{ matchLabel(r.matchField) }}</span>
+                    <span class="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-700/40"><span data-i18n="action.search_match_in">in</span> {{ matchLabel(r.matchField) }}</span>
                   </template>
                 </div>
               </div>

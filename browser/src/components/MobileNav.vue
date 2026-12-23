@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
+import { applyLanguage, getStoredLang } from '../i18n/client'
 
 const props = defineProps<{
-  links: readonly { to: string; label: string }[]
+  links: readonly { to: string; label: string; i18nKey: string }[]
   activePath: string
 }>()
 
 const open = ref(false)
+
+watch(open, async (value) => {
+  if (!value) return
+  await nextTick()
+  applyLanguage(getStoredLang())
+})
 
 function isActive(path: string): boolean {
   return props.activePath === path || props.activePath.startsWith(path + '/')
@@ -19,6 +26,7 @@ function isActive(path: string): boolean {
     class="lg:hidden p-2 rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-dark-700 transition-colors"
     :aria-expanded="open"
     aria-controls="mobile-nav-menu"
+    data-i18n-aria-label="action.menu"
     aria-label="Menu"
   >
     <svg class="w-5 h-5 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -38,6 +46,7 @@ function isActive(path: string): boolean {
         v-for="link in links"
         :key="link.to"
         :href="link.to"
+        :data-i18n="link.i18nKey"
         :aria-current="isActive(link.to) ? 'page' : undefined"
         @click="open = false"
         class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm transition-colors mx-2"

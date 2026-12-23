@@ -41,7 +41,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKeyDown))
   >
     <div v-if="visible" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
       <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm shadow-xl shadow-slate-900/25">
-        Press <kbd class="bg-white/15 px-2 py-0.5 rounded-md font-mono text-xs font-semibold mx-0.5">/</kbd> to search entries
+        <span data-i18n="action.search_hint_press">Press</span>
+        <kbd class="bg-white/15 px-2 py-0.5 rounded-md font-mono text-xs font-semibold mx-0.5">/</kbd>
+        <span data-i18n="action.search_hint_suffix">to search entries</span>
       </div>
     </div>
   </transition>
