@@ -8,6 +8,7 @@ import {
   basePartKey, sectionLabel,
 } from '../../data/index'
 import { DataLoader } from '../../data/DataLoader'
+import { toEntryListSummary } from '../../data/EntryListSummary'
 import { pickMathExpressions } from '../../data/mathCache'
 import { asset } from '../../lib/asset'
 import { stripStem } from '../../lib/text'
@@ -39,7 +40,7 @@ export async function getStaticPaths() {
       params: { part: p.partKey },
       props: {
         partKey: p.partKey,
-        entries: [...byId.values()],
+        entries: toEntryListSummary([...byId.values()]),
         mathCache: pickMathExpressions(data.mathCache, symbols),
       },
     })
