@@ -45,6 +45,13 @@ describe('loadEntries', () => {
     expect(result.math).toHaveLength(1)
     expect(result.math[0].id).toBe('math-1')
   })
+
+  it('rejects duplicate mapping keys instead of silently taking the last value', () => {
+    writeFileSync(resolve(tmpDir, 'quantities.yaml'), 'a: 1\na: 2\n')
+    writeFileSync(resolve(tmpDir, 'math.yaml'), '[]\n')
+
+    expect(() => loadEntries(tmpDir)).toThrow(/duplicated/i)
+  })
 })
 
 describe('filterEntries', () => {
