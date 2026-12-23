@@ -37,6 +37,20 @@ export class DomTranslator {
       const translated = this.lookup.resolve(lang, key)
       if (translated !== key) el.setAttribute('placeholder', translated)
     })
+
+    root.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
+      const key = el.dataset.i18nAriaLabel
+      if (!key) return
+      const translated = this.lookup.resolve(lang, key)
+      if (translated !== key) el.setAttribute('aria-label', translated)
+    })
+
+    root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
+      const key = el.dataset.i18nTitle
+      if (!key) return
+      const translated = this.lookup.resolve(lang, key)
+      if (translated !== key) el.setAttribute('title', translated)
+    })
   }
 
   private translateTextNodes(root: HTMLElement, lang: Language): void {

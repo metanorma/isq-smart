@@ -5,6 +5,8 @@ en:
     math: Math
     units: Units
     dimensions: Dimensions
+    primary: Primary
+    secondary: Secondary
   nav_group:
     about: About
     resources: Resources
@@ -30,6 +32,18 @@ en:
     search_open: Open
     search_close: Close
     search_type_hint: Type to search across all entries
+    search_domain_all: All
+    search_domain_quantities: Quantities
+    search_domain_math: Math
+    search_domain_ontology: Ontology
+    search_match_in: in
+    search_hint_press: Press
+    search_hint_suffix: to search entries
+    theme_light: Switch to light mode
+    theme_dark: Switch to dark mode
+    language: Language
+    menu: Menu
+    back_to_top: Back to top
     previous: Previous
     next: Next
     back_to_part: Back to part
@@ -464,6 +478,8 @@ fr:
     math: Mathématiques
     units: Unités
     dimensions: Dimensions
+    primary: Principal
+    secondary: Secondaire
   nav_group:
     about: À propos
     resources: Ressources
@@ -489,6 +505,18 @@ fr:
     search_open: Ouvrir
     search_close: Fermer
     search_type_hint: Tapez pour rechercher dans toutes les entrées
+    search_domain_all: Tout
+    search_domain_quantities: Grandeurs
+    search_domain_math: Mathématiques
+    search_domain_ontology: Ontologie
+    search_match_in: dans
+    search_hint_press: Appuyez sur
+    search_hint_suffix: pour rechercher des entrées
+    theme_light: Passer en mode clair
+    theme_dark: Passer en mode sombre
+    language: Langue
+    menu: Menu
+    back_to_top: Retour en haut
     previous: Précédent
     next: Suivant
     back_to_part: Retour à la partie
