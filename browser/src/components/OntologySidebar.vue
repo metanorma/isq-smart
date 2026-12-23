@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import type { OntologyGroup } from '../data/ontology/OntologyTree'
 import { asset } from '../lib/asset'
 
@@ -16,17 +16,8 @@ function deriveActiveSlug() {
   activeSlug.value = match ? decodeURIComponent(match[1]) : ''
 }
 
-function onAfterSwap() {
-  deriveActiveSlug()
-}
-
 onMounted(() => {
   deriveActiveSlug()
-  document.addEventListener('astro:after-swap', onAfterSwap)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('astro:after-swap', onAfterSwap)
 })
 
 function toggle(key: string) {
