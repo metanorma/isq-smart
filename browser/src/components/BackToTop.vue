@@ -8,7 +8,8 @@ function onScroll() {
 }
 
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
 }
 
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
@@ -24,6 +25,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   >
     <button
       v-if="visible"
+      type="button"
       @click="scrollToTop"
       class="fixed bottom-6 right-6 z-30 w-10 h-10 rounded-full bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 shadow-lg shadow-slate-900/5 dark:shadow-black/20 flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-brand-600/10 transition-all"
       aria-label="Back to top"

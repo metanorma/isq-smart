@@ -4,12 +4,28 @@
 
 /* Native UI (scrollbars, form controls) follows the active theme */
 :root { color-scheme: light; }
-html.dark { color-scheme: dark; }
+html.dark {
+  color-scheme: dark;
+  --color-slate-300: #c8bec4;
+  --color-slate-400: #a89ea6;
+  --color-slate-500: #9c9299;
+  --color-gray-300: #c8bec4;
+  --color-gray-400: #a89ea6;
+  --color-gray-500: #9c9299;
+}
 
 @theme {
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Accessible neutral text scale (WCAG AA on light surfaces) */
+  --color-slate-300: #526176;
+  --color-slate-400: #5b6b82;
+  --color-slate-500: #4a596e;
+  --color-gray-300: #526176;
+  --color-gray-400: #5b6b82;
+  --color-gray-500: #4a596e;
 
   /* Primary: ISO red spectrum */
   --color-brand-50:  #fef2f2;
@@ -398,11 +414,11 @@ a.xref:hover {
 .dark .text-slate-600:not([class*="dark:"]),
 .dark .text-gray-600:not([class*="dark:"]) { color: #a89ea6; }
 .dark .text-slate-500:not([class*="dark:"]),
-.dark .text-gray-500:not([class*="dark:"]) { color: #8a8088; }
+.dark .text-gray-500:not([class*="dark:"]) { color: var(--color-slate-500); }
 .dark .text-slate-400:not([class*="dark:"]),
-.dark .text-gray-400:not([class*="dark:"]) { color: #6e6470; }
-.dark .text-slate-300:not([class*="dark:"]) { color: #6e6470; }
-.dark .text-slate-200:not([class*="dark:"]) { color: #5a5058; }
+.dark .text-gray-400:not([class*="dark:"]) { color: var(--color-slate-400); }
+.dark .text-slate-300:not([class*="dark:"]) { color: var(--color-slate-300); }
+.dark .text-slate-200:not([class*="dark:"]) { color: #d8d0d4; }
 
 /* ─── Code ─────────────────────────────────────────────────────────────── */
 .dark code:not([class*="dark:"]) { color: #c8bec4; }
@@ -505,6 +521,7 @@ a.xref:hover {
 /* ─── Reduced motion ───────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .scroll-reveal, .reveal-ready .scroll-reveal { opacity: 1; transform: none; transition: none; }
   .card-lift { transition: none; }
   .entry-card { transition: none; }

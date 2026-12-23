@@ -33,7 +33,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
 
           <nav class="hidden md:flex items-center gap-0.5" aria-label="Primary">
             {coreLinks.map((link) => (
-              <a href={link.to} data-i18n={link.i18nKey} class={`px-2.5 py-1.5 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(link.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}>{link.label}</a>
+              <a href={link.to} data-i18n={link.i18nKey} aria-current={isActivePath(link.to) ? 'page' : undefined} class={`px-2.5 py-1.5 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(link.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}>{link.label}</a>
             ))}
           </nav>
 
@@ -73,6 +73,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
                                 <a
                                   href={item.to}
                                   data-i18n={item.i18nKey}
+                                  aria-current={isActivePath(item.to) ? 'page' : undefined}
                                   class={`block px-3 py-2 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(item.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}
                                 >
                                   {item.label}
@@ -87,6 +88,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
                             <a
                               href={item.to}
                               data-i18n={item.i18nKey}
+                              aria-current={isActivePath(item.to) ? 'page' : undefined}
                               class={`block px-3 py-2 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(item.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}
                             >
                               {item.label}
@@ -97,7 +99,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
                     </div>
                   </div>
                 ) : (
-                  <a href={entry.to} data-i18n={entry.i18nKey} class={`px-2.5 py-1.5 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(entry.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}>{entry.label}</a>
+                  <a href={entry.to} data-i18n={entry.i18nKey} aria-current={isActivePath(entry.to) ? 'page' : undefined} class={`px-2.5 py-1.5 whitespace-nowrap rounded-lg text-xs transition-colors ${isActivePath(entry.to) ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium' : 'text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 font-medium'}`}>{entry.label}</a>
                 )
               ))}
             </nav>
