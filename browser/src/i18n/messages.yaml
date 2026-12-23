@@ -11,6 +11,7 @@ en:
     explore: Explore
   nav_section:
     learn: Learn
+    data: Data
     services: Services
   nav_item:
     about: About ISO 80000
@@ -470,6 +471,7 @@ fr:
     explore: Explorer
   nav_section:
     learn: Découvrir
+    data: Données
     services: Services
   nav_item:
     about: À propos d'ISO 80000

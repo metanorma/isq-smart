@@ -21,22 +21,26 @@ describe('nav link arrays', () => {
 
   it('Ontology lives in Explore Services', () => {
     const explore = secondaryEntries.find(e => isNavGroup(e)) as NavGroup | undefined
-    expect(explore!.sections![1].items[0].to).toBe('/ontology')
+    expect(explore!.sections![2].items[0].to).toBe('/ontology')
     expect(coreLinks.map(l => l.to)).not.toContain('/ontology')
   })
 
-  it('Explore dropdown groups Learn and Services sections', () => {
+  it('Explore dropdown groups Learn, Data and Services sections', () => {
     const explore = secondaryEntries.find(e => isNavGroup(e)) as NavGroup | undefined
     expect(explore).toBeDefined()
-    expect(explore!.sections!.map(sec => sec.label)).toEqual(['Learn', 'Services'])
+    expect(explore!.sections!.map(sec => sec.label)).toEqual(['Learn', 'Data', 'Services'])
     expect(explore!.sections![0].items.map(i => i.to)).toEqual(['/about', '/about/emblem', '/about/history', '/about/ecosystem', '/methodology'])
-    expect(explore!.sections![1].items.map(i => i.to)).toEqual(['/ontology', '/documents', '/presentations', '/reference'])
+    expect(explore!.sections![1].items.map(i => i.to)).toEqual(['/kinds', '/dimensions', '/terminology'])
+    expect(explore!.sections![2].items.map(i => i.to)).toEqual(['/ontology', '/documents', '/presentations', '/reference'])
   })
 
-  it('kinds and dimensions are hub views, not header items', () => {
+  it('kinds, dimensions and terminology are reachable from Explore, not the core header', () => {
     const all = navLinks.map(l => l.to)
-    expect(all).not.toContain('/kinds')
-    expect(all).not.toContain('/dimensions')
+    expect(all).toContain('/kinds')
+    expect(all).toContain('/dimensions')
+    expect(all).toContain('/terminology')
+    expect(coreLinks.map(l => l.to)).not.toContain('/kinds')
+    expect(coreLinks.map(l => l.to)).not.toContain('/dimensions')
   })
 
   it('navLinks is the flattened concatenation of core + secondary', () => {
