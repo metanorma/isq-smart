@@ -18,6 +18,7 @@ function isActive(path: string): boolean {
     @click="open = !open"
     class="lg:hidden p-2 rounded-lg text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-dark-700 transition-colors"
     :aria-expanded="open"
+    aria-controls="mobile-nav-menu"
     aria-label="Menu"
   >
     <svg class="w-5 h-5 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -32,11 +33,12 @@ function isActive(path: string): boolean {
     enter-from-class="opacity-0 scale-y-95 -translate-y-1"
     leave-to-class="opacity-0 scale-y-95 -translate-y-1"
   >
-    <div v-if="open" class="lg:hidden pb-3 border-t border-slate-100 dark:border-dark-600 pt-2 space-y-1 absolute left-0 right-0 top-14 bg-white dark:bg-dark-900 shadow-lg">
+    <div v-if="open" id="mobile-nav-menu" class="lg:hidden pb-3 border-t border-slate-100 dark:border-dark-600 pt-2 space-y-1 absolute left-0 right-0 top-14 bg-white dark:bg-dark-900 shadow-lg">
       <a
         v-for="link in links"
         :key="link.to"
         :href="link.to"
+        :aria-current="isActive(link.to) ? 'page' : undefined"
         @click="open = false"
         class="flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm transition-colors mx-2"
         :class="isActive(link.to)

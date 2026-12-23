@@ -63,6 +63,8 @@ export const searchQuery = ref('')
 export const searchDomain = ref<SearchDomain>('all')
 export const searchResults = shallowRef<CombinedSearchResult[]>([])
 
+let previouslyFocused: HTMLElement | null = null
+
 export async function performSearch(query: string) {
   if (!query.trim()) {
     searchResults.value = []
@@ -86,6 +88,10 @@ export function matchLabel(field: string): string {
 }
 
 export function openSearch() {
+  if (typeof document !== 'undefined') {
+    const active = document.activeElement
+    previouslyFocused = active instanceof HTMLElement && active !== document.body ? active : null
+  }
   searchOpen.value = true
   searchQuery.value = ''
   searchResults.value = []
@@ -93,4 +99,6 @@ export function openSearch() {
 
 export function closeSearch() {
   searchOpen.value = false
+  if (previouslyFocused?.isConnected) previouslyFocused.focus()
+  previouslyFocused = null
 }

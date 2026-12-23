@@ -13,42 +13,42 @@ import { asset } from '../lib/asset'
           <div class="flex items-center gap-2 mb-4">
             <span class="text-white/60 text-sm font-semibold tracking-tight">ISQ Browser</span>
           </div>
-          <p class="text-xs text-white/40 leading-relaxed max-w-xs" data-i18n="footer.brand_desc">
+          <p class="text-xs text-white/60 leading-relaxed max-w-xs" data-i18n="footer.brand_desc">
             ISO 80000 &amp; IEC 80000 — the international standards for quantities, units, and mathematical notation.
           </p>
         </div>
 
         <!-- Domains -->
         <div>
-          <h3 class="text-xs font-semibold text-white/50 uppercase tracking-wider mb-3" data-i18n="footer.browse">Browse</h3>
+          <h3 class="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3" data-i18n="footer.browse">Browse</h3>
           <ul class="space-y-2 text-xs">
-            <li><a :href="asset('/quantities')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.quantities_units">Quantities and Units</a></li>
-            <li><a :href="asset('/math')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.math_notation">Mathematical Notation</a></li>
-            <li><a :href="asset('/units')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.units_db">Units Database</a></li>
-            <li><a :href="asset('/dimensions')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.dimensions">Dimensions</a></li>
-            <li><a :href="asset('/about')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.about_standard">About the Standard</a></li>
-            <li><a :href="asset('/methodology')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="nav_item.methodology">Methodology</a></li>
-            <li><a :href="asset('/reference')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.api_reference">API &amp; Reference</a></li>
-            <li><a :href="asset('/presentations')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.presentations">Presentations</a></li>
+            <li><a :href="asset('/quantities')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.quantities_units">Quantities and Units</a></li>
+            <li><a :href="asset('/math')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.math_notation">Mathematical Notation</a></li>
+            <li><a :href="asset('/units')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.units_db">Units Database</a></li>
+            <li><a :href="asset('/dimensions')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.dimensions">Dimensions</a></li>
+            <li><a :href="asset('/about')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.about_standard">About the Standard</a></li>
+            <li><a :href="asset('/methodology')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="nav_item.methodology">Methodology</a></li>
+            <li><a :href="asset('/reference')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.api_reference">API &amp; Reference</a></li>
+            <li><a :href="asset('/presentations')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.presentations">Presentations</a></li>
           </ul>
         </div>
 
         <!-- Linked Data -->
         <div>
-          <h3 class="text-xs font-semibold text-white/50 uppercase tracking-wider mb-3" data-i18n="footer.linked_data">Linked Data</h3>
+          <h3 class="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3" data-i18n="footer.linked_data">Linked Data</h3>
           <ul class="space-y-2 text-xs">
-            <li><a href="https://unitsml.org" class="text-white/50 hover:text-brand-300 transition-colors" target="_blank" rel="noopener">UnitsML.org</a></li>
-            <li><a href="https://unitsml.org/unitsdb" class="text-white/50 hover:text-brand-300 transition-colors" target="_blank" rel="noopener">UnitsDB</a></li>
-            <li><a :href="asset('/reference/urn-patterns')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.urn_identifiers">ISO-IEC URN identifiers</a></li>
-            <li><a :href="asset('/ontology')" class="text-white/50 hover:text-brand-300 transition-colors" data-i18n="footer.jsonld_rdf">JSON-LD + RDF/Turtle vocabulary</a></li>
+            <li><a href="https://unitsml.org" class="text-white/60 hover:text-brand-300 transition-colors" target="_blank" rel="noopener">UnitsML.org</a></li>
+            <li><a href="https://unitsml.org/unitsdb" class="text-white/60 hover:text-brand-300 transition-colors" target="_blank" rel="noopener">UnitsDB</a></li>
+            <li><a :href="asset('/reference/urn-patterns')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.urn_identifiers">ISO-IEC URN identifiers</a></li>
+            <li><a :href="asset('/ontology')" class="text-white/60 hover:text-brand-300 transition-colors" data-i18n="footer.jsonld_rdf">JSON-LD + RDF/Turtle vocabulary</a></li>
           </ul>
         </div>
 
         <!-- Vocabulary preview -->
         <div>
-          <h3 class="text-xs font-semibold text-white/50 uppercase tracking-wider mb-3" data-i18n="footer.vocabulary">Vocabulary</h3>
-          <div class="p-3 rounded-lg bg-white/[0.04] border border-white/[0.06] font-mono text-xs leading-relaxed text-white/40 overflow-hidden">
-            <pre class="overflow-x-auto">@context: isq/ontologies/core
+          <h3 class="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3" data-i18n="footer.vocabulary">Vocabulary</h3>
+          <div class="p-3 rounded-lg bg-white/[0.04] border border-white/[0.06] font-mono text-xs leading-relaxed text-white/60 overflow-hidden">
+            <pre tabindex="0" aria-label="Vocabulary preview" class="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded">@context: isq/ontologies/core
 @type:   isq:Quantity
 @id:     isq:{id}
 dcterms: urn:iso:std:iso:80000:...</pre>
@@ -58,8 +58,8 @@ dcterms: urn:iso:std:iso:80000:...</pre>
 
       <!-- Bottom bar -->
       <div class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span class="text-xs text-white/25 text-center sm:text-left" data-i18n="footer.disclaimer">A community contribution designed to assist users of ISO|IEC 80000 — not an official ISO or IEC publication, and not affiliated with or endorsed by ISO or IEC.</span>
-        <a :href="asset('/about') + '#disclaimer'" class="text-xs text-white/30 hover:text-white/60 transition-colors whitespace-nowrap" data-i18n="disclaimer.link">Status &amp; disclaimer</a>
+        <span class="text-xs text-white/50 text-center sm:text-left" data-i18n="footer.disclaimer">A community contribution designed to assist users of ISO|IEC 80000 — not an official ISO or IEC publication, and not affiliated with or endorsed by ISO or IEC.</span>
+        <a :href="asset('/about') + '#disclaimer'" class="text-xs text-white/50 hover:text-white/80 transition-colors whitespace-nowrap" data-i18n="disclaimer.link">Status &amp; disclaimer</a>
       </div>
     </div>
   </footer>
