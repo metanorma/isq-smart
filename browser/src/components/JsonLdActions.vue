@@ -41,13 +41,13 @@ function viewJsonLd() {
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
       JSON-LD
     </button>
-    <button @click="downloadTurtle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 hover:border-slate-300 dark:hover:border-dark-500 transition-all" title="Download RDF Turtle">
+    <button @click="downloadTurtle" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 hover:border-slate-300 dark:hover:border-dark-500 transition-all" title="Download RDF Turtle" data-i18n-title="ui.download_rdf_turtle">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
       TTL
     </button>
-    <button @click="viewJsonLd" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 hover:border-slate-300 dark:hover:border-dark-500 transition-all" title="View JSON-LD in new tab">
+    <button @click="viewJsonLd" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 hover:border-slate-300 dark:hover:border-dark-500 transition-all" title="View JSON-LD in new tab" data-i18n-title="ui.view_jsonld">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
-      View
+      <span data-i18n="ui.view">View</span>
     </button>
   </div>
 </template>

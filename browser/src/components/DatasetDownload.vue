@@ -69,7 +69,7 @@ async function downloadDataset(format: 'jsonld' | 'turtle') {
       </div>
       <div>
         <div class="font-semibold text-slate-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">JSON-LD</div>
-        <div class="text-xs text-slate-400 dark:text-slate-500 mt-1">Complete entry dataset as JSON-LD with UnitsML vocabulary context</div>
+        <div class="text-xs text-slate-400 dark:text-slate-500 mt-1" data-i18n="ui.complete_jsonld">Complete entry dataset as JSON-LD with UnitsML vocabulary context</div>
       </div>
     </button>
     <button
@@ -81,7 +81,7 @@ async function downloadDataset(format: 'jsonld' | 'turtle') {
       </div>
       <div>
         <div class="font-semibold text-slate-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">RDF Turtle</div>
-        <div class="text-xs text-slate-400 dark:text-slate-500 mt-1">Complete entry dataset as RDF Turtle with SKOS-XL and Dublin Core terms</div>
+        <div class="text-xs text-slate-400 dark:text-slate-500 mt-1" data-i18n="ui.complete_turtle">Complete entry dataset as RDF Turtle with SKOS-XL and Dublin Core terms</div>
       </div>
     </button>
   </div>

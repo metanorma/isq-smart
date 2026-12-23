@@ -5,6 +5,8 @@ import type { TextMatcher } from './TextMatcher'
 
 
 export class DomTranslator {
+  private readonly originals = new WeakMap<Text, string>()
+
   constructor(
     private readonly lookup: MessageLookup,
     private readonly textMatcher: TextMatcher,
@@ -12,9 +14,7 @@ export class DomTranslator {
 
   translate(root: HTMLElement, lang: Language): void {
     this.translateDataI18n(root, lang)
-    if (lang !== ENG) {
-      this.translateTextNodes(root, lang)
-    }
+    this.translateTextNodes(root, lang)
   }
 
   private translateDataI18n(root: HTMLElement, lang: Language): void {
@@ -25,8 +25,8 @@ export class DomTranslator {
       const translated = this.lookup.resolve(lang, key)
       if (translated === key) return
       if (el.dataset.i18nHtml !== undefined) {
-        el.innerHTML = translated
-      } else {
+        if (el.innerHTML !== translated) el.innerHTML = translated
+      } else if (el.textContent !== translated) {
         el.textContent = translated
       }
     })
@@ -35,21 +35,27 @@ export class DomTranslator {
       const key = el.dataset.i18nPlaceholder
       if (!key) return
       const translated = this.lookup.resolve(lang, key)
-      if (translated !== key) el.setAttribute('placeholder', translated)
+      if (translated !== key && el.getAttribute('placeholder') !== translated) {
+        el.setAttribute('placeholder', translated)
+      }
     })
 
     root.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
       const key = el.dataset.i18nAriaLabel
       if (!key) return
       const translated = this.lookup.resolve(lang, key)
-      if (translated !== key) el.setAttribute('aria-label', translated)
+      if (translated !== key && el.getAttribute('aria-label') !== translated) {
+        el.setAttribute('aria-label', translated)
+      }
     })
 
     root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
       const key = el.dataset.i18nTitle
       if (!key) return
       const translated = this.lookup.resolve(lang, key)
-      if (translated !== key) el.setAttribute('title', translated)
+      if (translated !== key && el.getAttribute('title') !== translated) {
+        el.setAttribute('title', translated)
+      }
     })
   }
 
@@ -72,10 +78,26 @@ export class DomTranslator {
     }
 
     for (const node of nodes) {
-      const original = node.textContent
-      if (!original) continue
-      const translated = this.textMatcher.translateText(original, lang)
-      if (translated) {
+      const parent = node.parentElement
+      if (!parent) continue
+      const langAncestor = parent.closest('[lang]')
+      if (langAncestor && langAncestor.getAttribute('lang') !== lang.htmlLang) continue
+
+      if (lang === ENG) {
+        const original = this.originals.get(node)
+        if (original !== undefined) {
+          if (node.textContent !== original) node.textContent = original
+          this.originals.delete(node)
+        }
+        continue
+      }
+
+      const current = node.textContent
+      if (!current) continue
+      const source = this.originals.get(node) ?? current
+      if (!this.originals.has(node)) this.originals.set(node, source)
+      const translated = this.textMatcher.translateText(source, lang) ?? source
+      if (current !== translated) {
         node.textContent = translated
       }
     }

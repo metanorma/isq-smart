@@ -130,7 +130,7 @@ function getEntryName(r: CombinedSearchResult): string {
             </div>
             <p class="sm:hidden text-xs" data-i18n="action.search_type_hint">Type to search across all entries</p>
           </div>
-          <div id="search-listbox" role="listbox" aria-label="Search results">
+          <div id="search-listbox" role="listbox" aria-label="Search results" data-i18n-aria-label="ui.search_results">
             <div v-for="(r, idx) in searchResults" :key="r.kind === 'ontology' ? r.slug : r.id" class="entry-link" :class="{ 'bg-brand-50/70 dark:bg-brand-950/30': idx === activeIndex }">
             <a :href="resultHref(r)" role="option" :id="'search-opt-' + idx" :aria-selected="idx === activeIndex ? 'true' : 'false'" @click="go" class="flex items-start gap-3.5 px-5 py-3.5 transition-colors">
               <span v-if="r.kind === 'ontology'" class="flex-shrink-0 mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-mono font-semibold border transition-colors" :class="idx === activeIndex ? 'bg-brand-600 text-white border-brand-500' : 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-800'">
