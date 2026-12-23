@@ -2,11 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { DomTranslator } from '../DomTranslator'
 import { MessageLookup } from '../MessageLookup'
 import { buildTextMatcher } from '../TextMatcher'
-import { FRA } from '../Language'
+import { ENG, FRA } from '../Language'
 
 const messages = {
-  en: { action: { back_to_top: 'Back to top', search: 'Search' } },
-  fr: { action: { back_to_top: 'Retour en haut', search: 'Rechercher' } },
+  en: {
+    action: { back_to_top: 'Back to top', search: 'Search' },
+    ui: { all_entries: 'All entries' },
+  },
+  fr: {
+    action: { back_to_top: 'Retour en haut', search: 'Rechercher' },
+    ui: { all_entries: 'Toutes les entrées' },
+  },
 }
 
 const translator = new DomTranslator(
@@ -33,5 +39,24 @@ describe('DomTranslator', () => {
     translator.translate(document.body, FRA)
 
     expect(document.querySelector('button')?.getAttribute('aria-label')).toBe('Keep')
+  })
+
+  it('translates plain text nodes and restores them when switching back to English', () => {
+    document.body.innerHTML = '<p>All entries</p>'
+    const paragraph = document.querySelector('p')!
+
+    translator.translate(document.body, FRA)
+    expect(paragraph.textContent).toBe('Toutes les entrées')
+
+    translator.translate(document.body, ENG)
+    expect(paragraph.textContent).toBe('All entries')
+  })
+
+  it('does not translate text inside an explicit lang block', () => {
+    document.body.innerHTML = '<div lang="en"><p>All entries</p></div>'
+
+    translator.translate(document.body, FRA)
+
+    expect(document.querySelector('p')?.textContent).toBe('All entries')
   })
 })

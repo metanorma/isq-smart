@@ -62,6 +62,9 @@ function isActive(slug: string): boolean {
         v-model="search"
         type="text"
         placeholder="Filter ontology…"
+        data-i18n-placeholder="ui.filter_ontology"
+        aria-label="Filter ontology"
+        data-i18n-aria-label="ui.filter_ontology"
         class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-sm text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:border-brand-300 dark:focus:border-brand-700"
       />
     </div>

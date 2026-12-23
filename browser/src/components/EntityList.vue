@@ -29,7 +29,7 @@ const links = computed<EntityLink[]>(() => {
 
 <template>
   <div v-if="links.length > 0">
-    <h4 class="text-xs font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 mb-2">Characterizes</h4>
+    <h4 class="text-xs font-bold uppercase tracking-wider text-rose-500 dark:text-rose-400 mb-2" data-i18n="label.characterizes">Characterizes</h4>
     <div class="flex flex-wrap gap-1.5">
       <span
         v-for="link in links"

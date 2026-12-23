@@ -25,7 +25,7 @@ function href(id: string): string {
 <template>
   <div v-if="broader.length > 0 || narrower.length > 0" class="space-y-4">
     <div v-if="broader.length > 0">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Broader concepts</h3>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="label.broader_concepts">Broader concepts</h3>
       <div class="flex flex-wrap gap-1.5">
         <a
           v-for="b in broader"
@@ -42,7 +42,7 @@ function href(id: string): string {
       </div>
     </div>
     <div v-if="narrower.length > 0">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Narrower concepts</h3>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2" data-i18n="label.narrower_concepts">Narrower concepts</h3>
       <div class="flex flex-wrap gap-1.5">
         <a
           v-for="n in narrower"

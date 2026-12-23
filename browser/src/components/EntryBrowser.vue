@@ -43,13 +43,13 @@ function showAll() {
         <div class="flex items-center gap-3 py-3 flex-wrap">
           <div class="relative flex-1 min-w-[180px] max-w-md">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input v-model="searchQuery" type="text" aria-label="Search entries" autocomplete="off" spellcheck="false" placeholder="Search by name, symbol, unit…" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-slate-50/50 dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white dark:focus:bg-dark-700 transition-all" />
+            <input v-model="searchQuery" type="text" aria-label="Search entries" data-i18n-aria-label="ui.search_entries" autocomplete="off" spellcheck="false" placeholder="Search by name, symbol, unit…" data-i18n-placeholder="ui.search_by_name_symbol_unit" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-slate-50/50 dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white dark:focus:bg-dark-700 transition-all" />
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0 max-sm:w-full max-sm:overflow-x-scroll max-sm:-mx-4 max-sm:px-4">
-            <button @click="selectedPart = ''" :class="!selectedPart ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all">All</button>
+            <button @click="selectedPart = ''" :class="!selectedPart ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all" data-i18n="ui.all">All</button>
             <button v-for="part in parts" :key="part.partKey" @click="selectedPart = part.partKey" :class="selectedPart === part.partKey ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all">{{ part.parentPart ? sectionLabel(part.partKey) : part.partKey }}</button>
           </div>
-          <button v-if="searchQuery || selectedPart" @click="showAll" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:bg-dark-700 transition-colors" title="Clear filters">
+          <button v-if="searchQuery || selectedPart" @click="showAll" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:bg-dark-700 transition-colors" title="Clear filters" data-i18n-title="ui.clear_filters">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
           <span class="text-xs text-slate-400 tabular-nums ml-auto hidden sm:block">{{ filtered.length }} entries</span>
@@ -66,8 +66,8 @@ function showAll() {
       </div>
 
       <div v-if="searchQuery.trim() && filtered.length === 0" class="py-16 text-center">
-        <p class="text-slate-500 text-sm font-medium">No entries match "{{ searchQuery }}"</p>
-        <p class="text-slate-400 text-xs mt-1">Try a quantity name, symbol, or unit.</p>
+        <p class="text-slate-500 text-sm font-medium"><span data-i18n="ui.no_entries_match">No entries match</span> "{{ searchQuery }}"</p>
+        <p class="text-slate-400 text-xs mt-1" data-i18n="ui.try_quantity">Try a quantity name, symbol, or unit.</p>
       </div>
 
       <div v-else class="space-y-px">
@@ -106,8 +106,8 @@ function showAll() {
 
       <div v-if="hasMore" class="mt-6 text-center">
         <button @click="showMore" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:border-brand-200 dark:hover:border-brand-700 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
-          Show more
-          <span class="text-xs text-slate-400">({{ filtered.length - visibleEntries.length }} remaining)</span>
+          <span data-i18n="ui.show_more">Show more</span>
+          <span class="text-xs text-slate-400">(<span data-i18n="ui.remaining">{{ filtered.length - visibleEntries.length }} remaining</span>)</span>
         </button>
       </div>
     </section>

@@ -248,9 +248,11 @@ watch(treeExpanded, async () => {
           v-model="searchQuery"
           type="text"
           aria-label="Filter entities"
+          data-i18n-aria-label="ui.filter_entities"
           autocomplete="off"
           spellcheck="false"
           placeholder="Filter entities…"
+          data-i18n-placeholder="ui.filter_entities_placeholder"
           class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all"
         />
       </div>

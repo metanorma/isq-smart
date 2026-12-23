@@ -471,6 +471,94 @@ en:
     from_unitsml: from UnitsML.
     browse_units: "Browse units →"
     browse_dimensions: "Dimensions →"
+  ui:
+    all: All
+    all_entries: All entries
+    search_entries: Search entries
+    search_by_name_symbol_unit: Search by name, symbol, unit…
+    clear_filters: Clear filters
+    no_entries_match: No entries match
+    try_quantity: Try a quantity name, symbol, or unit.
+    show_more: Show more
+    remaining: remaining
+    search_units: Search units
+    search_by_name_symbol: Search by name or symbol…
+    group_by_part: Group by part
+    no_units_match: No units match your search
+    filter_entries: Filter entries…
+    no_entries_match_filter: No entries match your filter
+    search_dimensions: Search dimensions
+    search_dimensions_placeholder: Search dimensions…
+    no_dimensions_match: No dimensions match your search
+    recently_viewed: Recently Viewed
+    root: ROOT
+    entity_distribution: Entity Distribution
+    ontology_breakdown: Ontology Breakdown
+    type_breakdown: Type Breakdown
+    summary: Summary
+    total_entities: Total Entities
+    namespaces_used: Namespaces Used
+    complete_jsonld: Complete entry dataset as JSON-LD with UnitsML vocabulary context
+    complete_turtle: Complete entry dataset as RDF Turtle with SKOS-XL and Dublin Core terms
+    copied: Copied!
+    copy: Copy
+    copy_urn: Copy URN
+    download_rdf_turtle: Download RDF Turtle
+    view_jsonld: View JSON-LD in new tab
+    view: View
+    urn_pattern_docs: URN pattern documentation
+    filter_ontology: Filter ontology…
+    ontology_browser: Ontology Browser
+    browse_ontology: Browse Ontology
+    close_ontology_browser: Close ontology browser
+    class_hierarchy: Class Hierarchy
+    instance_iri: Instance IRI
+    properties: Properties
+    property: Property
+    value: Value
+    related_entities: Related Entities
+    expand_all: Expand all
+    collapse_all: Collapse all
+    filter_entities: Filter entities
+    filter_entities_placeholder: Filter entities…
+    namespace_declarations: Namespace Declarations
+    utilized_vocabularies: Utilized Vocabularies
+    utilized_desc: Ontologies and vocabularies referenced by the ISO & IEC 80000 domain ontology.
+    explore_class_tree: Explore the full class tree — click nodes to expand or collapse subclasses.
+    iso_iec_80000: ISO & IEC 80000
+    smart_core: SMART Core
+    external: External
+    prefix: PREFIX
+    uri: URI
+    description: Description
+    version: Version
+    imports: Imports
+    imported_ontology: Imported Ontology
+    class: Class
+    parent: Parent
+    ontology: Ontology
+    domain: Domain
+    range: Range
+    ont: Ont.
+    scheme: Scheme
+    shape: Shape
+    concept: Concept
+    instance_of: Instance Of
+    min: Min
+    max: Max
+    type_class: Type / Class
+    node_kind: Node Kind
+    individual: Individual
+    target: "Target:"
+    subjects_of: "Subjects of:"
+    download_complete_ontology: Download complete ontology (Turtle)
+    shacl_shapes: SHACL shapes (Turtle)
+    diagram: Diagram
+    rendering_diagram: Rendering diagram…
+    units_lower: units
+    quantities_lower: quantities
+    parts_label: Parts
+    search_results: Search results
 
 fr:
   nav:
@@ -945,3 +1033,91 @@ fr:
     shapes_count: formes
     individuals_count: individus
     entities: entités
+  ui:
+    all: Tous
+    all_entries: Toutes les entrées
+    search_entries: Rechercher des entrées
+    search_by_name_symbol_unit: Rechercher par nom, symbole, unité…
+    clear_filters: Effacer les filtres
+    no_entries_match: Aucune entrée ne correspond à
+    try_quantity: Essayez un nom de grandeur, un symbole ou une unité.
+    show_more: Afficher plus
+    remaining: restantes
+    search_units: Rechercher des unités
+    search_by_name_symbol: Rechercher par nom ou symbole…
+    group_by_part: Grouper par partie
+    no_units_match: Aucune unité ne correspond à votre recherche
+    filter_entries: Filtrer les entrées…
+    no_entries_match_filter: Aucune entrée ne correspond à votre filtre
+    search_dimensions: Rechercher des dimensions
+    search_dimensions_placeholder: Rechercher des dimensions…
+    no_dimensions_match: Aucune dimension ne correspond à votre recherche
+    recently_viewed: Consultés récemment
+    root: RACINE
+    entity_distribution: Répartition des entités
+    ontology_breakdown: Répartition de l’ontologie
+    type_breakdown: Répartition par type
+    summary: Résumé
+    total_entities: Entités totales
+    namespaces_used: Espaces de noms utilisés
+    complete_jsonld: Jeu de données complet en JSON-LD avec contexte du vocabulaire UnitsML
+    complete_turtle: Jeu de données complet en RDF Turtle avec SKOS-XL et Dublin Core
+    copied: Copié !
+    copy: Copier
+    copy_urn: Copier l’URN
+    download_rdf_turtle: Télécharger RDF Turtle
+    view_jsonld: Afficher JSON-LD dans un nouvel onglet
+    view: Voir
+    urn_pattern_docs: Documentation des motifs URN
+    filter_ontology: Filtrer l’ontologie…
+    ontology_browser: Navigateur d’ontologie
+    browse_ontology: Parcourir l’ontologie
+    close_ontology_browser: Fermer le navigateur d’ontologie
+    class_hierarchy: Hiérarchie des classes
+    instance_iri: IRI d’instance
+    properties: Propriétés
+    property: Propriété
+    value: Valeur
+    related_entities: Entités liées
+    expand_all: Tout développer
+    collapse_all: Tout replier
+    filter_entities: Filtrer les entités
+    filter_entities_placeholder: Filtrer les entités…
+    namespace_declarations: Déclarations d’espaces de noms
+    utilized_vocabularies: Vocabulaires utilisés
+    utilized_desc: Ontologies et vocabulaires référencés par l’ontologie de domaine ISO & CEI 80000.
+    explore_class_tree: Explorez l’arborescence complète des classes — cliquez sur les nœuds pour développer ou replier les sous-classes.
+    iso_iec_80000: ISO & CEI 80000
+    smart_core: Cœur SMART
+    external: Externe
+    prefix: PRÉFIXE
+    uri: URI
+    description: Description
+    version: Version
+    imports: Imports
+    imported_ontology: Ontologie importée
+    class: Classe
+    parent: Parent
+    ontology: Ontologie
+    domain: Domaine
+    range: Plage
+    ont: Ont.
+    scheme: Schéma
+    shape: Forme
+    concept: Concept
+    instance_of: Instance de
+    min: Min
+    max: Max
+    type_class: Type / Classe
+    node_kind: Type de nœud
+    individual: Individu
+    target: "Cible :"
+    subjects_of: "Sujets de :"
+    download_complete_ontology: Télécharger l’ontologie complète (Turtle)
+    shacl_shapes: Formes SHACL (Turtle)
+    diagram: Diagramme
+    rendering_diagram: Rendu du diagramme…
+    units_lower: unités
+    quantities_lower: grandeurs
+    parts_label: Parties
+    search_results: Résultats de recherche

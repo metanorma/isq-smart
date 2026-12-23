@@ -48,9 +48,9 @@ watch(isDark, async () => {
 </script>
 
 <template>
-  <div class="mermaid-container w-full overflow-x-auto" role="img" :aria-label="label || 'Diagram'">
+  <div class="mermaid-container w-full overflow-x-auto" role="img" :aria-label="label || 'Diagram'" :data-i18n-aria-label="label ? undefined : 'ui.diagram'">
     <div v-if="!rendered" class="flex items-center justify-center py-12">
-      <div class="animate-pulse text-sm text-slate-400">Rendering diagram…</div>
+      <div class="animate-pulse text-sm text-slate-400" data-i18n="ui.rendering_diagram">Rendering diagram…</div>
     </div>
     <div ref="container" class="mermaid-output flex justify-center" v-show="rendered"></div>
   </div>

@@ -69,7 +69,7 @@ const hasSections = computed(() => sections.value.some(s => s.entries.length > 1
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-center gap-3">
       <div class="relative flex-1 min-w-[200px] max-w-sm">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <input v-model="filter" type="text" :placeholder="`Filter ${metaTitle.toLowerCase()}...`" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all" />
+        <input v-model="filter" type="text" :placeholder="`Filter ${metaTitle.toLowerCase()}...`" data-i18n-placeholder="ui.filter_entries" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all" />
       </div>
       <LanguageToggle v-if="bilingual" v-model="lang" />
       <ReferenceBadge :part="partKey" :bilingual="bilingual" />
@@ -78,7 +78,7 @@ const hasSections = computed(() => sections.value.some(s => s.entries.length > 1
     <!-- Entries -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div v-if="filtered.length === 0" class="py-16 text-center">
-        <p class="text-slate-500 dark:text-slate-400 text-sm">No entries match your filter</p>
+        <p class="text-slate-500 dark:text-slate-400 text-sm" data-i18n="ui.no_entries_match_filter">No entries match your filter</p>
       </div>
 
       <div v-else>
