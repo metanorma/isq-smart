@@ -22,6 +22,7 @@ import { DataLoader } from '../../../data/DataLoader'
 import {
   resolveEntryDetailView, stripStem, renderDesignationText, unitLink,
 } from '../../../data/entryViewModel'
+import { serializeJsonLd } from '../../../data/serialization'
 import type { Entry } from '../../../data/types'
 import { kindOfQuantities, quantityToKind } from '../../../data/generated/kinds'
 import { conceptHierarchy } from '../../../data/generated/hierarchy'
@@ -77,8 +78,9 @@ const view = resolveEntryDetailView(
 ---
 
 <DefaultLayout
-  title={`Entry ${entry.num} — Part ${partKey} | ISQ Browser`}
-  description={meta.description}
+  title={view.seoTitle}
+  description={view.seoDescription}
+  ogTitle={view.ogTitle}
 >
   <div>
     <!-- Breadcrumb -->
@@ -392,6 +394,6 @@ const view = resolveEntryDetailView(
     </section>
 
     <!-- JSON-LD structured data -->
-    <script type="application/ld+json" set:html={JSON.stringify(view.jsonLd)} />
+    <script type="application/ld+json" set:html={serializeJsonLd(view.jsonLd)} />
   </div>
 </DefaultLayout>
