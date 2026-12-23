@@ -1,0 +1,14 @@
+---
+interface Props {
+  expression: string
+  html?: string
+}
+
+const { expression, html } = Astro.props
+---
+
+{html ? (
+  <span class="math-render inline-flex items-baseline" set:html={html} />
+) : (
+  <code class="font-mono text-brand-700 dark:text-brand-400 text-sm">{expression}</code>
+)}

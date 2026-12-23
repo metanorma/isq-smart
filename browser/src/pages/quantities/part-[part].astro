@@ -8,7 +8,9 @@ import {
   basePartKey, sectionLabel,
 } from '../../data/index'
 import { DataLoader } from '../../data/DataLoader'
+import { pickMathExpressions } from '../../data/mathCache'
 import { asset } from '../../lib/asset'
+import { stripStem } from '../../lib/text'
 import { accentGlow, accentColors, accentGradient, accentHeaderBg } from '../../composables/useAccent'
 import type { Entry } from '../../data/types'
 
@@ -26,12 +28,19 @@ export async function getStaticPaths() {
     // Deduplicate by entry ID — keep last (latest edition) when multiple editions exist
     const byId = new Map<string, Entry>()
     for (const entry of data.entries) byId.set(entry.id, entry)
+    const symbols = new Set<string>()
+    for (const entry of byId.values()) {
+      entry.symbols?.forEach(s => symbols.add(stripStem(s)))
+      if (entry._tag === 'quantity') {
+        entry.units?.forEach(u => u.symbol?.forEach(s => symbols.add(stripStem(s))))
+      }
+    }
     paths.push({
       params: { part: p.partKey },
       props: {
         partKey: p.partKey,
         entries: [...byId.values()],
-        mathCache: data.mathCache,
+        mathCache: pickMathExpressions(data.mathCache, symbols),
       },
     })
   }
