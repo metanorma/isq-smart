@@ -460,7 +460,9 @@ export const messages = {
       "link": "Status & disclaimer"
     },
     "notice": {
-      "independent": "<strong>Community contribution.</strong> The ISQ Browser is a community contribution designed to assist users of ISO|IEC 80000. It is not an official ISO or IEC publication, and is not affiliated with, endorsed by, or approved by ISO or IEC. No licensing agreement with ISO or IEC is in place."
+      "independent": "<strong>Community contribution.</strong> The ISQ Browser is a community contribution designed to assist users of ISO|IEC 80000. It is not an official ISO or IEC publication, and is not affiliated with, endorsed by, or approved by ISO or IEC. No licensing agreement with ISO or IEC is in place.",
+      "community_short": "Community contribution.",
+      "not_official_short": "Not an official ISO or IEC publication."
     },
     "footer": {
       "disclaimer": "A community contribution designed to assist users of ISO|IEC 80000 — not an official ISO or IEC publication, and not affiliated with or endorsed by ISO or IEC.",
@@ -1044,7 +1046,9 @@ export const messages = {
       "link": "Statut et avertissement"
     },
     "notice": {
-      "independent": "<strong>Contribution communautaire.</strong> Le Navigateur ISQ est une contribution communautaire conçue pour aider les utilisateurs de ISO|CEI 80000. Ce n'est pas une publication officielle de l'ISO ou de la CEI, et il n'est pas affilié à, ni approuvé par, l'ISO ou la CEI. Aucun accord de licence n'est en place avec l'ISO ou la CEI."
+      "independent": "<strong>Contribution communautaire.</strong> Le Navigateur ISQ est une contribution communautaire conçue pour aider les utilisateurs de ISO|CEI 80000. Ce n'est pas une publication officielle de l'ISO ou de la CEI, et il n'est pas affilié à, ni approuvé par, l'ISO ou la CEI. Aucun accord de licence n'est en place avec l'ISO ou la CEI.",
+      "community_short": "Contribution communautaire.",
+      "not_official_short": "Pas une publication officielle de l'ISO ou de la CEI."
     },
     "footer": {
       "disclaimer": "Une contribution communautaire conçue pour aider les utilisateurs de ISO|CEI 80000 — pas une publication officielle de l'ISO ou de la CEI, et sans affiliation ni approbation de l'ISO ou de la CEI.",
