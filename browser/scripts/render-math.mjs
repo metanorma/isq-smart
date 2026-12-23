@@ -17,7 +17,9 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const browserRoot = resolve(__dirname, '..')
-const datasetDir = resolve(browserRoot, '../iso-iec-80000/sources/dataset')
+const repoRoot = resolve(browserRoot, '..')
+const isoIec80000Dir = resolve(repoRoot, process.env.ISO_80000_DIR || 'iso-iec-80000')
+const datasetDir = resolve(isoIec80000Dir, 'sources/dataset')
 const generatedDir = resolve(browserRoot, 'src/data/generated')
 const plurimathPackagePath = resolve(browserRoot, 'node_modules/@plurimath/plurimath/package.json')
 
@@ -98,7 +100,7 @@ const latexExprs = new Set()
 
 for (const path of [quantitiesPath, mathPath]) {
   if (!existsSync(path)) continue
-  const data = yamlLoad(readFileSync(path, 'utf-8'), { json: true })
+  const data = yamlLoad(readFileSync(path, 'utf-8'))
   for (const entry of data) collectFromEntry(entry, asciimathExprs, latexExprs)
 }
 
