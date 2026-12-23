@@ -3,7 +3,7 @@
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": [".astro/types.d.ts", "src/**/*", "build/**/*", "astro.config.ts", "vitest.config.ts"],
+  "include": [".astro/types.d.ts", "src/**/*", "build/**/*", "tests/**/*", "astro.config.ts", "vitest.config.ts", "playwright.config.ts"],
   "exclude": ["dist", "node_modules", "src/data/generated"],
   "contentMappers": [
     {
