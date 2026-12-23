@@ -33,6 +33,12 @@ const learnItems: NavLink[] = [
   { to: '/methodology', label: 'Methodology', i18nKey: 'nav_item.methodology' },
 ]
 
+const dataItems: NavLink[] = [
+  { to: '/kinds', label: 'Kinds', i18nKey: 'nav.kinds' },
+  { to: '/dimensions', label: 'Dimensions', i18nKey: 'nav.dimensions' },
+  { to: '/terminology', label: 'Terminology', i18nKey: 'nav_item.terminology' },
+]
+
 const serviceItems: NavLink[] = [
   { to: '/ontology', label: 'Ontology', i18nKey: 'nav_item.ontology' },
   { to: '/documents', label: 'Publications', i18nKey: 'nav_item.publications' },
@@ -44,9 +50,10 @@ const _secondaryEntries: NavEntry[] = [
   {
     label: 'Explore',
     i18nKey: 'nav_group.explore',
-    items: [...learnItems, ...serviceItems],
+    items: [...learnItems, ...dataItems, ...serviceItems],
     sections: [
       { label: 'Learn', labelKey: 'nav_section.learn', items: learnItems },
+      { label: 'Data', labelKey: 'nav_section.data', items: dataItems },
       { label: 'Services', labelKey: 'nav_section.services', items: serviceItems },
     ],
   },
