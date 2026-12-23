@@ -64,6 +64,12 @@ jobs:
       - name: Test
         run: cd browser && npm test
 
+      - name: Install Playwright Chromium
+        run: cd browser && npx playwright install --with-deps chromium
+
+      - name: E2E and accessibility tests
+        run: cd browser && npm run test:e2e
+
       - name: .nojekyll
         run: touch browser/dist/.nojekyll
 

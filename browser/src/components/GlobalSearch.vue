@@ -16,8 +16,19 @@ const domainOpts: { key: 'all' | 'quantities' | 'math' | 'ontology'; label: stri
 ]
 const activeIndex = ref(-1)
 
-function onOpenEvent() { openSearch() }
-onMounted(() => window.addEventListener('open-search', onOpenEvent))
+type SearchWindow = Window & { __isqSearchPending?: boolean }
+
+function onOpenEvent() {
+  ;(window as SearchWindow).__isqSearchPending = false
+  openSearch()
+}
+onMounted(() => {
+  window.addEventListener('open-search', onOpenEvent)
+  if ((window as SearchWindow).__isqSearchPending) {
+    ;(window as SearchWindow).__isqSearchPending = false
+    openSearch()
+  }
+})
 onUnmounted(() => window.removeEventListener('open-search', onOpenEvent))
 
 watch(searchOpen, async (v) => {

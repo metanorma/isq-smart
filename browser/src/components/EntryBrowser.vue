@@ -60,7 +60,7 @@ function showAll() {
     <!-- Entries -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div v-if="!searchQuery.trim() && !selectedPart" class="flex items-center gap-2 mb-3">
-        <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 heading-serif">All entries</h3>
+        <h2 class="text-xs font-bold text-slate-900 dark:text-slate-100 heading-serif">All entries</h2>
         <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60"></div>
         <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums">{{ filtered.length }}</span>
       </div>

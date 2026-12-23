@@ -54,6 +54,7 @@ git clone https://github.com/metanorma/sdu-smart.git         # SmartSDU TTL (ont
 | `npm run lint` | Biome lint |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run Vitest unit tests |
+| `npm run test:e2e` | Run Playwright E2E + axe accessibility tests against `dist/` (build first; install Chromium once with `npx playwright install chromium`) |
 
 For type-checking alone:
 

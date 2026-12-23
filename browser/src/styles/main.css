@@ -27,6 +27,16 @@ html.dark {
   --color-gray-400: #5b6b82;
   --color-gray-500: #4a596e;
 
+  /* Accessible accent text on light surfaces */
+  --color-teal-500: #0f766e;
+  --color-teal-600: #0f766e;
+  --color-amber-500: #b45309;
+  --color-amber-600: #92400e;
+  --color-amber-700: #92400e;
+  --color-emerald-600: #047857;
+  --color-red-500: #b91c1c;
+  --color-blue-500: #1d4ed8;
+
   /* Primary: ISO red spectrum */
   --color-brand-50:  #fef2f2;
   --color-brand-100: #fee2e2;
@@ -491,7 +501,8 @@ a.xref:hover {
 .dark .border-orange-200\/40 { border-color: color-mix(in srgb, var(--color-orange-500) 40%, transparent); }
 .dark .text-lime-700 { color: var(--color-lime-400); }
 .dark .bg-amber-50 { background-color: color-mix(in srgb, var(--color-amber-900) 40%, transparent); }
-.dark .text-amber-600 { color: var(--color-amber-400); }
+.dark .text-amber-600,
+.dark .text-amber-700 { color: var(--color-amber-400); }
 .dark .bg-indigo-50,
 .dark .bg-indigo-100 { background-color: color-mix(in srgb, var(--color-indigo-900) 40%, transparent); }
 .dark .text-indigo-800 { color: var(--color-indigo-300); }

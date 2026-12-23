@@ -5,6 +5,8 @@ browser/dist/
 browser/src/data/generated/
 browser/.astro/
 browser/src/pages-vue-backup/
+browser/test-results/
+browser/playwright-report/
 .vite/
 .astro/
 

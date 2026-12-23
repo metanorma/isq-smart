@@ -6,7 +6,7 @@
     "useIgnoreFile": false
   },
   "files": {
-    "includes": ["src/**", "build/**", "scripts/**", "astro.config.ts", "vitest.config.ts", "!!src/data/generated/**", "!!**/node_modules/**"]
+    "includes": ["src/**", "build/**", "tests/**", "scripts/**", "astro.config.ts", "vitest.config.ts", "playwright.config.ts", "!!src/data/generated/**", "!!**/node_modules/**"]
   },
   "formatter": {
     "enabled": false

@@ -45,6 +45,7 @@ npm run build:check  # astro build && tsc type check
 npm run check        # astro sync && tsc --noEmit --runExternalCode (app + build + tests)
 npm run lint         # Biome lint
 npm test             # vitest run
+npm run test:e2e     # Playwright E2E + axe checks against built dist/ (build first)
 npx vitest run src/data/__tests__/urn.test.ts    # single test file
 npx vitest run -t "some test name"               # single test by name
 bin/check            # from repo root: type check (astro sync + tsc)
@@ -54,9 +55,9 @@ bin/check            # from repo root: type check (astro sync + tsc)
 - `scripts/generate-messages.mjs` compiles `src/i18n/messages.yaml` → `src/i18n/messages.ts`. Edit the YAML, never the generated TS.
 - `scripts/render-math.mjs` pre-renders AsciiMath formulas from the YAML dataset to MathML/LaTeX in `src/data/generated/math-cache.json` (skipped when newer than sources).
 
-Tests use Vitest + happy-dom (`browser/vitest.config.ts`) and cover `src/**/__tests__/*.test.ts` and `build/__tests__/*.test.ts`.
+Tests use Vitest + happy-dom (`browser/vitest.config.ts`) and cover `src/**/__tests__/*.test.ts` and `build/__tests__/*.test.ts`. Playwright tests in `browser/tests/e2e/` cover smoke flows and axe accessibility checks against a built `dist/`.
 
-CI: `.github/workflows/build.yml` runs lint, build, type-check and tests on pull requests; `deploy.yml` runs the same checks, builds once, and publishes `browser/dist/` to GitHub Pages on push to `main`.
+CI: `.github/workflows/build.yml` runs lint, build, type-check, unit tests and E2E/axe tests on pull requests; `deploy.yml` runs the same checks, builds once, and publishes `browser/dist/` to GitHub Pages on push to `main`.
 
 ## External Data Repos
 

@@ -125,11 +125,12 @@ const isActivePath = (path: string) => isActive(pathname, path)
   </div>
 
   <script>
-    document.getElementById('search-trigger')?.addEventListener('click', () => {
+    const searchWindow = window as typeof window & { __isqSearchPending?: boolean }
+    const openSearchFromTrigger = () => {
+      searchWindow.__isqSearchPending = true
       window.dispatchEvent(new CustomEvent('open-search'))
-    })
-    document.getElementById('search-trigger-mobile')?.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('open-search'))
-    })
+    }
+    document.getElementById('search-trigger')?.addEventListener('click', openSearchFromTrigger)
+    document.getElementById('search-trigger-mobile')?.addEventListener('click', openSearchFromTrigger)
   </script>
 </BaseLayout>

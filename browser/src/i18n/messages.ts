@@ -19,6 +19,7 @@ export const messages = {
     },
     "nav_section": {
       "learn": "Learn",
+      "data": "Data",
       "services": "Services"
     },
     "nav_item": {
@@ -534,6 +535,7 @@ export const messages = {
     },
     "nav_section": {
       "learn": "Découvrir",
+      "data": "Données",
       "services": "Services"
     },
     "nav_item": {
