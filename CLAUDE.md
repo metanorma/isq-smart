@@ -51,9 +51,10 @@ npx vitest run -t "some test name"               # single test by name
 bin/check            # from repo root: type check (astro sync + tsc)
 ```
 
-`npm run dev` / `npm run build` automatically run two npm pre-scripts:
+`npm run dev` / `npm run build` automatically run three npm pre-scripts:
 - `scripts/generate-messages.mjs` compiles `src/i18n/messages.yaml` → `src/i18n/messages.ts`. Edit the YAML, never the generated TS.
 - `scripts/render-math.mjs` pre-renders AsciiMath formulas from the YAML dataset to MathML/LaTeX in `src/data/generated/math-cache.json` (skipped when newer than sources).
+- `scripts/render-asciidoc.mjs` parses all dataset def/remarks fields with Ceradoc (`ceradoc` devDependency, batched `parseToCore`) into a content-hash-keyed CoreModel cache in `src/data/generated/asciidoc-cache.ts` (skipped when dataset sources/versions are unchanged). `src/data/asciidoc.ts` walks the cached CoreModel to HTML at build time; `src/data/asciidocInline.ts` is the cache-free inline renderer used by client-safe modules. Ceradoc must stay out of client bundles.
 
 Tests use Vitest + happy-dom (`browser/vitest.config.ts`) and cover `src/**/__tests__/*.test.ts` and `build/__tests__/*.test.ts`. Playwright tests in `browser/tests/e2e/` cover smoke flows and axe accessibility checks against a built `dist/`.
 

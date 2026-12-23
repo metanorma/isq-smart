@@ -1,5 +1,5 @@
 import type { Entry, Lang } from './types'
-import { renderInline } from './asciidoc'
+import { renderInline } from './asciidocInline'
 
 export class EntryNameResolver {
   static resolve(entry: Entry, lang: Lang | 'both'): string {

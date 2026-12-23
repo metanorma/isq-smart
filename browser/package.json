@@ -7,9 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "predev": "node scripts/generate-messages.mjs && node scripts/render-math.mjs",
+    "predev": "node scripts/generate-messages.mjs && node scripts/render-math.mjs && node scripts/render-asciidoc.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/generate-messages.mjs && node scripts/render-math.mjs",
+    "prebuild": "node scripts/generate-messages.mjs && node scripts/render-math.mjs && node scripts/render-asciidoc.mjs",
     "build": "astro build",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build:check": "astro build && tsc --noEmit --runExternalCode",
@@ -41,6 +41,7 @@
     "@types/node": "^26.6.12",
     "@vue/test-utils": "^2.6.0",
     "astro": "^7.5.3",
+    "ceradoc": "^0.1.1",
     "happy-dom": "^21.0.4",
     "mermaid": "^13.0.0",
     "n3": "^2.0.3",

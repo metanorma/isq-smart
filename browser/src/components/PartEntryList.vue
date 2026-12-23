@@ -3,7 +3,11 @@ import { ref, computed, toRef } from 'vue'
 import MathRenderer from './MathRenderer.vue'
 import LanguageToggle from './LanguageToggle.vue'
 import ReferenceBadge from './ReferenceBadge.vue'
-import { entryUrl, EntryModel } from '../data/index'
+import { entryUrl } from '../data/PartRegistry'
+import { EntryNameResolver } from '../data/EntryNameResolver'
+import { EntryClassification } from '../data/EntryClassification'
+import { EntryUnitResolver } from '../data/EntryUnitResolver'
+import { shortDefinition } from '../data/EntryShortDef'
 import { useLocalFilter } from '../composables/useLocalFilter'
 import { stripStem } from '../lib/text'
 import type { Entry, Lang } from '../data/types'
@@ -27,7 +31,7 @@ const searchable = computed<SearchableEntry[]>(() =>
   props.entries.map(e => ({
     ...e,
     _search: [
-      EntryModel.name(e, lang.value),
+      EntryNameResolver.resolve(e, lang.value),
       (e.symbols ?? []).join(' '),
       (e.def.en ?? ''),
       e.num,
@@ -49,7 +53,7 @@ const sections = computed<SectionGroup[]>(() => {
   const groups: SectionGroup[] = []
   let currentPrefix = ''
   for (const entry of filtered.value) {
-    const prefix = EntryModel.sectionGroup(entry)
+    const prefix = EntryClassification.sectionGroup(entry)
     if (prefix !== currentPrefix) {
       groups.push({ prefix, entries: [entry] })
       currentPrefix = prefix
@@ -85,7 +89,7 @@ const hasSections = computed(() => sections.value.some(s => s.entries.length > 1
         <template v-for="(section, si) in sections" :key="section.prefix">
           <div v-if="hasSections" class="flex items-center gap-3 mt-6 mb-2" :class="si === 0 ? 'mt-0' : ''">
             <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md text-white shadow-sm" :style="sectionAccentStyle">{{ section.prefix }}</span>
-            <span class="text-xs text-slate-400 dark:text-slate-500 truncate">{{ EntryModel.name(section.entries[0], lang) }}</span>
+            <span class="text-xs text-slate-400 dark:text-slate-500 truncate">{{ EntryNameResolver.resolve(section.entries[0], lang) }}</span>
             <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60" />
             <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums font-medium">{{ section.entries.length }}</span>
           </div>
@@ -102,7 +106,7 @@ const hasSections = computed(() => sections.value.some(s => s.entries.length > 1
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-medium text-slate-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" v-html="hl(EntryModel.plainName(entry, lang))" />
+                    <span class="font-medium text-slate-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" v-html="hl(EntryNameResolver.plain(entry, lang))" />
                     <template v-if="entry.symbols?.length">
                       <span v-for="(sym, i) in entry.symbols" :key="i" class="inline-flex items-center text-sm text-slate-500">
                         <MathRenderer :expression="sym" :cache="mathCache" />
@@ -111,18 +115,18 @@ const hasSections = computed(() => sections.value.some(s => s.entries.length > 1
                     </template>
                   </div>
                   <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400 flex-wrap">
-                    <template v-if="entry._tag === 'quantity' && EntryModel.unitSymbols(entry).length">
-                      <template v-for="(us, usi) in EntryModel.unitSymbols(entry)" :key="usi">
+                    <template v-if="entry._tag === 'quantity' && EntryUnitResolver.symbols(entry).length">
+                      <template v-for="(us, usi) in EntryUnitResolver.symbols(entry)" :key="usi">
                         <MathRenderer :expression="stripStem(us)" :cache="mathCache" class="text-brand-600 font-medium" />
-                        <span v-if="usi < EntryModel.unitSymbols(entry).length - 1" class="text-slate-300">,</span>
+                        <span v-if="usi < EntryUnitResolver.symbols(entry).length - 1" class="text-slate-300">,</span>
                       </template>
-                      <template v-if="EntryModel.unitName(entry, lang)">
+                      <template v-if="EntryUnitResolver.name(entry, lang)">
                         <span class="text-slate-300 dark:text-slate-600">&middot;</span>
-                        <span class="truncate">{{ EntryModel.unitName(entry, lang) }}</span>
+                        <span class="truncate">{{ EntryUnitResolver.name(entry, lang) }}</span>
                       </template>
                     </template>
                   </div>
-                  <div v-if="entry.def?.en || entry.def?.fr" class="mt-0.5 text-xs text-slate-400 dark:text-slate-500 truncate">{{ EntryModel.shortDef(entry, 140, lang) }}</div>
+                  <div v-if="entry.def?.en || entry.def?.fr" class="mt-0.5 text-xs text-slate-400 dark:text-slate-500 truncate">{{ shortDefinition(entry, 140, lang) }}</div>
                 </div>
                 <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-brand-500 dark:group-hover:text-brand-400 group-hover:translate-x-0.5 transition-all flex-shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
               </div>

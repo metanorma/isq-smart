@@ -6,7 +6,7 @@ import { parseLatex, toLatex } from '@plurimath/plurimath/latex'
 import { toMathml } from '@plurimath/plurimath/mathml'
 
 export const MATH_CACHE_SCHEMA_VERSION = 2
-export const MATH_RENDERER_VERSION = 2
+export const MATH_RENDERER_VERSION = 3
 
 /**
  * Render a parsed formula to inline MathML, block MathML, and LaTeX.
