@@ -24,6 +24,11 @@ const { slug } = Astro.props
 
 const unit = units.find(u => u.slug === slug)
 const urns = unit ? unitUrns(unit.unitsmlId) : null
+const unitLabel = unit ? `${unit.name}${unit.symbols[0] ? ` (${unit.symbols[0]})` : ''}` : `Unit: ${slug}`
+const metaTitle = unit ? `${unitLabel} — Unit | ISQ Browser` : `Unit: ${slug} | ISQ Browser`
+const metaDescription = unit
+  ? `${unitLabel} — measurement unit for ${unit.quantityCount} quantities in the ISO 80000 & IEC 80000 series.`
+  : undefined
 
 type UnitDef = (typeof units)[number]
 type UnitQuantity = UnitDef['quantities'][number]
@@ -48,7 +53,7 @@ const partGroups: PartGroup[] = unit ? (() => {
 })() : []
 ---
 
-<DefaultLayout title={`Unit: ${slug} | ISQ Browser`}>
+<DefaultLayout title={metaTitle} description={metaDescription}>
   {unit ? (
     <div>
       <section class="relative overflow-hidden border-b border-slate-200/60 dark:border-dark-600/60 bg-gradient-to-b from-slate-50/80 dark:from-dark-900/80 to-white dark:to-dark-950">

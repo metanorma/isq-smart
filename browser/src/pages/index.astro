@@ -6,7 +6,7 @@ import { partEntryCount, isBilingual } from '../data/index'
 import { publicationDocuments } from '../data/generated/iso80000'
 import { units, dimensions } from '../data/generated/unitsdb'
 import { quantitiesIndex } from '../data/generated/domain-index'
-import { generateIndexJsonLd } from '../data/serialization'
+import { generateIndexJsonLd, serializeJsonLd } from '../data/serialization'
 import { accentGradient, neonColors } from '../composables/useAccent'
 import { asset } from '../lib/asset'
 
@@ -330,7 +330,7 @@ const marqueeItems = quantitiesIndex.slice(0, 80).map(e => ({ text: e.t, sym: e.
       </div>
     </section>
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLdData)} />
+    <script type="application/ld+json" set:html={serializeJsonLd(jsonLdData)} />
   </div>
 
   <style>

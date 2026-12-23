@@ -29,3 +29,8 @@ export function generateIndexJsonLd(parts: Parameters<typeof JsonLdSerializer.fo
 export function jsonLdToTurtle(data: Record<string, unknown>): string {
   return TurtleSerializer.fromJsonLd(data)
 }
+
+/** Serialize JSON-LD for inline `<script>` embedding without allowing `</script>` breakout. */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
+}

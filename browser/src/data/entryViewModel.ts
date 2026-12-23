@@ -9,7 +9,8 @@ import type { Entry, PartMeta, Domain } from './types'
 import { EntryModel } from './EntryModel'
 import { generateEntryJsonLd } from './serialization'
 import { entryDualUrn } from './urn'
-import { sectionLabel as formatSectionLabel } from './partKey'
+import { sectionLabel as formatSectionLabel, basePartKey } from './partKey'
+import { publisherOf } from './PartCatalog'
 import { reverseXref } from './generated/reverse-xref'
 import { xrefMap } from './generated/xref-map'
 import { units } from './generated/unitsdb'
@@ -56,6 +57,9 @@ export interface EntryDetailView {
   remHtmlFr: string
   renderedNameHtml: string
   accent: EntryAccentStyle
+  seoTitle: string
+  seoDescription: string
+  ogTitle: string
 }
 
 /**
@@ -110,6 +114,12 @@ export function resolveEntryDetailView(
     ? `Part ${meta.parentPart} ${formatSectionLabel(partKey)}`
     : `Part ${partKey}`
 
+  const plainName = EntryModel.plainName(entry, 'en') || entry.num
+  const standard = `${publisherOf(partKey)} 80000-${basePartKey(partKey)}`
+  const entryLabel = `${plainName} — ${entry.num} (${standard})`
+  const seoTitle = `${entryLabel} | ISQ Browser`
+  const seoDescription = EntryModel.shortDef(entry, 160, 'en') || meta.description
+
   return {
     entry,
     meta,
@@ -130,6 +140,9 @@ export function resolveEntryDetailView(
     remHtmlFr,
     renderedNameHtml,
     accent,
+    seoTitle,
+    seoDescription,
+    ogTitle: entryLabel,
   }
 }
 
