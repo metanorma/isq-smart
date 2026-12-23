@@ -138,6 +138,7 @@ export interface PartData {
   editions: string[]
   bilingual: boolean
   mathCache: Record<string, string>
+  mathBlockCache: Record<string, string>
   latexCache: Record<string, string>
 }
 

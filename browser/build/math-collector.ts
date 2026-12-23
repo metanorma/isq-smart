@@ -2,6 +2,25 @@ import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { RawEntry } from './types'
 
+export const MATH_CACHE_SCHEMA_VERSION = 2
+export const MATH_RENDERER_VERSION = 2
+
+const ASCIIMATH_INLINE = /stem:\[([^\]]+)\]/g
+const ASCIIMATH_BLOCK = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const LATEX_INLINE = /latexmath:\[([^\]]+)\]/g
+const LATEX_BLOCK = /\[latexmath%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const STEM_WRAP = /^stem:\[([^\]]+)\]$/
+const LATEX_WRAP = /^latexmath:\[([^\]]+)\]$/
+
+interface MathCacheFile {
+  schemaVersion?: number
+  rendererVersion?: number
+  plurimathVersion?: string
+  mathml?: Record<string, string>
+  mathmlBlock?: Record<string, string>
+  latex?: Record<string, string>
+}
+
 const ASCIIMATH_KNOWN = new Set([
   'sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'sinh', 'cosh', 'tanh',
   'log', 'ln', 'exp', 'det', 'mod', 'gcd', 'lcm', 'min', 'max',
@@ -32,48 +51,64 @@ function quoteMultiLetter(expr: string): string {
 export const MathCollector = {
   collect(entries: RawEntry[]): Set<string> {
     const exprs = new Set<string>()
-    const stemRe = /stem:\[([^\]]+)\]/g
-    const blockRe = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
-    const stemWrap = /^stem:\[([^\]]+)\]$/
 
     const collectFrom = (obj: Record<string, string | undefined> | undefined) => {
       if (!obj) return
       for (const text of Object.values(obj)) {
         if (typeof text !== 'string') continue
-        stemRe.lastIndex = 0
-        let m
-        while ((m = stemRe.exec(text)) !== null) exprs.add(m[1])
-        blockRe.lastIndex = 0
-        while ((m = blockRe.exec(text)) !== null) exprs.add(m[1].trim())
+        for (const re of [ASCIIMATH_INLINE, ASCIIMATH_BLOCK, LATEX_INLINE, LATEX_BLOCK]) {
+          re.lastIndex = 0
+          let m
+          while ((m = re.exec(text)) !== null) exprs.add(m[1].trim())
+        }
       }
     }
 
     for (const entry of entries) {
       entry.symbols?.forEach(s => {
-        const unwrapped = s.replace(stemWrap, '$1')
-        exprs.add(unwrapped)
+        if (LATEX_WRAP.test(s)) exprs.add(s.replace(LATEX_WRAP, '$1'))
+        else exprs.add(s.replace(STEM_WRAP, '$1'))
       })
-      entry.units?.forEach(u => u.symbol?.forEach(s => exprs.add(s.replace(stemWrap, '$1'))))
+      entry.units?.forEach(u => u.symbol?.forEach(s => {
+        if (LATEX_WRAP.test(s)) exprs.add(s.replace(LATEX_WRAP, '$1'))
+        else exprs.add(s.replace(STEM_WRAP, '$1'))
+      }))
       collectFrom(entry.def as unknown as Record<string, string | undefined>)
       if (entry.remarks) collectFrom(entry.remarks as unknown as Record<string, string | undefined>)
     }
     return exprs
   },
 
-  async render(exprs: Set<string>): Promise<{ mathml: Record<string, string>; latex: Record<string, string> }> {
+  async render(exprs: Set<string>): Promise<{
+    mathml: Record<string, string>
+    mathmlBlock: Record<string, string>
+    latex: Record<string, string>
+  }> {
     const cachePath = resolve(this.generatedDir, 'math-cache.json')
     if (!existsSync(cachePath)) {
       console.warn('[math] No pre-rendered cache found at', cachePath)
-      return { mathml: {}, latex: {} }
+      return { mathml: {}, mathmlBlock: {}, latex: {} }
     }
-    const cache = JSON.parse(readFileSync(cachePath, 'utf-8')) as { mathml: Record<string, string>; latex: Record<string, string> }
+    const cache = JSON.parse(readFileSync(cachePath, 'utf-8')) as MathCacheFile
+    if (
+      cache.schemaVersion !== MATH_CACHE_SCHEMA_VERSION
+      || cache.rendererVersion !== MATH_RENDERER_VERSION
+      || !cache.plurimathVersion
+      || !cache.mathml
+      || !cache.mathmlBlock
+      || !cache.latex
+    ) {
+      throw new Error(`[math] Stale or invalid math cache at ${cachePath}. Run node scripts/render-math.mjs.`)
+    }
     const mathml: Record<string, string> = {}
+    const mathmlBlock: Record<string, string> = {}
     const latex: Record<string, string> = {}
     for (const expr of exprs) {
-      if (cache.mathml?.[expr]) mathml[expr] = cache.mathml[expr]
-      if (cache.latex?.[expr]) latex[expr] = cache.latex[expr]
+      if (cache.mathml[expr]) mathml[expr] = cache.mathml[expr]
+      if (cache.mathmlBlock[expr]) mathmlBlock[expr] = cache.mathmlBlock[expr]
+      if (cache.latex[expr]) latex[expr] = cache.latex[expr]
     }
-    return { mathml, latex }
+    return { mathml, mathmlBlock, latex }
   },
 
   generatedDir: '' as string,

@@ -5,6 +5,7 @@ interface PartModule {
   editions: string[]
   bilingual: boolean
   mathCache: Record<string, string>
+  mathBlockCache: Record<string, string>
   latexCache: Record<string, string>
 }
 
@@ -33,6 +34,7 @@ export class DataProvider {
         editions: mod.editions,
         bilingual: mod.bilingual,
         mathCache: mod.mathCache,
+        mathBlockCache: mod.mathBlockCache,
         latexCache: mod.latexCache,
       }
     } else {
@@ -62,6 +64,7 @@ export class DataProvider {
     const editions: string[] = []
     let bilingual = false
     const mathCache: Record<string, string> = {}
+    const mathBlockCache: Record<string, string> = {}
     const latexCache: Record<string, string> = {}
 
     for (const subKey of this.getSubKeys(partKey)) {
@@ -73,6 +76,7 @@ export class DataProvider {
         editions.push(...mod.editions)
         bilingual = bilingual || mod.bilingual
         Object.assign(mathCache, mod.mathCache)
+        Object.assign(mathBlockCache, mod.mathBlockCache)
         Object.assign(latexCache, mod.latexCache)
       }
     }
@@ -82,6 +86,7 @@ export class DataProvider {
       editions: [...new Set(editions)],
       bilingual,
       mathCache,
+      mathBlockCache,
       latexCache,
     }
   }

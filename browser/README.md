@@ -26,7 +26,7 @@ The Astro dev server auto-generates TypeScript data modules from YAML/Turtle sou
 
 ## Prerequisites
 
-- **Node.js** >= 20 (tested with 22.x)
+- **Node.js** >= 22 (tested with 24.x)
 - **npm** >= 9
 
 External data repos must be cloned at the repo root (or configured via env vars):

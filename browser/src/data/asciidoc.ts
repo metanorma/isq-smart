@@ -8,29 +8,52 @@
 import { asset } from '../lib/asset'
 
 const BLOCK_STEM = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const BLOCK_LATEXMATH = /\[latexmath%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
 const INLINE_STEM = /stem:\[([^\]]+)\]/g
+const INLINE_LATEXMATH = /latexmath:\[([^\]]+)\]/g
 const ANY_XREF = /<<([^>]+)>>/g
+
 /** Render Metanorma AsciiDoc text to HTML. */
-export function render(text: string, mathCache: Record<string, string>, xrefs?: Record<string, { href?: string; name: string }>): string {
+export function render(
+  text: string,
+  mathCache: Record<string, string>,
+  xrefs?: Record<string, { href?: string; name: string }>,
+  mathBlockCache: Record<string, string> = mathCache,
+): string {
   if (!text) return ''
   let result = text
 
   // 1. Block stems
   result = result.replace(new RegExp(BLOCK_STEM.source, BLOCK_STEM.flags), (_, expr) => {
     const key = expr.trim()
-    const mathml = mathCache[key]
-    if (mathml) return `\n\n<div class="math-block">${toDisplay(mathml)}</div>\n\n`
+    const mathml = mathBlockCache[key]
+    if (mathml) return `\n\n<div class="math-block">${mathml}</div>\n\n`
     return `\n\n<div class="math-block math-fallback"><code>${esc(key)}</code></div>\n\n`
   })
 
-  // 2. Inline stems
+  // 2. Block LaTeX math
+  result = result.replace(new RegExp(BLOCK_LATEXMATH.source, BLOCK_LATEXMATH.flags), (_, expr) => {
+    const key = expr.trim()
+    const mathml = mathBlockCache[key]
+    if (mathml) return `\n\n<div class="math-block">${mathml}</div>\n\n`
+    return `\n\n<div class="math-block math-fallback"><code>${esc(key)}</code></div>\n\n`
+  })
+
+  // 3. Inline stems (pre-rendered with displayStyle: false)
   result = result.replace(new RegExp(INLINE_STEM.source, INLINE_STEM.flags), (_, expr) => {
     const mathml = mathCache[expr]
-    if (mathml) return mathml.replace(/displaystyle="true"/g, 'displaystyle="false"')
+    if (mathml) return mathml
     return `<code class="math-inline">${esc(expr)}</code>`
   })
 
-  // 3. Cross-references — render as hyperlinks when xref map is available
+  // 4. Inline LaTeX math
+  result = result.replace(new RegExp(INLINE_LATEXMATH.source, INLINE_LATEXMATH.flags), (_, expr) => {
+    const mathml = mathCache[expr]
+    if (mathml) return mathml
+    return `<code class="math-inline">${esc(expr)}</code>`
+  })
+
+  // 5. Cross-references — render as hyperlinks when xref map is available
   result = result.replace(new RegExp(ANY_XREF.source, ANY_XREF.flags), (_, id) => {
     const ref = xrefs?.[id]
     if (ref?.href) {
@@ -39,7 +62,7 @@ export function render(text: string, mathCache: Record<string, string>, xrefs?: 
     return `<span class="xref-std">${esc(formatExternalRef(id))}</span>`
   })
 
-  // 4. Paragraphs
+  // 6. Paragraphs
   return result
     .split(/\n{2,}/)
     .map(p => p.trim())
@@ -48,18 +71,18 @@ export function render(text: string, mathCache: Record<string, string>, xrefs?: 
     .join('')
 }
 
-/** Render inline stem:[expr] in designation/name text to MathML. */
+/** Render inline stem:[expr] / latexmath:[expr] designation text to MathML. */
 export function renderInline(text: string, mathCache: Record<string, string>): string {
   if (!text) return ''
   return text.replace(new RegExp(INLINE_STEM.source, INLINE_STEM.flags), (_, expr) => {
     const mathml = mathCache[expr]
-    if (mathml) return mathml.replace(/displaystyle="true"/g, 'displaystyle="false"')
+    if (mathml) return mathml
+    return `<code class="math-inline">${esc(expr)}</code>`
+  }).replace(new RegExp(INLINE_LATEXMATH.source, INLINE_LATEXMATH.flags), (_, expr) => {
+    const mathml = mathCache[expr]
+    if (mathml) return mathml
     return `<code class="math-inline">${esc(expr)}</code>`
   })
-}
-
-function toDisplay(mathml: string): string {
-  return mathml.replace(/display="inline"/g, 'display="block"')
 }
 
 function esc(s: string): string {

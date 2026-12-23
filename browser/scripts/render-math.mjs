@@ -1,98 +1,202 @@
 #!/usr/bin/env node
-// Pre-render math expressions using plurimath, writing a cache file
-// that the Vite build plugin reads. This runs outside Vite's module
-// system to avoid "Vite module runner has been closed" errors.
+// Pre-render math expressions with Plurimath into a versioned cache that the
+// Vite build plugin reads. Runs outside Vite's module system.
 
-import { createRequire } from 'node:module'
-import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-const require = createRequire(import.meta.url)
-const PlurimathModule = require('@plurimath/plurimath')
-const Plurimath = PlurimathModule.default ?? PlurimathModule
 import { load as yamlLoad } from 'js-yaml'
+import {
+  isMathCacheCurrent,
+  renderAsciiMath,
+  renderLatexMath,
+  MATH_CACHE_SCHEMA_VERSION,
+  MATH_RENDERER_VERSION,
+} from './math-renderer.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const repoRoot = resolve(__dirname, '..')
-const datasetDir = resolve(repoRoot, '../iso-iec-80000/sources/dataset')
-const generatedDir = resolve(__dirname, '../src/data/generated')
-
-function decodeEntities(s) {
-  return s.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-}
-
-function collectFromText(text, exprs) {
-  if (typeof text !== 'string') return
-  const stemRe = /stem:\[([^\]]+)\]/g
-  const blockRe = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
-  let m
-  while ((m = stemRe.exec(text)) !== null) exprs.add(m[1])
-  while ((m = blockRe.exec(text)) !== null) exprs.add(m[1].trim())
-}
-
-function collectFromEntry(entry, exprs) {
-  const stemWrap = /^stem:\[([^\]]+)\]$/
-  entry.symbols?.forEach(s => exprs.add(s.replace(stemWrap, '$1')))
-  entry.units?.forEach(u => u.symbol?.forEach(s => exprs.add(s.replace(stemWrap, '$1'))))
-  if (entry.def) {
-    collectFromText(entry.def.en, exprs)
-    collectFromText(entry.def.fr, exprs)
-  }
-  if (entry.remarks) {
-    collectFromText(entry.remarks.en, exprs)
-    collectFromText(entry.remarks.fr, exprs)
-  }
-}
-
-console.log('[math] Pre-rendering math expressions...')
+const browserRoot = resolve(__dirname, '..')
+const datasetDir = resolve(browserRoot, '../iso-iec-80000/sources/dataset')
+const generatedDir = resolve(browserRoot, 'src/data/generated')
+const plurimathPackagePath = resolve(browserRoot, 'node_modules/@plurimath/plurimath/package.json')
 
 const quantitiesPath = resolve(datasetDir, 'quantities.yaml')
 const mathPath = resolve(datasetDir, 'math.yaml')
 const cachePath = resolve(generatedDir, 'math-cache.json')
 
-// Skip rendering if cache is newer than both source files
-if (existsSync(cachePath) && existsSync(quantitiesPath)) {
-  const cacheMtime = statSync(cachePath).mtimeMs
-  const yamlMtime = existsSync(mathPath) ? Math.max(statSync(quantitiesPath).mtimeMs, statSync(mathPath).mtimeMs) : statSync(quantitiesPath).mtimeMs
-  if (cacheMtime > yamlMtime) {
+const ASCIIMATH_INLINE = /stem:\[([^\]]+)\]/g
+const ASCIIMATH_BLOCK = /\[stem%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const LATEX_INLINE = /latexmath:\[([^\]]+)\]/g
+const LATEX_BLOCK = /\[latexmath%unnumbered\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
+const STEM_WRAP = /^stem:\[([^\]]+)\]$/
+const LATEX_WRAP = /^latexmath:\[([^\]]+)\]$/
+
+function decodeEntities(s) {
+  return s.replace(/&#x([0-9A-Fa-f]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+}
+
+function hashFile(path) {
+  if (!existsSync(path)) return ''
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+function collectMatches(text, regex, target) {
+  if (typeof text !== 'string') return
+  let m
+  while ((m = regex.exec(text)) !== null) target.add(m[1].trim())
+}
+
+function collectFromText(text, asciimath, latex) {
+  collectMatches(text, ASCIIMATH_INLINE, asciimath)
+  collectMatches(text, ASCIIMATH_BLOCK, asciimath)
+  collectMatches(text, LATEX_INLINE, latex)
+  collectMatches(text, LATEX_BLOCK, latex)
+}
+
+function collectFromEntry(entry, asciimath, latex) {
+  entry.symbols?.forEach(s => {
+    if (LATEX_WRAP.test(s)) latex.add(s.replace(LATEX_WRAP, '$1'))
+    else asciimath.add(s.replace(STEM_WRAP, '$1'))
+  })
+  entry.units?.forEach(u => u.symbol?.forEach(s => {
+    if (LATEX_WRAP.test(s)) latex.add(s.replace(LATEX_WRAP, '$1'))
+    else asciimath.add(s.replace(STEM_WRAP, '$1'))
+  }))
+  if (entry.def) {
+    collectFromText(entry.def.en, asciimath, latex)
+    collectFromText(entry.def.fr, asciimath, latex)
+  }
+  if (entry.remarks) {
+    collectFromText(entry.remarks.en, asciimath, latex)
+    collectFromText(entry.remarks.fr, asciimath, latex)
+  }
+}
+
+function readPlurimathVersion() {
+  return JSON.parse(readFileSync(plurimathPackagePath, 'utf-8')).version
+}
+
+console.log('[math] Pre-rendering math expressions...')
+
+const plurimathVersion = readPlurimathVersion()
+const sources = {
+  quantities: hashFile(quantitiesPath),
+  math: hashFile(mathPath),
+}
+
+if (existsSync(cachePath)) {
+  const existing = JSON.parse(readFileSync(cachePath, 'utf-8'))
+  if (isMathCacheCurrent(existing, { plurimathVersion, sources })) {
     console.log('[math] Cache is up to date, skipping render')
     process.exit(0)
   }
 }
 
-const exprs = new Set()
+const asciimathExprs = new Set()
+const latexExprs = new Set()
 
 for (const path of [quantitiesPath, mathPath]) {
   if (!existsSync(path)) continue
   const data = yamlLoad(readFileSync(path, 'utf-8'), { json: true })
-  for (const entry of data) collectFromEntry(entry, exprs)
+  for (const entry of data) collectFromEntry(entry, asciimathExprs, latexExprs)
 }
 
-console.log(`[math] Collected ${exprs.size} unique expressions`)
+console.log(`[math] Collected ${asciimathExprs.size} AsciiMath and ${latexExprs.size} LaTeX expressions`)
 
 const mathml = {}
+const mathmlBlock = {}
 const latex = {}
-let ok = 0
-let i = 0
+const diagnostics = []
+const failures = []
 
-for (const expr of exprs) {
-  i++
-  if (i % 500 === 0) console.log(`[math] Progress: ${i}/${exprs.size}`)
-  try {
-    const raw = decodeEntities(expr)
-    const f = new Plurimath(raw, 'asciimath')
-    mathml[expr] = f.toMathml().replace('display="block"', 'display="inline"')
-    latex[expr] = f.toLatex()
-    ok++
-  } catch {
-    mathml[expr] = ''
-    latex[expr] = ''
+function record(format, expr, rendered) {
+  mathml[expr] = rendered.inline
+  mathmlBlock[expr] = rendered.block
+  latex[expr] = rendered.latex
+}
+
+const seenDiagnostics = new Set()
+
+function diagnosticSink(format, expr) {
+  return diagnostic => {
+    const message = diagnostic.message ?? String(diagnostic)
+    const key = `${format}\u0000${expr}\u0000${message}`
+    if (seenDiagnostics.has(key)) return
+    seenDiagnostics.add(key)
+    diagnostics.push({ format, expr, ...diagnostic, message })
   }
 }
 
-console.log(`[math] Rendered ${ok}/${exprs.size} expressions`)
+let done = 0
+for (const expr of asciimathExprs) {
+  done++
+  if (done % 500 === 0) console.log(`[math] Progress: ${done}/${asciimathExprs.size + latexExprs.size}`)
+  try {
+    record('asciimath', expr, renderAsciiMath(decodeEntities(expr), diagnosticSink('asciimath', expr), diagnosticSink('asciimath', expr)))
+  } catch (error) {
+    failures.push({ format: 'asciimath', expr, message: error?.message ?? String(error) })
+  }
+}
 
-if (!existsSync(generatedDir)) mkdirSync(generatedDir, { recursive: true })
-writeFileSync(cachePath, JSON.stringify({ mathml, latex }, null, 0))
-console.log(`[math] Cache written to ${cachePath}`)
+const latexMathml = {}
+const latexMathmlBlock = {}
+const latexLatex = {}
+for (const expr of latexExprs) {
+  done++
+  try {
+    const rendered = renderLatexMath(decodeEntities(expr), diagnosticSink('latexmath', expr), diagnosticSink('latexmath', expr))
+    latexMathml[expr] = rendered.inline
+    latexMathmlBlock[expr] = rendered.block
+    latexLatex[expr] = rendered.latex
+  } catch (error) {
+    failures.push({ format: 'latexmath', expr, message: error?.message ?? String(error) })
+  }
+}
+
+for (const expr of latexExprs) {
+  if (mathml[expr] && mathml[expr] !== latexMathml[expr]) {
+    failures.push({
+      format: 'latexmath',
+      expr,
+      message: 'expression collides with an AsciiMath key but renders differently',
+    })
+  }
+}
+
+if (diagnostics.length > 0) {
+  console.warn(`[math] ${diagnostics.length} unsupported construct diagnostic(s):`)
+  for (const d of diagnostics.slice(0, 20)) {
+    console.warn(`  [${d.format}] ${d.expr}: ${d.message}`)
+  }
+}
+
+if (failures.length > 0) {
+  console.error(`[math] Failed to render ${failures.length} expression(s):`)
+  for (const f of failures.slice(0, 50)) {
+    console.error(`  [${f.format}] ${f.expr}: ${f.message}`)
+  }
+  process.exitCode = 1
+} else {
+  Object.assign(mathml, latexMathml)
+  Object.assign(mathmlBlock, latexMathmlBlock)
+  Object.assign(latex, latexLatex)
+
+  if (!existsSync(generatedDir)) mkdirSync(generatedDir, { recursive: true })
+  writeFileSync(cachePath, JSON.stringify({
+    schemaVersion: MATH_CACHE_SCHEMA_VERSION,
+    rendererVersion: MATH_RENDERER_VERSION,
+    plurimathVersion,
+    sources,
+    counts: {
+      asciimath: asciimathExprs.size,
+      latex: latexExprs.size,
+      diagnostics: diagnostics.length,
+    },
+    mathml,
+    mathmlBlock,
+    latex,
+  }))
+  console.log(`[math] Rendered ${asciimathExprs.size + latexExprs.size} expressions`)
+  console.log(`[math] Cache written to ${cachePath}`)
+}

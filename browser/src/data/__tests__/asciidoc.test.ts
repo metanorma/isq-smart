@@ -12,11 +12,11 @@ describe('render', () => {
     expect(result).toContain('&gt;')
   })
 
-  it('renders block stem expressions using math cache', () => {
-    const cache = { 'x^2 + y^2': '<math display="inline"><mi>x</mi></math>' }
-    const result = render('[stem%unnumbered]\n++++\nx^2 + y^2\n++++', cache)
+  it('renders block stem expressions using the block math cache', () => {
+    const blockCache = { 'x^2 + y^2': '<math displaystyle="true"><mi>x</mi></math>' }
+    const result = render('[stem%unnumbered]\n++++\nx^2 + y^2\n++++', {}, undefined, blockCache)
     expect(result).toContain('math-block')
-    expect(result).toContain('display="block"')
+    expect(result).toContain('<math displaystyle="true"><mi>x</mi></math>')
   })
 
   it('renders block stem fallback when cache misses', () => {
@@ -26,9 +26,22 @@ describe('render', () => {
   })
 
   it('renders inline stem expressions using math cache', () => {
-    const cache = { 'E = mc^2': '<math display="inline"><mi>E</mi></math>' }
+    const cache = { 'E = mc^2': '<math displaystyle="false"><mi>E</mi></math>' }
     const result = render('The value stem:[E = mc^2] is important', cache)
-    expect(result).toContain('<math')
+    expect(result).toContain('<math displaystyle="false"><mi>E</mi></math>')
+  })
+
+  it('renders inline latexmath expressions using the math cache', () => {
+    const cache = { 'y \\notin A': '<math displaystyle="false"><mo>∉</mo></math>' }
+    const result = render('latexmath:[y \\notin A]', cache)
+    expect(result).toContain('<math displaystyle="false"><mo>∉</mo></math>')
+  })
+
+  it('renders block latexmath expressions using the block math cache', () => {
+    const blockCache = { 'y \\notin A': '<math displaystyle="true"><mo>∉</mo></math>' }
+    const result = render('[latexmath%unnumbered]\n++++\ny \\notin A\n++++', {}, undefined, blockCache)
+    expect(result).toContain('math-block')
+    expect(result).toContain('<math displaystyle="true"><mo>∉</mo></math>')
   })
 
   it('renders inline stem fallback when cache misses', () => {
@@ -60,24 +73,30 @@ describe('render', () => {
   })
 
   it('does not wrap div elements in paragraphs', () => {
-    const cache = { 'x': '<math display="inline"><mi>x</mi></math>' }
-    const result = render('[stem%unnumbered]\n++++\nx\n++++', cache)
+    const blockCache = { 'x': '<math displaystyle="true"><mi>x</mi></math>' }
+    const result = render('[stem%unnumbered]\n++++\nx\n++++', {}, undefined, blockCache)
     expect(result).not.toContain('<p><div')
   })
 
-  it('sets displaystyle=false on inline math (prevents line breaks)', () => {
-    const cache = { 'x': '<math display="inline"><mstyle displaystyle="true"><mi>x</mi></mstyle></math>' }
+  it('uses pre-rendered inline MathML unchanged', () => {
+    const cache = { 'x': '<math displaystyle="false"><mi>x</mi></math>' }
     const result = render('Value stem:[x] here', cache)
-    expect(result).toContain('displaystyle="false"')
+    expect(result).toContain('<math displaystyle="false"><mi>x</mi></math>')
     expect(result).not.toContain('displaystyle="true"')
   })
 })
 
 describe('renderInline', () => {
   it('renders inline stem within text using cache', () => {
-    const cache = { 'E = mc^2': '<math display="inline"><mi>E</mi></math>' }
+    const cache = { 'E = mc^2': '<math displaystyle="false"><mi>E</mi></math>' }
     const result = renderInline('The stem:[E = mc^2] equation', cache)
-    expect(result).toContain('<math')
+    expect(result).toContain('<math displaystyle="false"><mi>E</mi></math>')
+  })
+
+  it('renders inline latexmath within text using cache', () => {
+    const cache = { 'y \\notin A': '<math displaystyle="false"><mo>∉</mo></math>' }
+    const result = renderInline('The latexmath:[y \\notin A] relation', cache)
+    expect(result).toContain('<math displaystyle="false"><mo>∉</mo></math>')
   })
 
   it('renders fallback for uncached inline stem', () => {
