@@ -1,6 +1,6 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
-import MathRenderer from '../../components/MathRenderer.vue'
+import MathHtml from '../../components/MathHtml.astro'
 import DimensionOntologyPanel from '../../components/DimensionOntologyPanel.vue'
 import { physicalDimensions } from '../../data/generated/physical-dimensions'
 import { dimensionToKind } from '../../data/generated/concept-links'
@@ -221,7 +221,7 @@ const isoEntries = dim ? dim.isoEntries.map(e => {
                         {entry.unitSymbols.map((us, usi) => (
                           <>
                             {symbolCache[us] ? (
-                              <MathRenderer client:visible expression={us} cache={symbolCache} />
+                              <MathHtml expression={us} html={symbolCache[us]} />
                             ) : (
                               <span class="font-mono">{us}</span>
                             )}

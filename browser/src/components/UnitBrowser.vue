@@ -2,7 +2,6 @@
 import { asset } from '../lib/asset'
 import { ref, computed, toRef, onMounted } from 'vue'
 import { partUrl, entryUrl, getPartMeta } from '../data/PartRegistry'
-import { symbolCache } from '../data/generated/symbol-cache'
 import { useLocalFilter } from '../composables/useLocalFilter'
 import MathRenderer from './MathRenderer.vue'
 
@@ -25,7 +24,10 @@ interface Unit {
 const props = defineProps<{
   units: Unit[]
   initialQuery?: string
+  symbolCache?: Record<string, string>
 }>()
+
+const symbolCache = computed(() => props.symbolCache ?? {})
 
 const { searchQuery, filtered } = useLocalFilter(
   toRef(props, 'units'),

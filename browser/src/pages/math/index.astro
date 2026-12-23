@@ -5,11 +5,16 @@ import PageHero from '../../components/PageHero.astro'
 import { getDomain, getPartsByDomain, getPartEntryCount, isBilingual, partUrl, sectionLabel } from '../../data/index'
 import { mathIndex } from '../../data/generated/domain-index'
 import { symbolCache } from '../../data/generated/symbol-cache'
+import { pickMathExpressions } from '../../data/mathCache'
 
 const domainKey = 'math' as const
 const domain = getDomain(domainKey)!
 const parts = getPartsByDomain(domainKey)
 const totalEntries = parts.reduce((sum, p) => sum + getPartEntryCount(p.partKey), 0)
+const entrySymbolCache = pickMathExpressions(
+  symbolCache,
+  mathIndex.flatMap(entry => [...entry.s, ...entry.u]),
+)
 ---
 
 <DefaultLayout titleKey="page.math.browser_title" description="Browse mathematical notation defined in ISO 80000-2.">
@@ -51,6 +56,6 @@ const totalEntries = parts.reduce((sum, p) => sum + getPartEntryCount(p.partKey)
     </section>
 
     <!-- Interactive entry browser (search, filter, list) -->
-    <EntryBrowser client:idle domainKey={domainKey} parts={parts} index={mathIndex} symbolCache={symbolCache} />
+    <EntryBrowser client:idle domainKey={domainKey} parts={parts} index={mathIndex} symbolCache={entrySymbolCache} />
   </div>
 </DefaultLayout>

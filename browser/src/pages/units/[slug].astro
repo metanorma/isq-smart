@@ -2,7 +2,7 @@
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
 import Breadcrumb from '../../components/Breadcrumb.astro'
-import MathRenderer from '../../components/MathRenderer.vue'
+import MathHtml from '../../components/MathHtml.astro'
 import UnitOntologyPanel from '../../components/UnitOntologyPanel.vue'
 import { units } from '../../data/generated/unitsdb'
 import { getPartMeta, partUrl, entryUrl } from '../../data/PartRegistry'
@@ -66,7 +66,7 @@ const partGroups: PartGroup[] = unit ? (() => {
           <div class="flex items-center gap-4">
             <span class="font-mono text-2xl font-semibold text-teal-700 dark:text-teal-400 bg-teal-50/60 dark:bg-teal-950/40 px-4 py-2 rounded-xl inline-flex items-center justify-center">
               {symbolCache[unit.symbols[0]] ? (
-                <MathRenderer client:visible expression={unit.symbols[0]} cache={symbolCache} />
+                <MathHtml expression={unit.symbols[0]} html={symbolCache[unit.symbols[0]]} />
               ) : (
                 unit.symbols[0] || '—'
               )}
@@ -92,7 +92,7 @@ const partGroups: PartGroup[] = unit ? (() => {
                       {unit.symbols.slice(1).map((s, si) => (
                         <>
                           {symbolCache[s] ? (
-                            <MathRenderer client:visible expression={s} cache={symbolCache} />
+                            <MathHtml expression={s} html={symbolCache[s]} />
                           ) : (
                             <span>{s}</span>
                           )}
