@@ -19,6 +19,7 @@ export const messages = {
     },
     "nav_section": {
       "learn": "Learn",
+      "data": "Data",
       "services": "Services"
     },
     "nav_item": {
@@ -407,7 +408,9 @@ export const messages = {
       },
       "reference": {
         "title": "Reference",
-        "browser_title": "Reference — ISQ Browser"
+        "browser_title": "Reference — ISQ Browser",
+        "exports_title": "Historical RDF Export Snapshot",
+        "exports_note": "This static archive is a historical snapshot from 2026-05-13 (1,002 entries). For the current dataset, use the live Dataset Downloads above or the per-entry .jsonld and .ttl files on each entry page."
       },
       "not_found": {
         "title": "Not Found",
@@ -534,6 +537,7 @@ export const messages = {
     },
     "nav_section": {
       "learn": "Découvrir",
+      "data": "Données",
       "services": "Services"
     },
     "nav_item": {
@@ -922,7 +926,9 @@ export const messages = {
       },
       "reference": {
         "title": "Référence",
-        "browser_title": "Référence — Navigateur ISQ"
+        "browser_title": "Référence — Navigateur ISQ",
+        "exports_title": "Instantané historique des exports RDF",
+        "exports_note": "Cette archive statique est un instantané historique du 2026-05-13 (1 002 entrées). Pour le jeu de données actuel, utilisez les téléchargements en direct ci-dessus ou les fichiers .jsonld et .ttl de chaque entrée."
       },
       "not_found": {
         "title": "Non trouvé",

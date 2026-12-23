@@ -1,5 +1,8 @@
 {
   "generated": "2026-05-13T12:57:50Z",
+  "status": "historical",
+  "deprecated": true,
+  "note": "Historical snapshot (1,002 entries). Current per-entry RDF and the complete dataset export are generated from the live dataset; see the Reference page.",
   "total_entries": 1002,
   "parts": {
     "3": 42,
