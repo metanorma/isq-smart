@@ -149,4 +149,7 @@ export interface DomainEntry {
   s: string[] // symbols
   u: string[] // unit symbols
   p: string   // partKey
+  d?: string  // English definition summary
+  fn?: string // French title/name
+  fd?: string // French definition summary
 }

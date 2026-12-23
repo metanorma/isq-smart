@@ -26,7 +26,7 @@ The Astro dev server auto-generates TypeScript data modules from YAML/Turtle sou
 
 ## Prerequisites
 
-- **Node.js** >= 22 (tested with 24.x)
+- **Node.js** >= 22 (`.nvmrc` pins 24; tested with 24.x)
 - **npm** >= 9
 
 External data repos must be cloned at the repo root (or configured via env vars):
@@ -88,6 +88,9 @@ Two Vite plugins (`yaml-data`, `ontology-data`) read source files and generate ~
 - `physical-dimensions.ts` — dimension vectors and quantity cross-references
 - `ontology.ts` — parsed OWL ontology entities from Turtle files
 - `iso80000.ts` — document/clause/term structure from SHACL ontology
+- `symbol-cache.ts` — rendered MathML for entry/unit symbols
+
+Prebuild scripts run before `dev`/`build`: `scripts/generate-messages.mjs` compiles i18n YAML to TypeScript, `scripts/render-math.mjs` pre-renders Plurimath MathML/LaTeX into `math-cache.json`, and `scripts/render-asciidoc.mjs` parses def/remarks fields with Ceradoc into `asciidoc-cache.ts`.
 
 ### Routing (file-based, no client-side router)
 

@@ -34,8 +34,9 @@ const searchable = computed<SearchableEntry[]>(() =>
       EntryNameResolver.resolve(e, lang.value),
       (e.symbols ?? []).join(' '),
       (e.def.en ?? ''),
+      (e.def.fr ?? ''),
       e.num,
-    ].join(' ').toLowerCase(),
+    ].join(' '),
   })),
 )
 

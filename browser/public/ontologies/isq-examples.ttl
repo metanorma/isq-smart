@@ -10,10 +10,10 @@
 
 <https://w3id.org/standards/isq/examples#> rdf:type owl:Ontology ;
   owl:imports <https://w3id.org/standards/isq/ontologies/core/> ;
-  dcterms:title "ISO/IEC 80000 Worked Examples"@en ;
+  dcterms:title "ISO 80000 & IEC 80000 Worked Examples"@en ;
   dcterms:description "The Pendrill (2024) Table 1.1 worked example — the length of a rod traversed across all levels of the quantity, entity, and measurement axes. Reference data only; not part of the normative ontology."@en ;
   dcterms:publisher <https://www.iso.org> , <https://www.iec.ch> ;
-  rdfs:label "ISO/IEC 80000 Worked Examples"@en ;
+  rdfs:label "ISO 80000 & IEC 80000 Worked Examples"@en ;
   owl:versionInfo "1.0.0" .
 
 #################################################################
@@ -36,7 +36,7 @@ ex:lengthOfRod rdf:type isq:DedicatedQuantity ;
   isq:dedicatedTo isq:t3-1.1 ;
   isq:characterizes ex:rod ;
   skos:prefLabel "length of rod"@en ;
-  skos:definition "Length as applied to rods — a dedicated quantity (Sachgrösse) specializing ISO/IEC 80000-3 'length' (isq:t3-1.1) and characterizing the entity 'rod' (Pendrill 2024, Table 1.1)."@en .
+  skos:definition "Length as applied to rods — a dedicated quantity (Sachgrösse) specializing ISO 80000-3 'length' (isq:t3-1.1) and characterizing the entity 'rod' (Pendrill 2024, Table 1.1)."@en .
 
 ex:lengthOfRodAB rdf:type isq:QuantityInstantiation ;
   isq:instantiationOf ex:lengthOfRod ;

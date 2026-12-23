@@ -47,4 +47,14 @@ describe('LocalFilter', () => {
     expect(filter.paginate(items, 2)).toHaveLength(2)
     expect(filter.paginate(items, 10)).toHaveLength(3)
   })
+
+  it('filters accent-insensitively', () => {
+    const frItems = [
+      { id: '1', name: 'mètre' },
+      { id: '2', name: 'longueur' },
+    ]
+    const frFilter = new LocalFilter(frItems, ['name'])
+    expect(frFilter.filter('metre').map(i => i.id)).toEqual(['1'])
+    expect(frFilter.filter('longueur').map(i => i.id)).toEqual(['2'])
+  })
 })

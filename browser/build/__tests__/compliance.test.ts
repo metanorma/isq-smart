@@ -22,6 +22,10 @@ function sourceFiles(dir: string): string[] {
 const uiSources = [
   ...sourceFiles(join(browserRoot, 'src')),
   join(browserRoot, 'public', 'deck', 'isq-tc12.html'),
+  join(browserRoot, 'index.html'),
+  join(browserRoot, 'public', 'ontologies', 'isq.ttl'),
+  join(browserRoot, 'public', 'ontologies', 'isq.shacl.ttl'),
+  join(browserRoot, 'public', 'ontologies', 'isq-examples.ttl'),
 ]
 const contents = uiSources.map(file => ({
   file: relative(browserRoot, file),
@@ -62,6 +66,9 @@ describe('ISO/IEC compliance contract', () => {
     // Source artwork stays preserved outside the published public/ directory
     expect(existsSync(join(browserRoot, '..', 'img', 'logo-iso.svg'))).toBe(true)
     expect(existsSync(join(browserRoot, '..', 'img', 'logo-iec.svg'))).toBe(true)
+    expect(existsSync(join(browserRoot, 'public', 'img', 'logo-isq.pdf'))).toBe(false)
+    expect(existsSync(join(browserRoot, '..', 'img', 'logo-isq.pdf'))).toBe(true)
+    expect(existsSync(join(browserRoot, '..', 'img', 'brand-source', 'logo-isq.pdf'))).toBe(true)
   })
 
   it('uses the ISO 80000 & IEC 80000 series naming, not joint ISO/IEC 80000 naming', () => {

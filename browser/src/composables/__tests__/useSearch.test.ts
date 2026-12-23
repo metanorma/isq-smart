@@ -48,6 +48,25 @@ describe('performSearch', () => {
     }
     searchDomain.value = 'all'
   })
+
+  it('finds entries by French designation and accent-folded query', async () => {
+    await performSearch('longueur')
+    const entries = searchResults.value.filter(r => r.kind === 'entry')
+    expect(entries.length).toBeGreaterThan(0)
+    expect(entries[0]!.name).toBe('length')
+
+    await performSearch('Longueur')
+    expect(searchResults.value.some(r => r.kind === 'entry' && r.name === 'length')).toBe(true)
+  })
+
+  it('discards stale async results when a newer query supersedes', async () => {
+    const first = performSearch('length')
+    const second = performSearch('mass')
+    await Promise.all([first, second])
+    const entries = searchResults.value.filter(r => r.kind === 'entry')
+    expect(entries.length).toBeGreaterThan(0)
+    expect(entries[0]!.name).toBe('mass')
+  })
 })
 
 describe('closeSearch', () => {

@@ -31,7 +31,7 @@ build time from YAML and Turtle sources into static HTML and TypeScript data mod
 == Quick start
 
 .Prerequisites
-* Node.js 22+
+* Node.js 22+ (Node 24 recommended; `.nvmrc` pins 24)
 * Git
 
 . Clone this repo:
@@ -74,7 +74,7 @@ npm run dev          # → http://localhost:4321
 
 == Architecture
 
-The browser has **no runtime API**. Everything is compiled at build time by two Vite plugins.
+The browser has **no runtime API**. Everything is compiled at build time by two Vite plugins plus prebuild scripts that pre-render math (Plurimath) and AsciiDoc (Ceradoc) caches.
 
 === Data sources
 
@@ -124,18 +124,18 @@ digraph {
   }
 
   subgraph cluster_output {
-    label="Generated TypeScript"
+    label="Generated data + caches"
     style=dashed
     color="#cbd5e1"
-    gen [label="src/data/generated/\n~40 .ts modules" fillcolor="#fef3c7"]
+    gen [label="src/data/generated/\n~50 .ts modules\n+ math/AsciiDoc caches" fillcolor="#fef3c7"]
   }
 
   subgraph cluster_app {
-    label="Vue.js SPA (browser/)"
+    label="Astro 7 + Vue 3 islands (browser/)"
     style=dashed
     color="#cbd5e1"
-    pages [label="Pages\nquantities · math · units\ndimensions · ontology" fillcolor="#dbeafe"]
-    components [label="Components\nMathRenderer · Charts\nLanguageToggle" fillcolor="#dbeafe"]
+    pages [label="Astro Pages\nquantities · math · units\ndimensions · ontology · reference" fillcolor="#dbeafe"]
+    components [label="Vue Islands\nMathRenderer · Charts\nLanguageToggle · Search" fillcolor="#dbeafe"]
   }
 
   subgraph cluster_ruby {
@@ -165,15 +165,18 @@ digraph {
 
 === Generated files
 
-The Vite `yaml-data` plugin reads YAML and generates ~40 TypeScript modules into `browser/src/data/generated/`:
+The Vite `yaml-data` plugin reads YAML and generates ~50 TypeScript modules into `browser/src/data/generated/`:
 
 * `part-*.ts` — per-part entry data, math caches, bilingual text
 * `meta.ts` — part metadata (titles, icons, accent colors)
-* `domain-index.ts` — lightweight summaries for listing pages
+* `domain-index.ts` — lightweight English/French summaries for listing/search pages
+* `symbol-cache.ts` — rendered MathML for entry and unit symbols
 * `unitsdb.ts` — UnitsML dimensional analysis database
 * `physical-dimensions.ts` — dimension vectors with quantity linkage
 * `ontology.ts` — parsed OWL entities from Turtle files
 * `xref-map.ts` / `reverse-xref.ts` — cross-reference indexes
+
+Prebuild scripts also write versioned caches: `math-cache.json` (Plurimath MathML/LaTeX) and `asciidoc-cache.ts` (Ceradoc CoreModel for AsciiDoc def/remarks) — both invalidated when dataset hashes or renderer versions change.
 
 The `ontology-data` plugin reads Turtle from `sdu-smart/reference-docs/` and `browser/public/ontologies/`.
 
@@ -184,12 +187,17 @@ The `ontology-data` plugin reads Turtle from `sdu-smart/reference-docs/` and `br
 | Directory | Description
 
 | `browser/`
-| Vue.js 3 + TypeScript + Tailwind CSS v4 static site.
-  Vite plugins generate data at build time.
-  ~20 page components, ~20 reusable components.
+| Astro 7 + Vue 3 islands + TypeScript + Tailwind CSS v4 static site.
+  Vite plugins and prebuild scripts generate data at build time; 1,700+ static pages.
 
 | `browser/public/ontologies/`
-| ISO 80000 domain ontology Turtle files (served as static assets).
+| ISO 80000 & IEC 80000 domain ontology Turtle files (served as static assets).
+
+| `browser/build/`
+| Vite data/ontology plugins, build stages and build-time tests.
+
+| `browser/tests/e2e/`
+| Playwright smoke and axe accessibility tests against the built site.
 
 | `bin/`
 | Dev scripts: `bin/check` (type-check), `bin/dev`, `bin/build`.
@@ -302,39 +310,38 @@ Entity (sdu-smart gem)
 | Command | Description
 
 | `cd browser && npm run dev`
-| Start Vite dev server with HMR
+| Start Astro dev server with HMR at `http://localhost:4321`
 
 | `cd browser && npm run build`
-| Production build to `dist/`
+| Production build to `browser/dist/` (runs i18n/math/AsciiDoc prebuild steps)
+
+| `cd browser && npm run check`
+| Type check (`astro sync` + `tsc --noEmit --runExternalCode`)
+
+| `cd browser && npm run lint`
+| Biome lint
+
+| `cd browser && npm test`
+| Vitest unit and build tests
+
+| `cd browser && npm run test:e2e`
+| Playwright E2E + axe accessibility tests against the built site
 
 | `bin/check`
-| Frontend type-check
+| Frontend type-check from repo root
 |===
 
 == Deployment
 
-The build produces a fully static site in `browser/dist/`.
-
-[IMPORTANT]
-====
-Configure the host to redirect all paths to `index.html` for client-side routing.
-The app uses `createWebHistory()` (HTML5 history mode).
-====
+The build produces a fully static multi-page site in `browser/dist/` — every route is its own HTML file, so no SPA fallback or rewrite rule is needed.
 
 === GitHub Pages
 
-Push `browser/dist/` contents to the `gh-pages` branch.
+The base path is `/isq-smart/` (configured in `astro.config.ts`). Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs lint, build, type check, unit tests and Playwright/axe tests, builds once, and publishes `browser/dist/` with GitHub Pages actions.
 
 == CI
 
-The GHA workflow (`.github/workflows/build.yml`) runs on push/PR to `main`:
-
-. Checkouts this repo
-. Checkouts the three data repos as workspace subdirectories:
-  `iso-iec-80000`, `unitsdb`, `sdu-smart`
-. Installs Node dependencies
-. Runs `vite build` (production build)
-. Uploads `dist/` as an artifact
+`.github/workflows/build.yml` runs on pull requests (lint, build, type check, Vitest, Playwright/axe) with pinned actions and minimal permissions. `.github/workflows/link-check.yml` checks internal and external links. Data repos (`iso-iec-80000`, `unitsdb`, `sdu-smart`) are checked out as workspace subdirectories.
 
 == Copyright and license
 

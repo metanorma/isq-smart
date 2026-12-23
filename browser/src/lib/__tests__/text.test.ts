@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { highlightText, stripStem } from '../text'
+import { foldText, highlightText, stripStem } from '../text'
 
 describe('highlightText', () => {
   it('returns original text when query is empty', () => {
@@ -25,6 +25,30 @@ describe('highlightText', () => {
   it('highlights multiple matches', () => {
     const result = highlightText('length and more length', 'length')
     expect(result.match(/<mark/g)?.length).toBe(2)
+  })
+
+  it('matches and highlights accent-insensitively', () => {
+    const result = highlightText('mètre et étendue', 'metre')
+    expect(result).toContain('>mètre</mark>')
+    expect(result).toContain('étendue')
+    const second = highlightText('mètre et étendue', 'etendue')
+    expect(second).toContain('>étendue</mark>')
+  })
+
+  it('escapes HTML in highlighted text', () => {
+    const result = highlightText('power <mechanics>', 'mechanics')
+    expect(result).toContain('&lt;')
+    expect(result).toContain('&gt;')
+    expect(result).toContain('>mechanics</mark>')
+  })
+})
+
+describe('foldText', () => {
+  it('folds case, diacritics and ligatures', () => {
+    expect(foldText('Mètre')).toBe('metre')
+    expect(foldText('Étendue')).toBe('etendue')
+    expect(foldText('cœur')).toBe('coeur')
+    expect(foldText('Straße')).toBe('strasse')
   })
 })
 

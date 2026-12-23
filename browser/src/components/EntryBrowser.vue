@@ -5,28 +5,42 @@ import MathRenderer from './MathRenderer.vue'
 import { useLocalFilter } from '../composables/useLocalFilter'
 import { entryUrl } from '../data/PartRegistry'
 import { sectionLabel } from '../data/partKey'
+import { quantitiesIndex, mathIndex } from '../data/generated/domain-index'
+import { symbolCache as fullSymbolCache } from '../data/generated/symbol-cache'
+import { pickMathExpressions } from '../data/mathCache'
 import type { PartMeta, DomainEntry } from '../data/types'
 
 const props = defineProps<{
   domainKey: 'quantities' | 'math'
   parts: PartMeta[]
-  index: DomainEntry[]
-  symbolCache: Record<string, string>
+  index?: DomainEntry[]
+  symbolCache?: Record<string, string>
 }>()
 
 const isMath = computed(() => props.domainKey === 'math')
+
+const resolvedIndex = computed<DomainEntry[]>(() => {
+  if (props.index) return props.index
+  return (props.domainKey === 'quantities' ? quantitiesIndex : mathIndex) as unknown as DomainEntry[]
+})
+
+const resolvedSymbolCache = computed<Record<string, string>>(() => {
+  if (props.symbolCache) return props.symbolCache
+  const exprs = resolvedIndex.value.flatMap(entry => [...entry.s, ...entry.u])
+  return pickMathExpressions(fullSymbolCache, exprs)
+})
 
 const selectedPart = ref('')
 
 const partFiltered = computed(() =>
   selectedPart.value
-    ? props.index.filter(e => e.p === selectedPart.value)
-    : props.index,
+    ? resolvedIndex.value.filter(e => e.p === selectedPart.value)
+    : resolvedIndex.value,
 )
 
 const { searchQuery, filtered, visibleItems: visibleEntries, hasMore, showMore, clear, hl } = useLocalFilter(
   partFiltered,
-  ['t', 'n', 's', 'u'],
+  ['t', 'n', 's', 'u', 'd', 'fn', 'fd'],
 )
 
 function showAll() {
@@ -81,7 +95,7 @@ function showAll() {
               <span class="text-slate-200 hidden sm:inline">|</span>
               <span class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-500">
                 <span v-for="(sym, i) in item.s" :key="i" class="inline-flex items-center">
-                  <MathRenderer :expression="sym" :cache="symbolCache" />
+                  <MathRenderer :expression="sym" :cache="resolvedSymbolCache" />
                   <span v-if="i < item.s.length - 1" class="text-slate-300 mr-0.5">,</span>
                 </span>
               </span>
@@ -91,7 +105,7 @@ function showAll() {
             <template v-if="item.u.length">
               <span class="font-mono text-brand-600 font-medium inline-flex items-center gap-1">
                 <template v-for="(usym, ui) in item.u" :key="ui">
-                  <MathRenderer v-if="symbolCache[usym]" :expression="usym" :cache="symbolCache" />
+                  <MathRenderer v-if="resolvedSymbolCache[usym]" :expression="usym" :cache="resolvedSymbolCache" />
                   <span v-else v-html="hl(usym)"></span>
                   <span v-if="ui < item.u.length - 1" class="text-slate-300">, </span>
                 </template>

@@ -4,7 +4,7 @@ import type { SearchIndexItem } from '../SearchEngine'
 import type { PartMeta } from '../../data/types'
 
 const testItems: SearchIndexItem[] = [
-  { i: 't3-1.1', n: '3-1.1', t: 'length', s: ['l', 'L'], u: ['m'], p: '3', d: 'extent in space' },
+  { i: 't3-1.1', n: '3-1.1', t: 'length', s: ['l', 'L'], u: ['m'], p: '3', d: 'extent in space', fn: 'longueur', fd: 'étendue dans l’espace' },
   { i: 't3-1.2', n: '3-1.2', t: 'width', s: ['b'], u: ['m'], p: '3', d: 'breadth' },
   { i: 't4-1', n: '4-1', t: 'mass', s: ['m'], u: ['kg'], p: '4', d: 'quantity of matter' },
 ]
@@ -65,5 +65,36 @@ describe('SearchEngine', () => {
 
   it('matchLabel returns empty string for unknown fields', () => {
     expect(SearchEngine.matchLabel('unknown')).toBe('')
+  })
+
+  it('finds entries by French name and definition', () => {
+    const byName = engine.search('longueur')
+    expect(byName.some(r => r.id === 't3-1.1')).toBe(true)
+    expect(byName.find(r => r.id === 't3-1.1')?.matchField).toBe('name')
+    const byAccent = engine.search('etendue')
+    expect(byAccent.some(r => r.id === 't3-1.1')).toBe(true)
+    expect(byAccent.find(r => r.id === 't3-1.1')?.matchField).toBe('definition')
+  })
+
+  it('matches queries accent-insensitively', () => {
+    const results = engine.search('étendue')
+    expect(results.some(r => r.id === 't3-1.1')).toBe(true)
+  })
+
+  it('ranks exact name matches ahead of definition matches', () => {
+    const ranked = new SearchEngine([
+      { i: 'a', n: '1', t: 'other', s: [], u: [], p: '3', d: 'related to mass' },
+      { i: 'b', n: '2', t: 'mass', s: [], u: [], p: '3', d: 'quantity of matter' },
+    ], (pk) => partMeta[pk]).search('mass')
+    expect(ranked[0].id).toBe('b')
+    expect(ranked[1].id).toBe('a')
+  })
+
+  it('ranks prefix name matches ahead of substring definition matches', () => {
+    const ranked = new SearchEngine([
+      { i: 'a', n: '1', t: 'thermometer', s: [], u: [], p: '3', d: 'measures temperature' },
+      { i: 'b', n: '2', t: 'temperature', s: [], u: [], p: '3', d: 'hot or cold' },
+    ], (pk) => partMeta[pk]).search('temp')
+    expect(ranked[0].id).toBe('b')
   })
 })

@@ -6,7 +6,7 @@
  */
 
 /**
- * Human-readable titles for ISO/IEC 80000 parts.
+ * Human-readable titles for ISO 80000 & IEC 80000 parts.
  *
  * Used by:
  *   - build-xrefs   (xref map entries for `iso80000-N` / `iec80000-N`)
