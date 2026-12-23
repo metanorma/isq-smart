@@ -5,7 +5,7 @@ export function initScrollReveal(): void {
   const ro = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) {
-        e.target.classList.add('scroll-revealed')
+        e.target.classList.add('revealed')
         ro.unobserve(e.target)
       }
     })
