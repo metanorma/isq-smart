@@ -1,6 +1,6 @@
 ---
 import OntologyLayout from '../../layouts/OntologyLayout.astro'
-import { localeFromPath } from '../../i18n/locale'
+import { localeFromPath, stripBasePath } from '../../i18n/locale'
 import { asset } from '../../lib/asset'
 import OntologyLink from '../../components/OntologyLink.astro'
 import { ontologyEntities, ontologyTypeMeta, ontologyNamespaces } from '../../data/generated/ontology'
@@ -63,7 +63,7 @@ const ontologyNs = ontologyNamespaces.find(n => n.prefix === ontologyPrefix)
 // RDF export (pre-computed)
 const turtleCode = entity ? toTurtle(entity) : ''
 const jsonldCode = entity ? toJsonLd(entity) : ''
-const pagePath = Astro.url.pathname.replace(/^\/isq-smart/, '')
+const pagePath = stripBasePath(Astro.url.pathname)
 const structuredData = entity ? definedTerm({
   name: entity.label,
   description: entity.description,
@@ -79,7 +79,7 @@ function truncate(s: string, n: number) {
 }
 ---
 
-<OntologyLayout title={`Ontology: ${slug} | ISQ Browser`}>
+<OntologyLayout title={locale === 'fr' ? `Entité d’ontologie ${slug} — Navigateur ISQ` : `Ontology: ${slug} | ISQ Browser`} description={locale === 'fr' ? `Détails de l’entité ${slug} dans l’ontologie ISQ — propriétés, assertions et exports RDF.` : `Details for ontology entity ${slug} — properties, assertions and RDF exports.`}>
   <div>
     {!entity ? (
       <div class="p-8 text-center text-gray-500">

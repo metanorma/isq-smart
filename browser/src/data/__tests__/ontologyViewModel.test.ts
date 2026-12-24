@@ -307,7 +307,7 @@ describe('resolveOntologyEntityView', () => {
   describe('schemeConcepts', () => {
     it('finds concepts in a concept scheme', () => {
       // bindingness-type: has concepts informative, normative
-      const entity = findBySlug('bindingness-type-')
+      const entity = findBySlug('bindingness-type')
       const view = resolveOntologyEntityView(entity, allEntities)
       expect(view.schemeConcepts.length).toBe(2)
       const qnames = view.schemeConcepts.map(c => c.qname)
@@ -342,7 +342,7 @@ describe('resolveOntologyEntityView', () => {
 
   describe('ontologyScoped', () => {
     it('lists all entities scoped to an ontology', () => {
-      const entity = findBySlug('smart-')
+      const entity = findBySlug('smart')
       const view = resolveOntologyEntityView(entity, allEntities)
       expect(view.ontologyScoped.classes.length).toBeGreaterThan(0)
       expect(view.ontologyScoped.objectProperties.length).toBeGreaterThan(0)
@@ -351,7 +351,7 @@ describe('resolveOntologyEntityView', () => {
     })
 
     it('lists isq ontology entities', () => {
-      const entity = findBySlug('isq-')
+      const entity = findBySlug('isq')
       const view = resolveOntologyEntityView(entity, allEntities)
       expect(view.ontologyScoped.classes.length).toBe(15) // Quantity, Unit, MathConcept, Dimension, KindOfQuantity, EntityKind, EntityConcept, DedicatedQuantity, QuantityInstantiation, MeasuredQuantity, PhysicalBody, Substance, Field, Wave, System
       expect(view.ontologyScoped.objectProperties.length).toBe(9) // hasUnit, hasDimension, hasKind, hasMember, dedicatedTo, characterizes, instantiationOf, instantiates, measurementOf
@@ -391,7 +391,7 @@ describe('resolveOntologyEntityView', () => {
     })
 
     it('returns undefined for an ontology entity itself', () => {
-      const entity = findBySlug('smart-')
+      const entity = findBySlug('smart')
       const view = resolveOntologyEntityView(entity, allEntities)
       expect(view.parentOntologyEntity).toBeUndefined()
     })
@@ -462,7 +462,7 @@ describe('resolveOntologyEntityView', () => {
 
     it('whereUsed count matches original scan logic', () => {
       // Test a few representative entities
-      const testSlugs = ['smart-Provision', 'smart-PublicationDocument', 'isq-Quantity', 'smart-']
+      const testSlugs = ['smart-Provision', 'smart-PublicationDocument', 'isq-Quantity', 'smart']
       for (const slug of testSlugs) {
         const entity = findBySlug(slug)
         const view = resolveOntologyEntityView(entity, allEntities)

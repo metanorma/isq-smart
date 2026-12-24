@@ -9,7 +9,7 @@ import { quantitiesIndex } from '../../data/generated/domain-index'
 import { symbolCache } from '../../data/generated/symbol-cache'
 import { dimensionUrns } from '../../data/urn'
 import { asset } from '../../lib/asset'
-import { localeFromPath } from '../../i18n/locale'
+import { localeFromPath, stripBasePath } from '../../i18n/locale'
 import StructuredData from '../../components/StructuredData.astro'
 import { definedTerm, breadcrumbList } from '../../lib/structuredData'
 
@@ -31,7 +31,7 @@ const dim = physicalDimensions.find(d => d.slug === part)
 const dimName = dim ? (isFr ? (dim.nameFr || dim.name) : dim.name) : part
 const urns = dim ? dimensionUrns(dim.unitsmlId) : null
 const kindLink = dim ? dimensionToKind[dim.slug] : null
-const pagePath = Astro.url.pathname.replace(/^\/isq-smart/, '')
+const pagePath = stripBasePath(Astro.url.pathname)
 const structuredData = dim ? [
   definedTerm({
     name: dimName,

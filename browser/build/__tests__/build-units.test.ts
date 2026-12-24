@@ -12,6 +12,7 @@ let tmpDir: string
 
 function writeBaseUnitsDb(dir: string): void {
   writeFileSync(resolve(dir, 'units.yaml'), yamlDump({
+    schema_version: '2.2.0',
     units: [{
       identifiers: [{ type: 'nist', id: 'NISTuBase' }],
       names: [{ value: 'metre', lang: 'en' }],
@@ -20,6 +21,7 @@ function writeBaseUnitsDb(dir: string): void {
     }],
   }))
   writeFileSync(resolve(dir, 'quantities.yaml'), yamlDump({
+    schema_version: '2.2.0',
     quantities: [{
       dimension_reference: { type: 'nist', id: 'NISTdBase' },
       identifiers: [{ type: 'nist', id: 'NISTqBase' }],
@@ -29,6 +31,7 @@ function writeBaseUnitsDb(dir: string): void {
     }],
   }))
   writeFileSync(resolve(dir, 'dimensions.yaml'), yamlDump({
+    schema_version: '2.2.0',
     dimensions: [{
       identifiers: [{ type: 'nist', id: 'NISTdBase' }],
       names: [{ value: 'length', lang: 'en' }],
@@ -36,7 +39,7 @@ function writeBaseUnitsDb(dir: string): void {
       length: { power: 1, symbol: 'L' },
     }],
   }))
-  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ prefixes: [] }))
+  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ schema_version: '2.2.0', prefixes: [] }))
 }
 
 beforeAll(() => {
@@ -198,7 +201,7 @@ describe('buildUnits', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'units.yaml'), yamlDump(unitsml))
+      writeFileSync(resolve(tmpDir, 'units.yaml'), yamlDump({ schema_version: '2.2.0', ...unitsml }))
 
       const units = buildUnits(qData, tmpDir, makeCtx(), tmpDir)
       const metre = units.find(u => u.name === 'metre')!
@@ -227,7 +230,7 @@ describe('buildUnits', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'units.yaml'), yamlDump(unitsml))
+      writeFileSync(resolve(tmpDir, 'units.yaml'), yamlDump({ schema_version: '2.2.0', ...unitsml }))
 
       const units = buildUnits(qData, tmpDir, makeCtx(), tmpDir)
       const exotic = units.find(u => u.name === 'exotic unit')!

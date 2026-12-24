@@ -14,6 +14,21 @@ const activeMatch = Astro.url.pathname.match(/\/ontology\/([^/?#]+)/)
 const activeSlug = activeMatch ? decodeURIComponent(activeMatch[1]!) : ''
 const searchText = (entity: { label: string; qname: string }) => `${entity.label} ${entity.qname}`.toLowerCase()
 const filterLabel = t('ui.filter_ontology', locale)
+const typeLabelKeys: Record<string, string> = {
+  class: 'ui.classes_label',
+  objectProperty: 'ui.object_properties',
+  datatypeProperty: 'ui.datatype_properties',
+  annotationProperty: 'ui.annotation_properties',
+  shape: 'ui.shacl_shapes',
+  concept: 'ontology.concepts',
+  conceptScheme: 'ui.concept_schemes',
+  individual: 'ontology.individuals',
+  ontology: 'ui.ontology',
+}
+const typeLabel = (type: string, fallback: string) => {
+  const key = typeLabelKeys[type]
+  return key ? t(key, locale) : fallback
+}
 ---
 
 <div data-ontology-sidebar class="h-full flex flex-col">
@@ -29,7 +44,7 @@ const filterLabel = t('ui.filter_ontology', locale)
     />
   </div>
 
-  <nav lang="en" class="flex-1 overflow-y-auto p-2 space-y-1" aria-label={locale === 'fr' ? 'Navigation de l’ontologie' : 'Ontology navigation'}>
+  <nav class="flex-1 overflow-y-auto p-2 space-y-1" aria-label={locale === 'fr' ? 'Navigation de l’ontologie' : 'Ontology navigation'}>
     {tree.map((group) => (
       <div data-ont-group>
         <button
@@ -39,7 +54,7 @@ const filterLabel = t('ui.filter_ontology', locale)
           class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-dark-700 transition-colors"
         >
           <svg class="w-3 h-3 transition-transform" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          <span class="flex-1 text-left">{group.label}</span>
+          <span class="flex-1 text-left" lang="en">{group.label}</span>
           <span class="text-[10px] font-mono text-slate-400">{group.totalCount}</span>
         </button>
 
@@ -53,7 +68,7 @@ const filterLabel = t('ui.filter_ontology', locale)
                 class="w-full flex items-center gap-2 px-2 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-dark-700 transition-colors"
               >
                 <svg class="w-3 h-3 transition-transform opacity-60" data-chevron fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                <span class="flex-1 text-left">{tg.label}</span>
+                <span class="flex-1 text-left">{typeLabel(tg.type, tg.label)}</span>
                 <span class="text-[10px] font-mono text-slate-400">{tg.entities.length}</span>
               </button>
               <div class="ml-4 space-y-0.5" data-ont-children hidden>
@@ -61,6 +76,7 @@ const filterLabel = t('ui.filter_ontology', locale)
                   <a
                     href={asset(`/ontology/${e.slug}`)}
                     data-ont-entity
+                    lang="en"
                     data-search={searchText(e)}
                     aria-current={activeSlug === e.slug ? 'page' : undefined}
                     title={e.qname}
@@ -82,6 +98,8 @@ const filterLabel = t('ui.filter_ontology', locale)
 </div>
 
 <script>
+  import { readFilterQuery, writeFilterQuery } from '../lib/filterQuery'
+
   const root = document.querySelector<HTMLElement>('[data-ontology-sidebar]')
   if (root) {
     const input = root.querySelector<HTMLInputElement>('[data-ontology-filter]')
@@ -93,17 +111,25 @@ const filterLabel = t('ui.filter_ontology', locale)
       const children = button.nextElementSibling as HTMLElement | null
       if (children?.hasAttribute('data-ont-children')) children.hidden = !open
     }
+    const userState = new WeakMap<HTMLButtonElement, boolean>()
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-ont-toggle]')) {
       button.addEventListener('click', () => {
-        setOpen(button, button.getAttribute('aria-expanded') !== 'true')
+        const next = button.getAttribute('aria-expanded') !== 'true'
+        userState.set(button, next)
+        setOpen(button, next)
       })
     }
+    const directToggle = (scope: HTMLElement) =>
+      scope.querySelector<HTMLButtonElement>(':scope > [data-ont-toggle]')
+
     const apply = () => {
       const query = (input?.value ?? '').trim().toLowerCase()
       for (const group of groups) {
+        const groupButton = directToggle(group)
         const typeGroups = Array.from(group.querySelectorAll<HTMLElement>('[data-ont-type-group]'))
         let anyVisible = false
         for (const typeGroup of typeGroups) {
+          const typeButton = directToggle(typeGroup)
           const entities = Array.from(typeGroup.querySelectorAll<HTMLElement>('[data-ont-entity]'))
           let visibleCount = 0
           for (const entity of entities) {
@@ -113,18 +139,15 @@ const filterLabel = t('ui.filter_ontology', locale)
           }
           typeGroup.hidden = visibleCount === 0
           if (visibleCount > 0) anyVisible = true
-          if (query) {
-            const children = typeGroup.querySelector<HTMLElement>('[data-ont-children]')
-            if (children) children.hidden = false
-          }
+          if (typeButton) setOpen(typeButton, query ? true : (userState.get(typeButton) ?? false))
         }
         group.hidden = !anyVisible
-        if (query) {
-          const children = group.querySelector<HTMLElement>('[data-ont-children]')
-          if (children) children.hidden = false
-        }
+        if (groupButton) setOpen(groupButton, query ? true : (userState.get(groupButton) ?? false))
       }
     }
-    input?.addEventListener('input', apply)
+    const initialQuery = readFilterQuery('ontology_q')
+    if (input && initialQuery) input.value = initialQuery
+    input?.addEventListener('input', () => { writeFilterQuery(input.value, 'ontology_q'); apply() })
+    apply()
   }
 </script>

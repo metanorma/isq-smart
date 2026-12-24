@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
             type="button"
             class="inline-flex items-center justify-center w-5 h-5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
             :aria-expanded="isExpanded"
-            :aria-label="`${isExpanded ? 'Collapse' : 'Expand'} ${entity.label}`"
+            :aria-label="`${$t(isExpanded ? 'ui.collapse_node' : 'ui.expand_node')} ${entity.label}`"
             @click="toggle"
           >
             <svg

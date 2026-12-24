@@ -7,6 +7,7 @@ import { MessageLookup } from '../src/i18n/MessageLookup'
 import { buildTextMatcher } from '../src/i18n/TextMatcher'
 import { FRA } from '../src/i18n/Language'
 import { isLocalizablePagePath, localizePath } from '../src/i18n/locale'
+import { BASE_PATH } from '../src/site.config'
 
 const lookup = new MessageLookup(messages as unknown as Record<'en' | 'fr', Record<string, unknown>>)
 const matcher = buildTextMatcher(messages as unknown as Record<string, unknown>)
@@ -89,7 +90,8 @@ function resolveMessage(key: string): string | undefined {
 
 function localizeMessageHtml(html: string, base: string): string {
   const bareBase = base.endsWith('/') ? base.slice(0, -1) : base
-  return html.replace(/(href|src)=(["'])([^"']+)\2/g, (match, attr: string, quote: string, rawUrl: string) => {
+  const normalized = base === '/isq-smart/' ? html : html.replaceAll('/isq-smart/', base)
+  return normalized.replace(/(href|src)=(["'])([^"']+)\2/g, (match, attr: string, quote: string, rawUrl: string) => {
     if (!rawUrl.startsWith(`${bareBase}/`)) return match
     const path = rawUrl.slice(bareBase.length)
     if (!isLocalizablePagePath(path)) return match
@@ -110,7 +112,7 @@ interface TranslateOptions {
 
 /** Deterministic streaming HTML translator for built French pages. */
 export function translateHtml(html: string, options: TranslateOptions = {}): string {
-  const base = options.base ?? '/isq-smart/'
+  const base = options.base ?? BASE_PATH
   let out = ''
   let i = 0
   const stack: Frame[] = []
@@ -245,7 +247,7 @@ function walkHtml(dir: string, out: string[]): void {
   }
 }
 
-export function localizeFrenchOutput(distDir: string, base = '/isq-smart/'): number {
+export function localizeFrenchOutput(distDir: string, base = BASE_PATH): number {
   const frDir = join(distDir, 'fr')
   if (!existsSync(frDir)) return 0
   const files: string[] = []

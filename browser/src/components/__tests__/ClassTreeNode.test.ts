@@ -17,7 +17,7 @@ describe('ClassTreeNode', () => {
     const toggle = wrapper.find('button')
     expect(toggle.exists()).toBe(true)
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.attributes('aria-label')).toContain('Expand')
+    expect(toggle.attributes('aria-label')).toContain('ui.expand_node')
 
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('true')

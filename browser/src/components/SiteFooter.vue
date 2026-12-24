@@ -48,7 +48,7 @@ import { asset } from '../lib/asset'
         <div>
           <h3 class="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3" data-i18n="footer.vocabulary">{{ $t('footer.vocabulary') }}</h3>
           <div class="p-3 rounded-lg bg-white/[0.04] border border-white/[0.06] font-mono text-xs leading-relaxed text-white/60 overflow-hidden">
-            <pre tabindex="0" aria-label="Vocabulary preview" class="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded">@context: isq/ontologies/core
+            <pre tabindex="0" aria-label="Vocabulary preview" data-i18n-aria-label="ui.vocabulary_preview" class="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded">@context: isq/ontologies/core
 @type:   isq:Quantity
 @id:     isq:{id}
 dcterms: urn:iso:std:iso:80000:...</pre>

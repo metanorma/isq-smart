@@ -4,6 +4,7 @@ import { buildTextMatcher, TextMatcher } from './TextMatcher'
 import { LanguageStore } from './LanguageStore'
 import { createI18nService, I18nService } from './I18nService'
 import { ENG, FRA, defaultLanguage, languageFromCode } from './Language'
+import { BASE_PATH } from '../site.config'
 import type { Language } from './Language'
 
 export type Lang = 'en' | 'fr'
@@ -19,7 +20,8 @@ export function createService(): I18nService {
 function lookup(lang: Lang, key: string): string | undefined {
   const language = lang === 'fr' ? FRA : ENG
   const result = messageLookup.resolve(language, key)
-  return result === key ? undefined : result
+  if (result === key) return undefined
+  return BASE_PATH === '/isq-smart/' ? result : result.replaceAll('/isq-smart/', BASE_PATH)
 }
 
 export function t(key: string, lang: Lang = 'en'): string {

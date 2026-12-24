@@ -24,7 +24,9 @@ import type {
   UnitsmlDimension,
   UnitsmlQuantity,
   UnitsmlUnit,
+  UnitsmlUnitSystem,
   UnitsmlYaml,
+  UnitSystemsYaml,
 } from '../stages/types'
 
 export interface UnitsDbPrefix {
@@ -64,6 +66,7 @@ export interface UnitsDbQuantityModel {
 
 export interface UnitsDbUnitModel {
   id: string
+  status?: string
   shortName: string
   nameFr?: string
   names: string[]
@@ -102,6 +105,10 @@ function normalizeWords(value: string): string[] {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
+}
+
+function refTypeFor(id: string): string {
+  return id.startsWith('us:') ? 'unitsml' : 'nist'
 }
 
 function idKey(type: string, id: string): string {
@@ -151,7 +158,7 @@ function dimensionVector(dimension: UnitsmlDimension): DimensionVector {
   return out
 }
 
-function readRequiredYaml<T>(path: string, file: string): T {
+function readRequiredYaml<T extends { schema_version?: string }>(path: string, file: string): T {
   if (!existsSync(path)) {
     throw new Error(`[unitsdb] Missing required input ${file} at ${path}`)
   }
@@ -164,7 +171,22 @@ function readRequiredYaml<T>(path: string, file: string): T {
   if (!parsed || typeof parsed !== 'object') {
     throw new Error(`[unitsdb] ${file} at ${path} did not contain a YAML mapping`)
   }
+  const record = parsed as { schema_version?: unknown }
+  if (typeof record.schema_version !== 'string' || !record.schema_version.trim()) {
+    throw new Error(`[unitsdb] Missing schema_version in ${file} at ${path}`)
+  }
+  const [major, minor] = record.schema_version.split('.').map(Number)
+  if (major !== 2 || !Number.isFinite(minor) || minor < 2) {
+    throw new Error(`[unitsdb] Unsupported schema_version ${record.schema_version} in ${file} at ${path}`)
+  }
   return parsed as T
+}
+
+function assertConsistentSchemaVersion(files: { file: string; schema_version?: string }[], dir: string): void {
+  const versions = new Set(files.map(entry => entry.schema_version))
+  if (versions.size > 1) {
+    throw new Error(`[unitsdb] Inconsistent schema_version values in ${dir}: ${files.map(entry => `${entry.file}=${entry.schema_version}`).join(', ')}`)
+  }
 }
 
 const SUPERSCRIPT_TO_DIGIT: Record<string, string> = {
@@ -235,12 +257,14 @@ export class UnitsDbModel {
   private readonly quantitiesByDimension = new Map<string, UnitsDbQuantityModel[]>()
   private readonly dimensionQuantityCounts = new Map<UnitsDbDimensionModel, number>()
   private readonly prefixes: string[]
+  private readonly unitSystems: Map<string, UnitsmlUnitSystem>
 
   constructor(data: {
     units?: UnitsmlUnit[]
     quantities?: UnitsmlQuantity[]
     dimensions?: UnitsmlDimension[]
     prefixes?: UnitsDbPrefix[]
+    unitSystems?: UnitsmlUnitSystem[]
   }) {
     const rawQuantities = data.quantities ?? []
     const rawDimensions = data.dimensions ?? []
@@ -304,6 +328,7 @@ export class UnitsDbModel {
         : undefined
       return {
         id: identifierOf(raw, 'unitsml') ?? identifierOf(raw, 'nist') ?? raw.short,
+        status: raw.status,
         shortName: raw.short,
         nameFr: frenchName(raw.names),
         names: (raw.names ?? []).map(n => n.value).filter(Boolean),
@@ -345,6 +370,12 @@ export class UnitsDbModel {
       this.dimensionQuantityCounts.set(quantity.dimension, (this.dimensionQuantityCounts.get(quantity.dimension) ?? 0) + 1)
     }
 
+    this.unitSystems = new Map()
+    for (const system of data.unitSystems ?? []) {
+      const refs = [system.short, ...system.identifiers?.flatMap(i => [i.id, idKey(i.type, i.id)]) ?? []]
+      for (const ref of refs) if (ref) this.unitSystems.set(ref.toLowerCase(), system)
+    }
+
     this.prefixes = (data.prefixes ?? [])
       .flatMap(prefix => [
         ...(prefix.symbols ?? []).flatMap(s => [s.ascii, s.unicode, s.id]),
@@ -355,10 +386,25 @@ export class UnitsDbModel {
   }
 
   static load(unitsdbDir: string): UnitsDbModel {
-    const units = readRequiredYaml<UnitsmlYaml>(resolve(unitsdbDir, 'units.yaml'), 'units.yaml').units
-    const quantities = readRequiredYaml<QuantitiesYaml>(resolve(unitsdbDir, 'quantities.yaml'), 'quantities.yaml').quantities
-    const dimensions = readRequiredYaml<DimensionsYaml>(resolve(unitsdbDir, 'dimensions.yaml'), 'dimensions.yaml').dimensions
-    const prefixes = readRequiredYaml<PrefixesYaml>(resolve(unitsdbDir, 'prefixes.yaml'), 'prefixes.yaml').prefixes
+    const unitsYaml = readRequiredYaml<UnitsmlYaml>(resolve(unitsdbDir, 'units.yaml'), 'units.yaml')
+    const quantitiesYaml = readRequiredYaml<QuantitiesYaml>(resolve(unitsdbDir, 'quantities.yaml'), 'quantities.yaml')
+    const dimensionsYaml = readRequiredYaml<DimensionsYaml>(resolve(unitsdbDir, 'dimensions.yaml'), 'dimensions.yaml')
+    const prefixesYaml = readRequiredYaml<PrefixesYaml & { schema_version?: string }>(resolve(unitsdbDir, 'prefixes.yaml'), 'prefixes.yaml')
+    const unitSystemsPath = resolve(unitsdbDir, 'unit_systems.yaml')
+    const unitSystemsYaml = existsSync(unitSystemsPath)
+      ? readRequiredYaml<UnitSystemsYaml>(unitSystemsPath, 'unit_systems.yaml')
+      : undefined
+    assertConsistentSchemaVersion([
+      { file: 'units.yaml', schema_version: unitsYaml.schema_version },
+      { file: 'quantities.yaml', schema_version: quantitiesYaml.schema_version },
+      { file: 'dimensions.yaml', schema_version: dimensionsYaml.schema_version },
+      { file: 'prefixes.yaml', schema_version: prefixesYaml.schema_version },
+      ...(unitSystemsYaml ? [{ file: 'unit_systems.yaml', schema_version: unitSystemsYaml.schema_version }] : []),
+    ], unitsdbDir)
+    const units = unitsYaml.units
+    const quantities = quantitiesYaml.quantities
+    const dimensions = dimensionsYaml.dimensions
+    const prefixes = prefixesYaml.prefixes
     if (!Array.isArray(units) || units.length === 0) {
       throw new Error(`[unitsdb] units.yaml at ${unitsdbDir} contains no units`)
     }
@@ -371,7 +417,7 @@ export class UnitsDbModel {
     if (!Array.isArray(prefixes)) {
       throw new Error(`[unitsdb] prefixes.yaml at ${unitsdbDir} is not a list`)
     }
-    return new UnitsDbModel({ units, quantities, dimensions, prefixes })
+    return new UnitsDbModel({ units, quantities, dimensions, prefixes, unitSystems: unitSystemsYaml?.unit_systems ?? [] })
   }
 
   findDimensionForVector(vector: DimensionVector): UnitsDbDimensionModel | undefined {
@@ -390,11 +436,11 @@ export class UnitsDbModel {
   findUnit(name: string | undefined, symbols: string[] = []): UnitsDbUnitModel | undefined {
     if (name) {
       const exact = this.unitsByName.get(normalizeName(name))
-      if (exact?.length) return exact[0]
+      if (exact?.length) return this.pickCandidate(exact, name)
     }
     for (const symbol of symbols) {
       const exactSymbol = this.unitsBySymbol.get(symbol)
-      if (exactSymbol?.length === 1) return exactSymbol[0]
+      if (exactSymbol?.length) return this.pickCandidate(exactSymbol, name ?? '')
     }
     return undefined
   }
@@ -406,7 +452,7 @@ export class UnitsDbModel {
       if (vector) return vector
     }
     const byName = this.unitsByName.get(normalizeName(unit.en))
-    if (byName?.length) return byName[0]!.vector
+    if (byName?.length) return this.pickCandidate(byName, context).vector
     return null
   }
 
@@ -515,7 +561,7 @@ export class UnitsDbModel {
       if (prefixed?.length) return this.pickCandidate(prefixed, contextName).vector
     }
     const byName = this.unitsByName.get(normalizeName(token))
-    if (byName?.length) return byName[0]!.vector
+    if (byName?.length) return this.pickCandidate(byName, contextName).vector
     return null
   }
 
@@ -537,7 +583,9 @@ export class UnitsDbModel {
     }
     const contextual = candidates.map(unit => ({ unit, score: contextScore(unit) }))
     const bestContext = Math.max(...contextual.map(c => c.score))
-    const pool = bestContext > 0 ? contextual.filter(c => c.score === bestContext).map(c => c.unit) : candidates
+    const contextPool = bestContext > 0 ? contextual.filter(c => c.score === bestContext).map(c => c.unit) : candidates
+    const current = contextPool.filter(unit => unit.status !== 'historic' && unit.status !== 'deprecated')
+    const pool = current.length ? current : contextPool
     let selected = pool[0]!
     let selectedRank = this.unitSystemRank(selected)
     for (const candidate of pool.slice(1)) {
@@ -552,8 +600,12 @@ export class UnitsDbModel {
 
   private unitSystemRank(unit: UnitsDbUnitModel): number {
     const ids = (unit.raw.unit_system_reference ?? []).map(ref => String(ref.id ?? ref.type ?? '').toLowerCase())
-    if (ids.some(id => id.startsWith('si-') || id.startsWith('si_') || id === 'si')) return 2
-    if (ids.some(id => id.includes('acceptable') && !id.includes('not_acceptable'))) return 1
+    const systems = ids.flatMap(id => {
+      const system = this.unitSystems.get(id) ?? this.unitSystems.get(`${refTypeFor(id)}:${id}`)
+      return system ? [system] : []
+    })
+    if (ids.some(id => id.startsWith('si-') || id.startsWith('si_') || id === 'si') || systems.some(s => s.short.toLowerCase().startsWith('si-'))) return 2
+    if (systems.some(s => s.acceptable === true) || ids.some(id => id.includes('acceptable') && !id.includes('not_acceptable'))) return 1
     return 0
   }
 

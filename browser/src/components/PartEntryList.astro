@@ -147,6 +147,8 @@ const hasSections = groups.some(group => group.entries.length > 1)
 </div>
 
 <script>
+  import { readFilterQuery, writeFilterQuery } from '../lib/filterQuery'
+
   const root = document.querySelector<HTMLElement>('[data-part-entry-list]')
   if (root) {
     const input = root.querySelector<HTMLInputElement>('[data-entry-filter]')
@@ -174,6 +176,9 @@ const hasSections = groups.some(group => group.entries.length > 1)
       if (empty) empty.hidden = visible > 0
       if (content) content.hidden = visible === 0 && entries.length > 0
     }
-    input?.addEventListener('input', apply)
+    const initialQuery = readFilterQuery()
+    if (input && initialQuery) input.value = initialQuery
+    input?.addEventListener('input', () => { writeFilterQuery(input.value); apply() })
+    apply()
   }
 </script>

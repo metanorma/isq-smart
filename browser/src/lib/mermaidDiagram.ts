@@ -1,4 +1,5 @@
 import type { OntologyEntityData } from '../data/ontologyViewModel'
+import { BASE_PATH } from '../site.config'
 
 
 /** Sanitize ontology-derived text before inserting it into a Mermaid diagram. */
@@ -15,7 +16,7 @@ function safeName(qname: string): string {
   return qname.replace(/[:.-]/g, '_')
 }
 
-const BASE = '/isq-smart/ontology'
+const BASE = `${BASE_PATH.replace(/\/$/, '')}/ontology`
 
 export interface MermaidDiagramSpec {
   title: string
