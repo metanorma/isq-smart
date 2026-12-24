@@ -121,7 +121,7 @@ describe('getPartMeta', () => {
     expect(meta).toBeDefined()
     expect(meta!.partKey).toBe('3')
     expect(meta!.domain).toBe('quantities')
-    expect(meta!.title).toBe('Space and Time')
+    expect(meta!.title).toBe('Space and time')
   })
 
   it('finds math sub-sections (now enabled)', () => {
@@ -134,6 +134,15 @@ describe('getPartMeta', () => {
     const meta = getPartMeta('3-99')
     expect(meta).toBeDefined()
     expect(meta!.partKey).toBe('3')
+  })
+
+  it('localizes part titles and descriptions for fr', () => {
+    const meta = getPartMeta('3', 'fr')
+    expect(meta).toBeDefined()
+    expect(meta!.title).toBe('Espace et temps')
+    expect(meta!.description).toContain('Longueur')
+    const math = getPartMeta('2-5', 'fr')
+    expect(math!.title).toBe('Variables et fonctions')
   })
 })
 

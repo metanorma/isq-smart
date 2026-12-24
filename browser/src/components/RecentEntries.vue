@@ -23,7 +23,7 @@ onMounted(() => {
   <section v-if="recent.length" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-reveal">
     <div class="flex items-center gap-2 mb-3">
       <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]" data-i18n="ui.recently_viewed">Recently Viewed</span>
+      <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]" data-i18n="ui.recently_viewed">{{ $t('ui.recently_viewed') }}</span>
     </div>
     <div class="flex flex-wrap gap-2">
       <a

@@ -10,6 +10,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ['./src/test/setup.ts'],
     globals: true,
     environment: 'happy-dom',
     include: ['src/**/*.test.ts', 'build/__tests__/**/*.test.ts'],

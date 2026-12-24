@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
 <template>
   <!-- Entity type bar chart -->
   <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.entity_distribution">Entity Distribution</h3>
+    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.entity_distribution">{{ $t('ui.entity_distribution') }}</h3>
     <div class="h-64">
       <canvas ref="typeCanvas"></canvas>
     </div>
@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
 
   <!-- Ontology breakdown doughnut -->
   <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.ontology_breakdown">Ontology Breakdown</h3>
+    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.ontology_breakdown">{{ $t('ui.ontology_breakdown') }}</h3>
     <div class="h-56">
       <canvas ref="ontoCanvas"></canvas>
     </div>

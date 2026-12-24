@@ -54,7 +54,7 @@ git clone https://github.com/metanorma/sdu-smart.git         # SmartSDU TTL (ont
 | `npm run lint` | Biome lint |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright E2E + axe accessibility tests against `dist/` (build first; install Chromium once with `npx playwright install chromium`) |
+| `npm run test:e2e` | Run Playwright E2E + axe accessibility + visual snapshot tests against `dist/` (build first; install Chromium once with `npx playwright install chromium`) |
 
 For type-checking alone:
 
@@ -91,6 +91,17 @@ Two Vite plugins (`yaml-data`, `ontology-data`) read source files and generate ~
 - `symbol-cache.ts` — rendered MathML for entry/unit symbols
 
 Prebuild scripts run before `dev`/`build`: `scripts/generate-messages.mjs` compiles i18n YAML to TypeScript, `scripts/render-math.mjs` pre-renders Plurimath MathML/LaTeX into `math-cache.json`, and `scripts/render-asciidoc.mjs` parses def/remarks fields with Ceradoc into `asciidoc-cache.ts`.
+
+### Localization (EN/FR)
+
+English is the default locale; French pages live at the same paths under `/fr/`.
+
+- `src/i18n/messages.yaml` is the single UI string catalog, compiled to `src/i18n/messages.ts`.
+- `build/i18n-routes.ts` injects `/fr/...` mirror routes from the `.astro` page tree automatically.
+- `src/middleware.ts` stores the request locale in `AsyncLocalStorage`; `asset()` prefixes page links for French requests while leaving images, decks, ontology files and RDF exports untouched.
+- `BaseLayout` sets `<html lang>`, canonical/OG metadata and `en`/`fr`/`x-default` `hreflang` alternates; `src/layouts/MdxLayout.astro` localizes MDX page metadata.
+- `build/i18n-html.ts` translates built French HTML from the same catalog (streaming pass, no DOM parser); Vue islands use `$t` registered in `src/vue-app.ts` so SSR and hydration agree.
+- Dataset names, definitions, units, dimensions and part metadata are rendered in the active locale; `LanguageSwitcher` navigates between locale route pairs instead of translating in place.
 
 ### Routing (file-based, no client-side router)
 

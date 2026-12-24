@@ -2,6 +2,7 @@ import type { Domain, DomainInfo, PartMeta, PartKey } from './types'
 import { SiteConfig } from '../site.config'
 import { basePartKey as getBasePart } from './partKey'
 import { asset } from '../lib/asset'
+import { getRequestLocale, type Locale } from '../i18n/locale'
 import {
   DOMAINS,
   PART_DOCUMENTS,
@@ -31,11 +32,24 @@ function sectionToPartMeta(s: PartSection): PartMeta {
     domain,
     partKey: s.partKey,
     title: s.title,
+    titleFr: s.titleFr,
     description: s.description,
+    descriptionFr: s.descriptionFr,
     icon: s.icon,
     accent: s.accent,
     parentPart: s.parentDocument === s.partKey ? undefined : s.parentDocument,
     parentTitle: doc?.title,
+    parentTitleFr: doc?.shortTitleFr,
+  }
+}
+
+function localizePartMeta(meta: PartMeta, locale: Locale): PartMeta {
+  if (locale !== 'fr') return meta
+  return {
+    ...meta,
+    title: meta.titleFr ?? meta.title,
+    description: meta.descriptionFr ?? meta.description,
+    parentTitle: meta.parentTitleFr ?? meta.parentTitle,
   }
 }
 
@@ -70,21 +84,23 @@ export const PartCatalog = {
   getAllDocuments(): readonly PartDocument[] {
     return VISIBLE_DOCUMENTS
   },
-  getDomains(): DomainInfo[] {
+  getDomains(locale?: Locale): DomainInfo[] {
     const activeDomains = new Set(PARTS.map(p => p.domain))
-    return DOMAINS.filter(d => activeDomains.has(d.key))
+    return DOMAINS.filter(d => activeDomains.has(d.key)).map(d => ({ ...d, path: asset(d.path, locale) }))
   },
-  getDomain(key: Domain): DomainInfo | undefined {
-    return DOMAINS.find(d => d.key === key)
+  getDomain(key: Domain, locale?: Locale): DomainInfo | undefined {
+    const domain = DOMAINS.find(d => d.key === key)
+    return domain ? { ...domain, path: asset(domain.path, locale) } : undefined
   },
-  getPartMeta(partKey: PartKey): PartMeta | undefined {
-    return partMap.get(resolveBasePartKey(partKey))
+  getPartMeta(partKey: PartKey, locale: Locale = getRequestLocale()): PartMeta | undefined {
+    const meta = partMap.get(resolveBasePartKey(partKey))
+    return meta ? localizePartMeta(meta, locale) : undefined
   },
-  getAllParts(): PartMeta[] {
-    return [...PARTS]
+  getAllParts(locale: Locale = getRequestLocale()): PartMeta[] {
+    return PARTS.map(meta => localizePartMeta(meta, locale))
   },
-  getPartsByDomain(domain: Domain): PartMeta[] {
-    return partsByDomainMap.get(domain) ?? []
+  getPartsByDomain(domain: Domain, locale: Locale = getRequestLocale()): PartMeta[] {
+    return (partsByDomainMap.get(domain) ?? []).map(meta => localizePartMeta(meta, locale))
   },
   getSectionsForDocument(docKey: string): PartSection[] {
     return VISIBLE_SECTIONS.filter(s => s.parentDocument === docKey)

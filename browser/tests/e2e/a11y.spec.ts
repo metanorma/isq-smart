@@ -8,6 +8,7 @@ const PAGES = [
   'units/metre/',
   'ontology/',
   'about/',
+  'fr/quantities/part-4/t4-1/',
 ]
 
 for (const theme of ['light', 'dark'] as const) {

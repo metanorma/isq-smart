@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { getStoredLang, setStoredLang, applyLanguage, type Lang } from '../i18n/client'
+import { setStoredLang, getPageLang, type Lang } from '../i18n/client'
+import { getRequestLocale } from '../i18n/locale'
+import { alternateLocalePath } from '../i18n/locale'
 
-const current = ref<Lang>('en')
+const props = defineProps<{ locale?: Lang }>()
+
+const current = ref<Lang>(props.locale ?? getRequestLocale())
 const open = ref(false)
 
 onMounted(() => {
-  current.value = getStoredLang()
+  current.value = getPageLang()
 })
 
 function toggle() {
@@ -14,10 +18,13 @@ function toggle() {
 }
 
 function select(lang: Lang) {
-  current.value = lang
+  if (lang === current.value) {
+    open.value = false
+    return
+  }
   setStoredLang(lang)
-  applyLanguage(lang)
-  open.value = false
+  const target = alternateLocalePath(window.location.pathname, lang)
+  window.location.assign(`${target}${window.location.search}${window.location.hash}`)
 }
 
 const langs: { code: Lang; label: string; flag: string }[] = [
@@ -33,7 +40,7 @@ const langs: { code: Lang; label: string; flag: string }[] = [
       @keydown.escape="open = false"
       class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700 transition-colors text-sm font-medium"
       data-i18n-aria-label="action.language"
-      aria-label="Language"
+      :aria-label="$t('action.language')"
       aria-haspopup="true"
       :aria-expanded="open"
       aria-controls="language-menu"

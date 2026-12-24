@@ -19,20 +19,22 @@ export function buildUnits(
   const model = typeof unitsdb === 'string' ? UnitsDbModel.load(unitsdb) : unitsdb
   // Key by slug, not raw name: the same unit can appear under name variants
   // that differ only in line breaks, which must map to a single route.
-  const unitsBySlug = new Map<string, { name: string; symbols: Set<string>; quantities: { id: string; num: string; name: string; part: string }[]; parts: Set<string> }>()
+  const unitsBySlug = new Map<string, { name: string; nameFr?: string; symbols: Set<string>; quantities: { id: string; num: string; name: string; nameFr?: string; part: string }[]; parts: Set<string> }>()
   for (const e of qData) {
     for (const u of (e.units ?? [])) {
       const slug = unitSlug(u.en)
       if (!unitsBySlug.has(slug)) {
-        unitsBySlug.set(slug, { name: u.en, symbols: new Set(), quantities: [], parts: new Set() })
+        unitsBySlug.set(slug, { name: u.en, nameFr: u.fr, symbols: new Set(), quantities: [], parts: new Set() })
       }
       const entry = unitsBySlug.get(slug)!
+      if (!entry.nameFr && u.fr) entry.nameFr = u.fr
       for (const s of (u.symbol ?? [])) entry.symbols.add(s)
       if (!entry.quantities.some(q => q.id === e.id)) {
         entry.quantities.push({
           id: e.id,
           num: e.num,
           name: e.designations[0]?.designation.en?.text ?? '',
+          nameFr: e.designations[0]?.designation.fr?.text || undefined,
           part: e.part.toString(),
         })
         entry.parts.add(e.part.toString())
@@ -43,6 +45,7 @@ export function buildUnits(
   const isoUnits: IsoUnit[] = Array.from(unitsBySlug.values()).map(u => ({
     slug: unitSlug(u.name),
     name: u.name,
+    nameFr: u.nameFr,
     symbols: Array.from(u.symbols),
     quantityCount: u.quantities.length,
     parts: Array.from(u.parts).sort(comparePartKeys),
@@ -54,6 +57,7 @@ export function buildUnits(
 
   for (const u of isoUnits) {
     const matched = model.findUnit(u.name, u.symbols)
+    if (!u.nameFr && matched?.nameFr) u.nameFr = matched.nameFr
     if (matched) {
       const uml = matched.raw
       const nistId = uml.identifiers?.find(i => i.type === 'nist')?.id
@@ -76,7 +80,7 @@ export function buildUnits(
     }
   }
 
-  const dimsByPart = new Map<string, { partKey: string; entries: { num: string; name: string; symbols: string[]; unitSymbols: string[] }[] }>()
+  const dimsByPart = new Map<string, { partKey: string; entries: { num: string; name: string; nameFr?: string; symbols: string[]; unitSymbols: string[] }[] }>()
   for (const e of qData) {
     const pk = e.part.toString()
     if (!dimsByPart.has(pk)) dimsByPart.set(pk, { partKey: pk, entries: [] })
@@ -84,6 +88,7 @@ export function buildUnits(
     group.entries.push({
       num: e.num,
       name: e.designations[0]?.designation.en?.text ?? '',
+      nameFr: e.designations[0]?.designation.fr?.text || undefined,
       symbols: e.symbols ?? [],
       unitSymbols: (e.units ?? []).flatMap(u => u.symbol ?? []),
     })

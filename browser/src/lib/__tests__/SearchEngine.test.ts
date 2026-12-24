@@ -97,4 +97,13 @@ describe('SearchEngine', () => {
     ], (pk) => partMeta[pk]).search('temp')
     expect(ranked[0].id).toBe('b')
   })
+
+  it('exposes French names for localized result display', () => {
+    const engine = new SearchEngine([{
+      i: 't3-1.1', n: '3-1.1', t: 'length', s: ['l'], u: ['m'], p: '3',
+      d: 'extent', fn: 'longueur', fd: 'étendue',
+    }], key => partMeta[key])
+    const results = engine.search('longueur')
+    expect(results[0]?.frenchName).toBe('longueur')
+  })
 })

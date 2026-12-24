@@ -373,4 +373,23 @@ describe('unitLink', () => {
   it('encodes special characters in search query', () => {
     expect(unitLink('totally unknown unit!')).toBe('/units?q=totally%20unknown%20unit!')
   })
+
+  describe('French locale', () => {
+    it('renders French name, part label and metadata when lang=fr', () => {
+      const entry = makeQuantity({
+        designations: [{ designation: { en: { text: 'mass' }, fr: { text: 'masse' } } }],
+        def: { en: 'property of a body', fr: 'propriété d’un corps' },
+      })
+      const view = resolveEntryDetailView(
+        entry, '3', meta, 'quantities', ['2019'], true, [entry], emptyCaches, 'fr',
+      )
+      expect(view.lang).toBe('fr')
+      expect(view.partLabel).toBe('Partie 3')
+      expect(view.renderedNameHtml).toContain('masse')
+      expect(view.seoTitle).toContain('masse')
+      expect(view.seoTitle).toContain('Navigateur ISQ')
+      expect(view.seoDescription).toContain('propriété')
+      expect(view.defHtmlFr).toContain('propriété')
+    })
+  })
 })

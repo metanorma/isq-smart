@@ -47,6 +47,12 @@ export const messages = {
       "search_domain_math": "Math",
       "search_domain_ontology": "Ontology",
       "search_match_in": "in",
+      "search_for": "for",
+      "match_number": "Number",
+      "match_name": "Name",
+      "match_symbol": "Symbol",
+      "match_definition": "Definition",
+      "match_unit": "Unit",
       "search_hint_press": "Press",
       "search_hint_suffix": "to search entries",
       "theme_light": "Switch to light mode",
@@ -179,7 +185,8 @@ export const messages = {
       "home": {
         "title": "ISQ Browser",
         "browser_title": "ISQ Browser — ISO 80000 & IEC 80000 Quantities and Units",
-        "subtitle": "The International System of Quantities"
+        "subtitle": "The International System of Quantities",
+        "description": "Browse ISO 80000 and IEC 80000 quantities, units, mathematical notation, and linked data. The International System of Quantities in an interactive web browser."
       },
       "quantities": {
         "title": "Quantities",
@@ -219,6 +226,7 @@ export const messages = {
       "presentations": {
         "browser_title": "Presentations — ISQ Browser",
         "title": "Presentations",
+        "description": "Talks and presentations about the ISQ Browser — the ISO 80000 & IEC 80000 dataset, the SMART ontology, and the measurement framework.",
         "intro": "Talks about the ISQ Browser — the ISO 80000 & IEC 80000 dataset, the SMART ontology, and the measurement framework. Slides you can open right here, and downloadable PDFs. Feel free to reuse them.",
         "open_slides": "Open slides",
         "download_pdf": "Download PDF"
@@ -226,6 +234,7 @@ export const messages = {
       "methodology": {
         "title": "Methodology",
         "browser_title": "Methodology — ISQ Browser",
+        "description": "How the ISQ Browser works: concept system, data pipeline, and navigation modes.",
         "nav": {
           "overview": "Overview",
           "concept_system": "Concept System",
@@ -397,19 +406,24 @@ export const messages = {
       },
       "terminology": {
         "title": "Terminology",
-        "browser_title": "Terminology — ISQ Browser"
+        "browser_title": "Terminology — ISQ Browser",
+        "description": "Glossary of metrology terms used in the ISO 80000 & IEC 80000 series.",
+        "hero_desc": "Key terms and concepts from the International Vocabulary of Metrology (VIM) and the ISO 80000 & IEC 80000 series. Understanding these is essential for navigating the standard."
       },
       "ontology": {
         "title": "Ontology",
-        "browser_title": "Ontology Browser — ISQ Browser"
+        "browser_title": "Ontology Browser — ISQ Browser",
+        "description": "Explore the ISO & IEC 80000 and SMART Core ontology classes, properties, shapes, and concepts."
       },
       "documents": {
         "title": "Publications",
-        "browser_title": "Documents — ISQ Browser"
+        "browser_title": "Documents — ISQ Browser",
+        "description": "Browse ISO 80000 & IEC 80000 publication documents."
       },
       "reference": {
         "title": "Reference",
         "browser_title": "Reference — ISQ Browser",
+        "description": "Reference documentation for the ISQ Browser API, URN patterns, and linked data.",
         "exports_title": "Historical RDF Export Snapshot",
         "exports_note": "This static archive is a historical snapshot from 2026-05-13 (1,002 entries). For the current dataset, use the live Dataset Downloads above or the per-entry .jsonld and .ttl files on each entry page."
       },
@@ -541,6 +555,8 @@ export const messages = {
       "search_dimensions": "Search dimensions",
       "search_dimensions_placeholder": "Search dimensions…",
       "no_dimensions_match": "No dimensions match your search",
+      "dimless": "dimless",
+      "dimensionless": "dimensionless",
       "recently_viewed": "Recently Viewed",
       "root": "ROOT",
       "entity_distribution": "Entity Distribution",
@@ -552,6 +568,8 @@ export const messages = {
       "complete_jsonld": "Complete entry dataset as JSON-LD with UnitsML vocabulary context",
       "complete_turtle": "Complete entry dataset as RDF Turtle with SKOS-XL and Dublin Core terms",
       "copied": "Copied!",
+      "urn_copied": "URN copied to clipboard",
+      "citation_copied": "citation copied",
       "copy": "Copy",
       "copy_urn": "Copy URN",
       "download_rdf_turtle": "Download RDF Turtle",
@@ -657,6 +675,12 @@ export const messages = {
       "search_domain_math": "Mathématiques",
       "search_domain_ontology": "Ontologie",
       "search_match_in": "dans",
+      "search_for": "pour",
+      "match_number": "Nombre",
+      "match_name": "Nom",
+      "match_symbol": "Symbole",
+      "match_definition": "Définition",
+      "match_unit": "Unité",
       "search_hint_press": "Appuyez sur",
       "search_hint_suffix": "pour rechercher des entrées",
       "theme_light": "Passer en mode clair",
@@ -789,7 +813,8 @@ export const messages = {
       "home": {
         "title": "Navigateur ISQ",
         "browser_title": "Navigateur ISQ — ISO 80000 & CEI 80000 Grandeurs et unités",
-        "subtitle": "Le Système international des grandeurs"
+        "subtitle": "Le Système international des grandeurs",
+        "description": "Parcourez les grandeurs, unités, notations mathématiques et données liées ISO 80000 & CEI 80000. Le Système international des grandeurs dans un navigateur interactif."
       },
       "quantities": {
         "title": "Grandeurs",
@@ -829,6 +854,7 @@ export const messages = {
       "presentations": {
         "browser_title": "Présentations — Navigateur ISQ",
         "title": "Présentations",
+        "description": "Exposés et présentations sur le Navigateur ISQ — le jeu de données ISO 80000 & CEI 80000, l’ontologie SMART et le cadre de mesure.",
         "intro": "Présentations sur le Navigateur ISQ — le jeu de données ISO 80000 & CEI 80000, l'ontologie SMART et le cadre de mesure. Diapositives ouvrables ici même, et PDF téléchargeables. Libres à réutiliser.",
         "open_slides": "Ouvrir les diapositives",
         "download_pdf": "Télécharger le PDF"
@@ -836,6 +862,7 @@ export const messages = {
       "methodology": {
         "title": "Méthodologie",
         "browser_title": "Méthodologie — Navigateur ISQ",
+        "description": "Comment fonctionne le Navigateur ISQ : système de concepts, pipeline de données et modes de navigation.",
         "nav": {
           "overview": "Aperçu",
           "concept_system": "Système de concepts",
@@ -1007,19 +1034,24 @@ export const messages = {
       },
       "terminology": {
         "title": "Terminologie",
-        "browser_title": "Terminologie — Navigateur ISQ"
+        "browser_title": "Terminologie — Navigateur ISQ",
+        "description": "Glossaire des termes de métrologie utilisés dans la série ISO 80000 & CEI 80000.",
+        "hero_desc": "Termes et concepts clés du Vocabulaire international de métrologie (VIM) et de la série ISO 80000 & CEI 80000. Les comprendre est essentiel pour naviguer dans la norme."
       },
       "ontology": {
         "title": "Ontologie",
-        "browser_title": "Navigateur d'ontologie — Navigateur ISQ"
+        "browser_title": "Navigateur d'ontologie — Navigateur ISQ",
+        "description": "Explorez les classes, propriétés, formes et concepts des ontologies ISO & CEI 80000 et SMART Core."
       },
       "documents": {
         "title": "Publications",
-        "browser_title": "Documents — Navigateur ISQ"
+        "browser_title": "Documents — Navigateur ISQ",
+        "description": "Parcourez les documents de publication ISO 80000 & CEI 80000."
       },
       "reference": {
         "title": "Référence",
         "browser_title": "Référence — Navigateur ISQ",
+        "description": "Documentation de référence pour l’API du Navigateur ISQ, les motifs URN et les données liées.",
         "exports_title": "Instantané historique des exports RDF",
         "exports_note": "Cette archive statique est un instantané historique du 2026-05-13 (1 002 entrées). Pour le jeu de données actuel, utilisez les téléchargements en direct ci-dessus ou les fichiers .jsonld et .ttl de chaque entrée."
       },
@@ -1151,6 +1183,8 @@ export const messages = {
       "search_dimensions": "Rechercher des dimensions",
       "search_dimensions_placeholder": "Rechercher des dimensions…",
       "no_dimensions_match": "Aucune dimension ne correspond à votre recherche",
+      "dimless": "sans dim",
+      "dimensionless": "sans dimension",
       "recently_viewed": "Consultés récemment",
       "root": "RACINE",
       "entity_distribution": "Répartition des entités",
@@ -1162,6 +1196,8 @@ export const messages = {
       "complete_jsonld": "Jeu de données complet en JSON-LD avec contexte du vocabulaire UnitsML",
       "complete_turtle": "Jeu de données complet en RDF Turtle avec SKOS-XL et Dublin Core",
       "copied": "Copié !",
+      "urn_copied": "URN copiée dans le presse-papiers",
+      "citation_copied": "citation copiée",
       "copy": "Copier",
       "copy_urn": "Copier l’URN",
       "download_rdf_turtle": "Télécharger RDF Turtle",

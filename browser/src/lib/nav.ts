@@ -1,4 +1,5 @@
 import { asset } from './asset'
+import type { Locale } from '../i18n/locale'
 
 export interface NavLink {
   to: string
@@ -59,25 +60,33 @@ const _secondaryEntries: NavEntry[] = [
   },
 ]
 
-function applyAsset(entry: NavEntry): NavEntry {
+function applyAsset(entry: NavEntry, locale?: Locale): NavEntry {
   if (isNavGroup(entry)) {
     return {
       label: entry.label,
       i18nKey: entry.i18nKey,
-      items: entry.items.map(i => ({ ...i, to: asset(i.to) })),
-      sections: entry.sections?.map(s => ({ ...s, items: s.items.map(i => ({ ...i, to: asset(i.to) })) })),
+      items: entry.items.map(i => ({ ...i, to: asset(i.to, locale) })),
+      sections: entry.sections?.map(s => ({ ...s, items: s.items.map(i => ({ ...i, to: asset(i.to, locale) })) })),
     }
   }
-  return { ...entry, to: asset(entry.to) }
+  return { ...entry, to: asset(entry.to, locale) }
 }
 
-export const coreLinks: readonly NavLink[] = _coreLinks.map(l => ({ ...l, to: asset(l.to) }))
-export const secondaryEntries: readonly NavEntry[] = _secondaryEntries.map(applyAsset)
+export function getCoreLinks(locale?: Locale): readonly NavLink[] {
+  return _coreLinks.map(l => ({ ...l, to: asset(l.to, locale) }))
+}
 
-export const navLinks: readonly NavLink[] = [
-  ...coreLinks,
-  ...secondaryEntries.flatMap(e => (isNavGroup(e) ? e.items : [e])),
-]
+export function getSecondaryEntries(locale?: Locale): readonly NavEntry[] {
+  return _secondaryEntries.map(e => applyAsset(e, locale))
+}
+
+export function getNavLinks(locale?: Locale): readonly NavLink[] {
+  const core = getCoreLinks(locale)
+  return [
+    ...core,
+    ...getSecondaryEntries(locale).flatMap(e => (isNavGroup(e) ? e.items : [e])),
+  ]
+}
 
 export function isActive(pathname: string, path: string): boolean {
   return pathname === path || pathname.startsWith(path + '/')

@@ -3,22 +3,22 @@ import BaseLayout from './BaseLayout.astro'
 import { asset } from '../lib/asset'
 import IsqLogo from '../components/IsqLogo.vue'
 import SiteFooter from '../components/SiteFooter.vue'
-import BackToTop from '../components/BackToTop.vue'
-import AppToast from '../components/AppToast.vue'
-import GlobalSearch from '../components/GlobalSearch.vue'
-import SearchHint from '../components/SearchHint.vue'
-import ThemeToggle from '../components/ThemeToggle.vue'
-import LanguageSwitcher from '../components/LanguageSwitcher.vue'
-import MobileNav from '../components/MobileNav.vue'
 import DisclaimerNotice from '../components/DisclaimerNotice.astro'
-import { coreLinks, secondaryEntries, navLinks, isActive, isNavGroup } from '../lib/nav'
+import HeaderControls from '../components/HeaderControls.vue'
+import GlobalOverlay from '../components/GlobalOverlay.vue'
+import { getCoreLinks, getSecondaryEntries, getNavLinks, isActive, isNavGroup } from '../lib/nav'
+import { localeFromPath } from '../i18n/locale'
 import type { NavEntry } from '../lib/nav'
 
 const pathname = Astro.url.pathname
+const locale = localeFromPath(pathname)
+const coreLinks = getCoreLinks(locale)
+const secondaryEntries = getSecondaryEntries(locale)
+const navLinks = getNavLinks(locale)
 const isActivePath = (path: string) => isActive(pathname, path)
 ---
 
-<BaseLayout title={Astro.props.title} titleKey={Astro.props.titleKey} description={Astro.props.description} isErrorPage={Astro.props.isErrorPage}>
+<BaseLayout title={Astro.props.title} titleKey={Astro.props.titleKey} description={Astro.props.description} descriptionKey={Astro.props.descriptionKey} isErrorPage={Astro.props.isErrorPage}>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium">Skip to content</a>
   <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-dark-950 transition-colors">
     <DisclaimerNotice />
@@ -103,11 +103,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
               ))}
             </nav>
 
-            <LanguageSwitcher client:idle />
-
-            <ThemeToggle client:only="vue" />
-
-            <MobileNav client:only="vue" links={navLinks} activePath={pathname} />
+            <HeaderControls client:idle locale={locale} links={navLinks} activePath={pathname} />
           </div>
         </div>
       </div>
@@ -118,10 +114,7 @@ const isActivePath = (path: string) => isActive(pathname, path)
     </main>
 
     <SiteFooter />
-    <BackToTop client:only="vue" />
-    <AppToast client:only="vue" />
-    <GlobalSearch client:only="vue" />
-    <SearchHint client:only="vue" />
+    <GlobalOverlay client:idle />
   </div>
 
   <script>

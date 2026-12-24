@@ -1,8 +1,35 @@
 ---
 import DefaultLayout from './DefaultLayout.astro'
+import { localeFromPath } from '../i18n/locale'
+
 const { frontmatter } = Astro.props
+const locale = localeFromPath(Astro.url.pathname)
+
+const FR_FRONTMATTER: Record<string, { title: string; description: string }> = {
+  'About ISO 80000 & IEC 80000 — ISQ Browser': {
+    title: 'À propos d’ISO 80000 & CEI 80000 — Navigateur ISQ',
+    description: 'La norme internationale pour les grandeurs, les unités et la notation mathématique. Publiée conjointement par l’ISO et la CEI.',
+  },
+  'The ISQ Emblem — ISQ Browser': {
+    title: 'L’emblème ISQ — Navigateur ISQ',
+    description: 'Comment le rouge ISO et le bleu CEI fusionnent en une identité unique pour le Système international des grandeurs.',
+  },
+  'History of ISO 80000 & IEC 80000 — ISQ Browser': {
+    title: 'Histoire d’ISO 80000 & CEI 80000 — Navigateur ISQ',
+    description: 'Des prédécesseurs ISO 31 et CEI 60027 à la série harmonisée d’aujourd’hui et à l’ère du jeu de données SMART.',
+  },
+  'Ecosystem — ISQ Browser': {
+    title: 'Écosystème — Navigateur ISQ',
+    description: 'Projets et normes qui s’appuient sur la série ISO 80000 & CEI 80000 ou y font référence.',
+  },
+}
+
+const localized = locale === 'fr' ? FR_FRONTMATTER[frontmatter.title] : undefined
 ---
 
-<DefaultLayout title={frontmatter.title} description={frontmatter.description}>
+<DefaultLayout
+  title={localized?.title ?? frontmatter.title}
+  description={localized?.description ?? frontmatter.description}
+>
   <slot />
 </DefaultLayout>

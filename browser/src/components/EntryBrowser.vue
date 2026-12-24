@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { asset } from '../lib/asset'
+import { getRequestLocale } from '../i18n/locale'
 import { computed, ref } from 'vue'
 import MathRenderer from './MathRenderer.vue'
 import { useLocalFilter } from '../composables/useLocalFilter'
@@ -18,6 +19,11 @@ const props = defineProps<{
 }>()
 
 const isMath = computed(() => props.domainKey === 'math')
+const locale = getRequestLocale()
+
+function displayName(item: DomainEntry): string {
+  return locale === 'fr' ? (item.fn || item.t) : item.t
+}
 
 const resolvedIndex = computed<DomainEntry[]>(() => {
   if (props.index) return props.index
@@ -57,16 +63,16 @@ function showAll() {
         <div class="flex items-center gap-3 py-3 flex-wrap">
           <div class="relative flex-1 min-w-[180px] max-w-md">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input v-model="searchQuery" type="text" aria-label="Search entries" data-i18n-aria-label="ui.search_entries" autocomplete="off" spellcheck="false" placeholder="Search by name, symbol, unit…" data-i18n-placeholder="ui.search_by_name_symbol_unit" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-slate-50/50 dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white dark:focus:bg-dark-700 transition-all" />
+            <input v-model="searchQuery" type="text" :aria-label="$t('ui.search_entries')" data-i18n-aria-label="ui.search_entries" autocomplete="off" spellcheck="false" :placeholder="$t('ui.search_by_name_symbol_unit')" data-i18n-placeholder="ui.search_by_name_symbol_unit" class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-slate-50/50 dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white dark:focus:bg-dark-700 transition-all" />
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0 max-sm:w-full max-sm:overflow-x-scroll max-sm:-mx-4 max-sm:px-4">
-            <button @click="selectedPart = ''" :class="!selectedPart ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all" data-i18n="ui.all">All</button>
+            <button @click="selectedPart = ''" :class="!selectedPart ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all" data-i18n="ui.all">{{ $t('ui.all') }}</button>
             <button v-for="part in parts" :key="part.partKey" @click="selectedPart = part.partKey" :class="selectedPart === part.partKey ? 'bg-brand-600 text-white border-brand-500' : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700'" class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all">{{ part.parentPart ? sectionLabel(part.partKey) : part.partKey }}</button>
           </div>
-          <button v-if="searchQuery || selectedPart" @click="showAll" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:bg-dark-700 transition-colors" title="Clear filters" data-i18n-title="ui.clear_filters">
+          <button v-if="searchQuery || selectedPart" @click="showAll" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:bg-dark-700 transition-colors" :title="$t('ui.clear_filters')" data-i18n-title="ui.clear_filters">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
-          <span class="text-xs text-slate-400 tabular-nums ml-auto hidden sm:block">{{ filtered.length }} entries</span>
+          <span class="text-xs text-slate-400 tabular-nums ml-auto hidden sm:block">{{ filtered.length }} {{ $t('label.entries') }}</span>
         </div>
       </div>
     </section>
@@ -74,14 +80,14 @@ function showAll() {
     <!-- Entries -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div v-if="!searchQuery.trim() && !selectedPart" class="flex items-center gap-2 mb-3">
-        <h2 class="text-xs font-bold text-slate-900 dark:text-slate-100 heading-serif">All entries</h2>
+        <h2 class="text-xs font-bold text-slate-900 dark:text-slate-100 heading-serif">{{ $t('ui.all_entries') }}</h2>
         <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60"></div>
         <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums">{{ filtered.length }}</span>
       </div>
 
       <div v-if="searchQuery.trim() && filtered.length === 0" class="py-16 text-center">
-        <p class="text-slate-500 text-sm font-medium"><span data-i18n="ui.no_entries_match">No entries match</span> "{{ searchQuery }}"</p>
-        <p class="text-slate-400 text-xs mt-1" data-i18n="ui.try_quantity">Try a quantity name, symbol, or unit.</p>
+        <p class="text-slate-500 text-sm font-medium"><span data-i18n="ui.no_entries_match">{{ $t('ui.no_entries_match') }}</span> "{{ searchQuery }}"</p>
+        <p class="text-slate-400 text-xs mt-1" data-i18n="ui.try_quantity">{{ $t('ui.try_quantity') }}</p>
       </div>
 
       <div v-else class="space-y-px">
@@ -90,7 +96,7 @@ function showAll() {
             <span class="font-mono text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40 px-2 py-0.5 rounded" v-html="hl(item.n)"></span>
           </div>
           <div class="flex-1 min-w-0 flex items-center gap-3">
-            <span class="font-medium text-slate-800 dark:text-slate-200 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate" v-html="hl(item.t)"></span>
+            <span class="font-medium text-slate-800 dark:text-slate-200 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate" v-html="hl(displayName(item))"></span>
             <template v-if="item.s.length">
               <span class="text-slate-200 hidden sm:inline">|</span>
               <span class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-500">
@@ -120,8 +126,8 @@ function showAll() {
 
       <div v-if="hasMore" class="mt-6 text-center">
         <button @click="showMore" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:border-brand-200 dark:hover:border-brand-700 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
-          <span data-i18n="ui.show_more">Show more</span>
-          <span class="text-xs text-slate-400">(<span data-i18n="ui.remaining">{{ filtered.length - visibleEntries.length }} remaining</span>)</span>
+          <span data-i18n="ui.show_more">{{ $t('ui.show_more') }}</span>
+          <span class="text-xs text-slate-400">(<span data-i18n="ui.remaining">{{ filtered.length - visibleEntries.length }} {{ $t('ui.remaining') }}</span>)</span>
         </button>
       </div>
     </section>

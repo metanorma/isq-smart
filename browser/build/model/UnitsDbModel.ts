@@ -65,6 +65,7 @@ export interface UnitsDbQuantityModel {
 export interface UnitsDbUnitModel {
   id: string
   shortName: string
+  nameFr?: string
   names: string[]
   symbols: string[]
   vector: DimensionVector | null
@@ -293,6 +294,7 @@ export class UnitsDbModel {
       return {
         id: identifierOf(raw, 'unitsml') ?? identifierOf(raw, 'nist') ?? raw.short,
         shortName: raw.short,
+        nameFr: frenchName(raw.names),
         names: (raw.names ?? []).map(n => n.value).filter(Boolean),
         symbols: (raw.symbols ?? []).flatMap(s => [s.ascii, s.unicode, s.id]).filter((v): v is string => Boolean(v)),
         vector,

@@ -51,11 +51,11 @@ watch(treeExpanded, async () => {
       <button
         @click="expandAll"
         class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium"
-      >Expand all</button>
+      >{{ $t('ui.expand_all') }}</button>
       <button
         @click="collapseAll"
         class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium"
-      >Collapse all</button>
+      >{{ $t('ui.collapse_all') }}</button>
     </div>
 
     <!-- The tree -->
@@ -79,7 +79,7 @@ watch(treeExpanded, async () => {
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
         </svg>
-        Download complete ontology (Turtle)
+        {{ $t('ui.download_complete_ontology') }}
       </a>
       <a
         :href="asset('/ontologies/isq.shacl.ttl')"
@@ -88,7 +88,7 @@ watch(treeExpanded, async () => {
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
         </svg>
-        SHACL shapes (Turtle)
+        {{ $t('ui.shacl_shapes') }}
       </a>
     </div>
   </div>

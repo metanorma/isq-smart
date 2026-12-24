@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect } from 'vitest'
 import { asset } from '../asset'
 
 describe('asset', () => {
@@ -18,5 +18,16 @@ describe('asset', () => {
   it('produces no double slashes in output', () => {
     const result = asset('/img/logo.svg')
     expect(result).not.toContain('//')
+  })
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('localizes page links on French routes but leaves assets and exports alone', () => {
+    window.history.replaceState({}, '', '/fr/quantities/part-4')
+    expect(asset('/quantities/part-4/t4-1')).toMatch(/\/fr\/quantities\/part-4\/t4-1$/)
+    expect(asset('/img/logo.svg')).toMatch(/\/img\/logo\.svg$/)
+    expect(asset('/quantities/part-4/t4-1.ttl')).toMatch(/\/quantities\/part-4\/t4-1\.ttl$/)
   })
 })

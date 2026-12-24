@@ -10,12 +10,13 @@ export interface PhysicalDimension {
   unitsmlId: string
   slug: string
   name: string
+  nameFr?: string
   shortName: string
   dimensionless: boolean
   vector: { base: string; power: number }[]
   vectorNotation: string
   linkedQuantities: string[]
-  isoEntries: { id: string; num: string; name: string; part: string; unitSlugs: string[] }[]
+  isoEntries: { id: string; num: string; name: string; nameFr?: string; part: string; unitSlugs: string[] }[]
   isoUnitSlugs: string[]
   qudtUri?: string
 }
@@ -38,7 +39,7 @@ export function buildDimensions(
     return { isoUnits, physicalDimensions: [] }
   }
 
-  const isoQuantityByName = new Map<string, { id: string; num: string; name: string; part: string }[]>()
+  const isoQuantityByName = new Map<string, { id: string; num: string; name: string; nameFr?: string; part: string }[]>()
   for (const u of isoUnits) {
     for (const q of u.quantities) {
       const key = q.name.toLowerCase().replace(/ <.*>/, '')
@@ -92,11 +93,17 @@ export function buildDimensions(
       .filter(({ key: baseKey }) => Boolean(dim.vector[baseKey]))
       .map(({ key: baseKey, symbol }) => ({ base: symbol, power: dim.vector[baseKey]! }))
 
+    const dimQuantities = model.quantities.filter(q => q.dimension === dim)
+    const exactFr = dimQuantities.find(q => q.nameFr && q.nameEn.toLowerCase() === dim.name.toLowerCase())?.nameFr
+    const fallbackFr = dimQuantities.find(q => q.nameFr)?.nameFr
+    const nameFr = exactFr ?? fallbackFr ?? dim.name
+
     return {
       nistId: dim.nistId,
       unitsmlId: dim.unitsmlId,
       slug: dim.slug,
       name: dim.name,
+      nameFr,
       shortName: dim.shortName,
       dimensionless: Boolean(dim.raw.dimensionless),
       vector,

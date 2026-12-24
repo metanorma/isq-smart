@@ -60,15 +60,19 @@ export class DomTranslator {
   }
 
   private translateTextNodes(root: HTMLElement, lang: Language): void {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node: Text) {
+    const doc = root.ownerDocument ?? document
+    const SHOW_TEXT = 4
+    const FILTER_REJECT = 2
+    const FILTER_ACCEPT = 1
+    const walker = doc.createTreeWalker(root, SHOW_TEXT, {
+      acceptNode(node: Node) {
         const text = node.textContent?.trim()
-        if (!text || text.length < 2) return NodeFilter.FILTER_REJECT
-        const parent = node.parentElement
-        if (!parent) return NodeFilter.FILTER_REJECT
+        if (!text || text.length < 2) return FILTER_REJECT
+        const parent = (node as Text).parentElement
+        if (!parent) return FILTER_REJECT
         const closest = parent.closest('script, style, code, pre, kbd, input, textarea')
-        if (closest) return NodeFilter.FILTER_REJECT
-        return NodeFilter.FILTER_ACCEPT
+        if (closest) return FILTER_REJECT
+        return FILTER_ACCEPT
       },
     })
 
