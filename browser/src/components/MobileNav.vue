@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import { applyLanguage, getStoredLang } from '../i18n/client'
+import { applyLanguage, getPageLang } from '../i18n/client'
 
 const props = defineProps<{
-  links: readonly { to: string; label: string; i18nKey: string }[]
+  links: readonly { to: string; label: string; i18nKey?: string }[]
   activePath: string
 }>()
 
@@ -12,7 +12,7 @@ const open = ref(false)
 watch(open, async (value) => {
   if (!value) return
   await nextTick()
-  applyLanguage(getStoredLang())
+  applyLanguage(getPageLang())
 })
 
 function isActive(path: string): boolean {
@@ -27,7 +27,7 @@ function isActive(path: string): boolean {
     :aria-expanded="open"
     aria-controls="mobile-nav-menu"
     data-i18n-aria-label="action.menu"
-    aria-label="Menu"
+    :aria-label="$t('action.menu')"
   >
     <svg class="w-5 h-5 transition-transform duration-200" :class="open ? 'rotate-90' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
       <path v-if="!open" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -54,7 +54,7 @@ function isActive(path: string): boolean {
           ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-400 font-medium'
           : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-dark-700'"
       >
-        {{ link.label }}
+        {{ link.i18nKey ? $t(link.i18nKey) : link.label }}
       </a>
     </div>
   </transition>

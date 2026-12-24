@@ -3,11 +3,13 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import { kindOfQuantities } from '../../data/generated/kinds'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
 
 const sorted = [...kindOfQuantities].sort((a, b) => a.dimensionVector.localeCompare(b.dimensionVector))
+const locale = localeFromPath(Astro.url.pathname)
 ---
 
-<DefaultLayout titleKey="page.kinds.browser_title" description="Browse quantities by their kind — grouped by dimension. Aligned with the Pendrill (2024) concept hierarchy.">
+<DefaultLayout titleKey="page.kinds.browser_title" description="Browse quantities by their kind — grouped by dimension. Aligned with the Pendrill (2024) concept hierarchy." descriptionKey="page.kinds.description">
   <div>
     <section class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-950">
       <div class="absolute inset-0 hero-pattern"></div>
@@ -33,6 +35,7 @@ const sorted = [...kindOfQuantities].sort((a, b) => a.dimensionVector.localeComp
         {sorted.map((kind) => {
           const slug = kind.id.replace(/^kind-/, '')
           const memberCount = kind.quantityIds.length
+          const kindLabel = locale === 'fr' ? (kind.prefLabel.fr || kind.prefLabel.en) : kind.prefLabel.en
           return (
             <a
               href={asset(`/kinds/${slug}`)}
@@ -47,9 +50,9 @@ const sorted = [...kindOfQuantities].sort((a, b) => a.dimensionVector.localeComp
                 </div>
               </div>
               <div class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
-                {kind.prefLabel.en}
+                {kindLabel}
               </div>
-              {kind.prefLabel.fr && (
+              {locale === 'en' && kind.prefLabel.fr && (
                 <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 italic">{kind.prefLabel.fr}</div>
               )}
             </a>

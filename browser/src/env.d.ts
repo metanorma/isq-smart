@@ -5,3 +5,9 @@ declare module '*.vue' {
   const component: DefineComponent
   export default component
 }
+
+declare namespace App {
+  interface Locals {
+    locale: import('./i18n/locale').Locale
+  }
+}

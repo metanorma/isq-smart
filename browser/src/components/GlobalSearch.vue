@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { watch, nextTick, ref, onMounted, onUnmounted } from 'vue'
-import { searchOpen, searchQuery, searchDomain, searchResults, searchLoading, performSearch, closeSearch, matchLabel, openSearch } from '../composables/useSearch'
+import { searchOpen, searchQuery, searchDomain, searchResults, searchLoading, performSearch, closeSearch, openSearch } from '../composables/useSearch'
 import type { CombinedSearchResult } from '../composables/useSearch'
-import { applyLanguage, getStoredLang } from '../i18n/client'
+import { applyLanguage, getPageLang } from '../i18n/client'
 import { entryUrl } from '../data/PartRegistry'
 import { asset } from '../lib/asset'
 import { highlightText } from '../lib/text'
@@ -42,7 +42,7 @@ watch(searchOpen, async (v) => {
     activeIndex.value = -1
     searchDomain.value = 'all'
     await nextTick()
-    applyLanguage(getStoredLang())
+    applyLanguage(getPageLang())
     input.value?.focus()
   }
 })
@@ -96,7 +96,9 @@ function highlight(text: string, query: string): string {
 }
 
 function getEntryName(r: CombinedSearchResult): string {
-  return r.kind === 'ontology' ? r.label : (r.name || r.num)
+  if (r.kind === 'ontology') return r.label
+  if (getPageLang() === 'fr') return r.frenchName || r.name || r.num
+  return r.name || r.num
 }
 </script>
 
@@ -105,12 +107,12 @@ function getEntryName(r: CombinedSearchResult): string {
     <div v-if="searchOpen" class="search-overlay fixed inset-0 z-50" @keydown="onKey" @click.self="closeSearch">
       <div class="absolute inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-md" @click="closeSearch" />
 
-      <div class="search-modal relative max-w-2xl mx-auto bg-white dark:bg-dark-900 rounded-2xl shadow-2xl shadow-brand-950/20 overflow-hidden border border-slate-200/50 dark:border-dark-600/50 sm:mt-[10vh] sm:mx-4 fixed sm:relative inset-0 sm:inset-auto rounded-none sm:rounded-2xl" role="dialog" aria-modal="true" aria-label="Search" data-i18n-aria-label="action.search_short">
+      <div class="search-modal relative max-w-2xl mx-auto bg-white dark:bg-dark-900 rounded-2xl shadow-2xl shadow-brand-950/20 overflow-hidden border border-slate-200/50 dark:border-dark-600/50 sm:mt-[10vh] sm:mx-4 fixed sm:relative inset-0 sm:inset-auto rounded-none sm:rounded-2xl" role="dialog" aria-modal="true" :aria-label="$t('action.search_short')" data-i18n-aria-label="action.search_short">
         <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-dark-600">
           <svg class="w-5 h-5 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" aria-label="Search" data-i18n-aria-label="action.search_short" data-i18n-placeholder="action.search_placeholder" placeholder="Search quantities, symbols, definitions, units…" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
+          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" :aria-label="$t('action.search_short')" data-i18n-aria-label="action.search_short" data-i18n-placeholder="action.search_placeholder" :placeholder="$t('action.search_placeholder')" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
           <kbd class="text-xs bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded-md text-slate-400 dark:text-slate-500 font-mono border border-slate-200 dark:border-dark-600 flex-shrink-0 hidden sm:inline">ESC</kbd>
-          <button @click="closeSearch" aria-label="Close search" data-i18n-aria-label="action.search_close" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+          <button @click="closeSearch" :aria-label="$t('action.search_close')" data-i18n-aria-label="action.search_close" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -125,25 +127,25 @@ function getEntryName(r: CombinedSearchResult): string {
               :aria-pressed="searchDomain === d.key"
               :data-i18n="'action.search_domain_' + d.key"
               :class="['px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200', searchDomain === d.key ? 'bg-white dark:bg-dark-700 text-slate-800 dark:text-slate-200 shadow-sm border border-slate-200/80 dark:border-dark-500' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300']"
-            >{{ d.label }}</button>
+            >{{ $t('action.search_domain_' + d.key) }}</button>
           </div>
           <div v-if="searchQuery && searchLoading && searchResults.length === 0" role="status" aria-busy="true" class="px-5 py-12 text-center text-slate-400 dark:text-slate-500 text-sm">
             <svg class="w-5 h-5 mx-auto mb-2 animate-spin text-brand-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
-            <p data-i18n="action.search_loading">Searching…</p>
+            <p data-i18n="action.search_loading">{{ $t('action.search_loading') }}</p>
           </div>
           <div v-if="searchQuery && !searchLoading && searchResults.length === 0" role="status" class="px-5 py-12 text-center text-slate-400 dark:text-slate-500 text-sm">
-            <p><span data-i18n="action.search_no_results">No results found</span> for “{{ searchQuery }}”</p>
-            <p class="mt-1 text-xs text-slate-300 dark:text-slate-600" data-i18n="action.search_try">Try searching for a quantity name, symbol, or unit</p>
+            <p><span data-i18n="action.search_no_results">{{ $t('action.search_no_results') }}</span> {{ $t('action.search_for') }} “{{ searchQuery }}”</p>
+            <p class="mt-1 text-xs text-slate-300 dark:text-slate-600" data-i18n="action.search_try">{{ $t('action.search_try') }}</p>
           </div>
           <div v-if="!searchQuery" class="px-5 py-8 text-center text-slate-400 dark:text-slate-500 text-sm">
             <div class="hidden sm:flex items-center justify-center gap-4 text-xs">
-              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">↑↓</kbd> <span data-i18n="action.search_navigate">Navigate</span></span>
-              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">↵</kbd> <span data-i18n="action.search_open">Open</span></span>
-              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">esc</kbd> <span data-i18n="action.search_close">Close</span></span>
+              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">↑↓</kbd> <span data-i18n="action.search_navigate">{{ $t('action.search_navigate') }}</span></span>
+              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">↵</kbd> <span data-i18n="action.search_open">{{ $t('action.search_open') }}</span></span>
+              <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-mono border border-slate-200 dark:border-dark-600">esc</kbd> <span data-i18n="action.search_close">{{ $t('action.search_close') }}</span></span>
             </div>
-            <p class="sm:hidden text-xs" data-i18n="action.search_type_hint">Type to search across all entries</p>
+            <p class="sm:hidden text-xs" data-i18n="action.search_type_hint">{{ $t('action.search_type_hint') }}</p>
           </div>
-          <div id="search-listbox" role="listbox" aria-label="Search results" data-i18n-aria-label="ui.search_results">
+          <div id="search-listbox" role="listbox" :aria-label="$t('ui.search_results')" data-i18n-aria-label="ui.search_results">
             <div v-for="(r, idx) in searchResults" :key="r.kind === 'ontology' ? r.slug : r.id" class="entry-link" :class="{ 'bg-brand-50/70 dark:bg-brand-950/30': idx === activeIndex }">
             <a :href="resultHref(r)" role="option" :id="'search-opt-' + idx" :aria-selected="idx === activeIndex ? 'true' : 'false'" @click="go" class="flex items-start gap-3.5 px-5 py-3.5 transition-colors">
               <span v-if="r.kind === 'ontology'" class="flex-shrink-0 mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-mono font-semibold border transition-colors" :class="idx === activeIndex ? 'bg-brand-600 text-white border-brand-500' : 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-800'">
@@ -155,7 +157,7 @@ function getEntryName(r: CombinedSearchResult): string {
                 <div v-if="r.kind === 'ontology'" class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono text-cyan-600 dark:text-cyan-400 font-medium" v-html="highlight(r.qname, searchQuery)" />
                   <span class="text-slate-300 dark:text-slate-600">&middot;</span>
-                  <span class="text-xs font-semibold uppercase tracking-wider text-cyan-500 dark:text-cyan-400">ontology</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-cyan-500 dark:text-cyan-400">{{ $t('nav_item.ontology') }}</span>
                   <span class="text-slate-300 dark:text-slate-600">&middot;</span>
                   <span>{{ r.type }}</span>
                   <span v-if="r.description" class="truncate max-w-[24rem] text-slate-300 dark:text-slate-600">{{ r.description }}</span>
@@ -168,7 +170,7 @@ function getEntryName(r: CombinedSearchResult): string {
                   <span>{{ r.partTitle }}</span>
                   <template v-if="r.matchField">
                     <span class="text-slate-300 dark:text-slate-600">&middot;</span>
-                    <span class="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-700/40"><span data-i18n="action.search_match_in">in</span> {{ matchLabel(r.matchField) }}</span>
+                    <span class="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-700/40"><span data-i18n="action.search_match_in">{{ $t('action.search_match_in') }}</span> {{ $t('action.match_' + r.matchField) }}</span>
                   </template>
                 </div>
               </div>

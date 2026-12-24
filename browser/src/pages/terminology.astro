@@ -1,16 +1,24 @@
 ---
 import { asset } from '../lib/asset'
-const target = asset('/methodology/terminology')
+import { localeFromPath } from '../i18n/locale'
+
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
+const target = asset('/methodology/terminology', locale)
+const title = isFr ? 'Terminologie déplacée' : 'Terminology has moved'
+const message = isFr ? 'Cette page a été déplacée vers' : 'This page has moved to'
+const linkLabel = isFr ? 'Méthodologie → Terminologie' : 'Methodology → Terminology'
 ---
 
-<html>
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0;url={target}" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
     <link rel="canonical" href={target} />
-    <title>Terminology has moved</title>
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
   </head>
   <body>
-    <p>This page has moved to <a href={target}>Methodology → Terminology</a>.</p>
+    <p>{message} <a href={target}>{linkLabel}</a>.</p>
   </body>
 </html>

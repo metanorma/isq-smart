@@ -52,7 +52,7 @@ const colorMap: Record<string, string> = {
 }
 ---
 
-<DefaultLayout titleKey="page.methodology.browser_title" description="How the ISQ Browser works: concept system, data pipeline, and navigation modes.">
+<DefaultLayout titleKey="page.methodology.browser_title" descriptionKey="page.methodology.description" description="How the ISQ Browser works: concept system, data pipeline, and navigation modes.">
   <div>
     <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-brand-950 to-indigo-950">
       <div class="absolute inset-0 hero-pattern"></div>
@@ -62,7 +62,7 @@ const colorMap: Record<string, string> = {
         <div class="max-w-3xl page-enter">
           <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Methodology' }]} variant="dark" />
           <h1 class="text-4xl font-bold text-white tracking-tight heading-serif leading-tight">Methodology</h1>
-          <p class="mt-4 text-lg text-slate-300/80 leading-relaxed">
+          <p class="mt-4 text-lg text-slate-300/80 leading-relaxed" data-i18n="page.methodology.description">
             The concept system, data pipeline, and design principles behind the ISQ Browser. Built on a four-level concept hierarchy adapted from Pendrill (2024).
           </p>
         </div>
@@ -84,7 +84,7 @@ const colorMap: Record<string, string> = {
             <h3 class="text-xl font-bold heading-serif mb-2" data-i18n={K + p.cardKey + '.title'}>{p.title}</h3>
             <p class="text-sm opacity-80 leading-relaxed" data-i18n={K + p.cardKey + '.desc'}>{p.desc}</p>
             <div class="mt-4 flex items-center gap-1 text-sm font-medium opacity-60 group-hover:opacity-100 transition-opacity">
-              <span>Read more</span>
+              <span data-i18n="action.read_more">Read more</span>
               <svg class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
             </div>
           </a>

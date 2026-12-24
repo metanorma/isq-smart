@@ -119,11 +119,14 @@ export interface PartMeta {
   domain: Domain
   partKey: PartKey
   title: string
+  titleFr?: string
   description: string
+  descriptionFr?: string
   icon: string
   accent: string
   parentPart?: string
   parentTitle?: string
+  parentTitleFr?: string
 }
 
 export interface PartSummary {

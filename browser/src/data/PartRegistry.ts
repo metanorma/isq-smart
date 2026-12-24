@@ -2,6 +2,7 @@ import { PartCatalog } from './PartCatalog'
 import { PartRouter } from './PartRouter'
 import { PartSummaryProvider } from './PartSummaryProvider'
 import type { Domain, PartKey } from './types'
+import type { Locale } from '../i18n/locale'
 
 export type { PartDocument, PartSection } from './PartCatalog'
 export { PartCatalog } from './PartCatalog'
@@ -15,20 +16,20 @@ export function getPartDocument(partKey: string) {
 export function getAllDocuments() {
   return PartCatalog.getAllDocuments()
 }
-export function getDomains() {
-  return PartCatalog.getDomains()
+export function getDomains(locale?: Locale) {
+  return PartCatalog.getDomains(locale)
 }
-export function getDomain(key: Domain) {
-  return PartCatalog.getDomain(key)
+export function getDomain(key: Domain, locale?: Locale) {
+  return PartCatalog.getDomain(key, locale)
 }
-export function getPartMeta(partKey: PartKey) {
-  return PartCatalog.getPartMeta(partKey)
+export function getPartMeta(partKey: PartKey, locale?: Locale) {
+  return PartCatalog.getPartMeta(partKey, locale)
 }
-export function getAllParts() {
-  return PartCatalog.getAllParts()
+export function getAllParts(locale?: Locale) {
+  return PartCatalog.getAllParts(locale)
 }
-export function getPartsByDomain(domain: Domain) {
-  return PartCatalog.getPartsByDomain(domain)
+export function getPartsByDomain(domain: Domain, locale?: Locale) {
+  return PartCatalog.getPartsByDomain(domain, locale)
 }
 export function getSectionsForDocument(docKey: string) {
   return PartCatalog.getSectionsForDocument(docKey)

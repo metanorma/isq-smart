@@ -5,7 +5,11 @@ import { publicationDocuments } from '../../data/generated/iso80000'
 import { getAllParts, getPartMeta, getPartDocument, getPartEditions, publisherOf } from '../../data/PartRegistry'
 import { partEntryCount, basePartKey, isSubSection } from '../../data/index'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
 
+
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
 
 interface DocEntry {
   partKey: string
@@ -86,7 +90,7 @@ const docs = [...topDocs.values()].sort((a, b) => {
 const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
 ---
 
-<DefaultLayout titleKey="page.documents.browser_title" description="Browse ISO 80000 & IEC 80000 publication documents.">
+<DefaultLayout titleKey="page.documents.browser_title" descriptionKey="page.documents.description" description="Browse ISO 80000 & IEC 80000 publication documents.">
   <div>
     <!-- Hero -->
     <section class="relative overflow-hidden bg-gradient-to-br from-sky-950 via-brand-900 to-indigo-950">
@@ -104,7 +108,9 @@ const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
               <div class="text-3xl mb-2">📚</div>
               <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif" data-i18n="nav_item.publications">Publications</h1>
               <p class="mt-2 text-sm leading-relaxed max-w-xl text-brand-300/80">
-                {docs.length} parts of ISO &amp; IEC 80000, published by ISO and IEC. Each part is a separate international standard.
+                {isFr
+                  ? `${docs.length} parties d’ISO & CEI 80000, publiées par l’ISO et la CEI. Chaque partie est une norme internationale distincte.`
+                  : `${docs.length} parts of ISO & IEC 80000, published by ISO and IEC. Each part is a separate international standard.`}
               </p>
             </div>
             <div class="flex gap-2 ml-auto flex-shrink-0 mb-1">
@@ -148,7 +154,7 @@ const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
               </div>
               <div class="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{doc.title}</div>
               <div class="mt-1 flex gap-4 text-xs text-slate-400 dark:text-slate-500">
-                <span>{doc.termCount} entries</span>
+                <span>{doc.termCount} <span data-i18n="label.entries">entries</span></span>
               </div>
             </div>
             <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-brand-500 dark:group-hover:text-brand-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>

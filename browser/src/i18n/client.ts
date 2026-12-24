@@ -4,6 +4,7 @@ import { buildTextMatcher } from './TextMatcher'
 import { LanguageStore } from './LanguageStore'
 import { DomTranslator } from './DomTranslator'
 import { ENG, FRA } from './Language'
+import { localeFromPath } from './locale'
 import type { Language } from './Language'
 
 type Lang = 'en' | 'fr'
@@ -40,8 +41,13 @@ function startObserver(language: Language): void {
   observer.observe(document.body, { childList: true, subtree: true })
 }
 
+export function getPageLang(): Lang {
+  if (typeof window === 'undefined' || typeof window.location === 'undefined') return 'en'
+  return localeFromPath(window.location.pathname)
+}
+
 export function getStoredLang(): Lang {
-  return store.get().htmlLang
+  return getPageLang()
 }
 
 export function setStoredLang(lang: Lang): void {
@@ -64,14 +70,17 @@ export function applyLanguage(lang: Lang, reload = false): void {
 }
 
 export function initLanguage(): Lang {
-  const lang = store.get()
-  if (lang !== ENG) {
-    document.documentElement.lang = lang.htmlLang
-    requestAnimationFrame(() => {
-      translator.translate(document.head, lang)
-      translator.translate(document.body, lang)
-      startObserver(lang)
-    })
+  const htmlLang = getPageLang()
+  const lang = byHtmlLang[htmlLang]
+  document.documentElement.lang = htmlLang
+  if (lang === ENG) {
+    stopObserver()
+    return htmlLang
   }
-  return lang.htmlLang
+  requestAnimationFrame(() => {
+    translator.translate(document.head, lang)
+    translator.translate(document.body, lang)
+    startObserver(lang)
+  })
+  return htmlLang
 }

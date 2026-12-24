@@ -28,6 +28,3 @@ export class PathResolver {
   }
 }
 
-export function asset(path: string): string {
-  return PathResolver.default.resolve(path)
-}

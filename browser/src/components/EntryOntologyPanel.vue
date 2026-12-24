@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { asset } from '../lib/asset'
-import { stripAsciiDocMarkup } from '../lib/text'
+import { stripAsciiDocMarkup, stripInlineMarkup } from '../lib/text'
 import { computed } from 'vue'
 import { useClassHierarchy, findByQname, linkTo } from '../composables/useOntology'
 import type { PropertyRow } from '../composables/useOntology'

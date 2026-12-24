@@ -19,7 +19,7 @@ defineProps<{
     <!-- Header -->
     <h2 class="flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.15em] mb-4">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
-      <span data-i18n="nav_item.ontology">Ontology</span>
+      <span data-i18n="nav_item.ontology">{{ $t('nav_item.ontology') }}</span>
       <slot name="header-badges" />
     </h2>
 
@@ -27,7 +27,7 @@ defineProps<{
       <!-- Class hierarchy -->
       <div class="rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 overflow-hidden">
         <div class="px-4 py-2.5 bg-slate-50/80 dark:bg-dark-700/80 border-b border-slate-200/60 dark:border-dark-600/60">
-          <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-[0.12em]" data-i18n="ui.class_hierarchy">Class Hierarchy</h3>
+          <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-[0.12em]" data-i18n="ui.class_hierarchy">{{ $t('ui.class_hierarchy') }}</h3>
         </div>
         <div class="p-4">
           <div class="flex items-center gap-1.5 flex-wrap font-mono text-xs">

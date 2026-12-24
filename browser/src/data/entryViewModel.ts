@@ -18,6 +18,8 @@ import { EntryContentRenderer, type EntryViewCaches } from './EntryContentRender
 import { EntryAccentResolver, type EntryAccentStyle } from './EntryAccentResolver'
 import { renderInline } from './asciidocInline'
 import { asset } from '../lib/asset'
+import type { Locale } from '../i18n/locale'
+import { t } from '../i18n/index'
 
 const unitSlugMap = new Map(units.map(u => [u.name, u.slug]))
 
@@ -40,6 +42,7 @@ export interface SiblingNav {
 export interface EntryDetailView {
   entry: Entry
   meta: PartMeta
+  lang: Locale
   domain: Domain
   partKey: string
   edition: string
@@ -76,6 +79,7 @@ export function resolveEntryDetailView(
   bilingual: boolean,
   entries: Entry[],
   caches: EntryViewCaches,
+  lang: Locale = 'en',
 ): EntryDetailView {
   const edition = editions.join(', ')
 
@@ -106,23 +110,27 @@ export function resolveEntryDetailView(
   const defHtmlFr = bilingual ? renderer.definition(entry, 'fr') : ''
   const remHtml = renderer.remarks(entry, 'en')
   const remHtmlFr = bilingual ? renderer.remarks(entry, 'fr') : ''
-  const renderedNameHtml = renderer.renderedName(entry, 'en')
+  const renderedNameHtml = renderer.renderedName(entry, lang) || renderer.renderedName(entry, 'en')
 
   const accent = new EntryAccentResolver().resolve(meta)
 
+  const partWord = t('label.part', lang)
   const partLabel = meta.parentPart
-    ? `Part ${meta.parentPart} ${formatSectionLabel(partKey)}`
-    : `Part ${partKey}`
+    ? `${partWord} ${meta.parentPart} ${formatSectionLabel(partKey)}`
+    : `${partWord} ${partKey}`
 
-  const plainName = EntryModel.plainName(entry, 'en') || entry.num
+  const plainName = EntryModel.plainName(entry, lang) || EntryModel.plainName(entry, 'en') || entry.num
   const standard = `${publisherOf(partKey)} 80000-${basePartKey(partKey)}`
   const entryLabel = `${plainName} — ${entry.num} (${standard})`
-  const seoTitle = `${entryLabel} | ISQ Browser`
-  const seoDescription = EntryModel.shortDef(entry, 160, 'en') || meta.description
+  const seoTitle = `${entryLabel} | ${t('page.home.title', lang)}`
+  const seoDescription = EntryModel.shortDef(entry, 160, lang)
+    || EntryModel.shortDef(entry, 160, 'en')
+    || meta.description
 
   return {
     entry,
     meta,
+    lang,
     domain,
     partKey,
     edition,

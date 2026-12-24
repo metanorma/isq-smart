@@ -19,6 +19,7 @@ import {
 import { DataLoader } from '../../../data/DataLoader'
 import { resolveEntryDetailView, renderDesignationText } from '../../../data/entryViewModel'
 import { serializeJsonLd } from '../../../data/serialization'
+import { localeFromPath } from '../../../i18n/locale'
 import type { Entry } from '../../../data/types'
 
 interface Props {
@@ -53,9 +54,11 @@ export async function getStaticPaths() {
 }
 
 const { partKey, entryId, entries, mathCache, mathBlockCache, latexCache } = Astro.props
-const meta = getPartMeta(partKey)!
+const locale = localeFromPath(Astro.url.pathname)
+const meta = getPartMeta(partKey, locale)!
 
 const entry = entries.find(e => e.id === entryId)!
+const entryLabelText = (e: Entry) => EntryModel.plainName(e, locale) || EntryModel.plainName(e, 'en')
 
 const view = resolveEntryDetailView(
   entry,
@@ -66,6 +69,7 @@ const view = resolveEntryDetailView(
   isBilingual(partKey),
   entries,
   { mathCache, mathBlockCache, latexCache },
+  locale,
 )
 ---
 
@@ -137,7 +141,7 @@ const view = resolveEntryDetailView(
                   : 'bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700 hover:text-brand-600 dark:hover:text-brand-400'}`}
               >
                 <span class="font-mono font-medium">{se.num}</span>
-                <span class="max-w-[120px] truncate hidden sm:inline">{EntryModel.plainName(se, 'en')}</span>
+                <span class="max-w-[120px] truncate hidden sm:inline">{entryLabelText(se)}</span>
               </a>
             ))}
           </div>
@@ -284,7 +288,7 @@ const view = resolveEntryDetailView(
               <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M15 19l-7-7 7-7"/></svg>
               <div class="min-w-0">
                 <div class="font-mono text-xs text-slate-500 dark:text-slate-400 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{view.siblings.prev.num}</div>
-                <div class="hidden sm:block truncate text-xs text-slate-400 dark:text-slate-500 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors mt-0.5">{EntryModel.plainName(view.siblings.prev, 'en')}</div>
+                <div class="hidden sm:block truncate text-xs text-slate-400 dark:text-slate-500 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors mt-0.5">{entryLabelText(view.siblings.prev)}</div>
               </div>
             </a>
           ) : <div />}
@@ -296,7 +300,7 @@ const view = resolveEntryDetailView(
             >
               <div class="min-w-0">
                 <div class="font-mono text-xs text-slate-500 dark:text-slate-400 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{view.siblings.next.num}</div>
-                <div class="hidden sm:block truncate text-xs text-slate-400 dark:text-slate-500 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors mt-0.5">{EntryModel.plainName(view.siblings.next, 'en')}</div>
+                <div class="hidden sm:block truncate text-xs text-slate-400 dark:text-slate-500 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors mt-0.5">{entryLabelText(view.siblings.next)}</div>
               </div>
               <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
             </a>

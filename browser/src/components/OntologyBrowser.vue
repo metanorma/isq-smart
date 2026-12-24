@@ -222,7 +222,7 @@ watch(treeExpanded, async () => {
               ? 'bg-white dark:bg-dark-800 text-brand-700 dark:text-brand-400 shadow-sm dark:shadow-none'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
           ]"
-        >ISO &amp; IEC 80000</button>
+        >{{ $t('ui.iso_iec_80000') }}</button>
         <button
           @click="ontologyFilter = 'smart'"
           :class="[
@@ -231,7 +231,7 @@ watch(treeExpanded, async () => {
               ? 'bg-white dark:bg-dark-800 text-emerald-700 dark:text-emerald-400 shadow-sm dark:shadow-none'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
           ]"
-        >SMART Core</button>
+        >{{ $t('ui.smart_core') }}</button>
         <button
           @click="ontologyFilter = 'all'"
           :class="[
@@ -240,18 +240,18 @@ watch(treeExpanded, async () => {
               ? 'bg-white dark:bg-dark-800 text-slate-800 dark:text-slate-100 shadow-sm dark:shadow-none'
               : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300',
           ]"
-        >All</button>
+        >{{ $t('action.search_domain_all') }}</button>
       </div>
       <div v-show="showFilter" class="relative max-w-xs flex-1">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input
           v-model="searchQuery"
           type="text"
-          aria-label="Filter entities"
+          :aria-label="$t('ui.filter_entities')"
           data-i18n-aria-label="ui.filter_entities"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Filter entities…"
+          :placeholder="$t('ui.filter_entities_placeholder')"
           data-i18n-placeholder="ui.filter_entities_placeholder"
           class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all"
         />
@@ -327,7 +327,7 @@ watch(treeExpanded, async () => {
         </div>
         <div class="mt-4 grid sm:grid-cols-2 gap-4">
           <div class="px-4 py-3 rounded-xl bg-brand-50/50 border border-brand-200/40">
-            <div class="text-xs font-semibold text-brand-700 mb-2">ISO &amp; IEC 80000</div>
+            <div class="text-xs font-semibold text-brand-700 mb-2">{{ $t('ui.iso_iec_80000') }}</div>
             <div class="flex gap-3 text-xs text-slate-600">
               <span>{{ countBy('class', 'isq') }} classes</span>
               <span class="text-slate-300">&middot;</span>
@@ -337,7 +337,7 @@ watch(treeExpanded, async () => {
             </div>
           </div>
           <div class="px-4 py-3 rounded-xl bg-emerald-50/50 border border-emerald-200/40">
-            <div class="text-xs font-semibold text-emerald-700 mb-2">SMART Core</div>
+            <div class="text-xs font-semibold text-emerald-700 mb-2">{{ $t('ui.smart_core') }}</div>
             <div class="flex gap-3 text-xs text-slate-600">
               <span>{{ countBy('class', 'smart') }} classes</span>
               <span class="text-slate-300">&middot;</span>
@@ -351,12 +351,12 @@ watch(treeExpanded, async () => {
 
       <!-- Namespaces -->
       <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Namespace Declarations</h3>
+        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">{{ $t('ui.namespace_declarations') }}</h3>
         <div class="overflow-x-auto rounded-lg border border-slate-200/60">
           <table class="w-full text-xs">
             <thead>
               <tr class="bg-slate-50/80 dark:bg-dark-800/80 border-b border-slate-200/60 dark:border-dark-600/60">
-                <th class="text-left px-3 py-2 font-semibold text-slate-500">PREFIX</th>
+                <th class="text-left px-3 py-2 font-semibold text-slate-500">{{ $t('ui.prefix') }}</th>
                 <th class="text-left px-3 py-2 font-semibold text-slate-500">URI</th>
               </tr>
             </thead>
@@ -372,8 +372,8 @@ watch(treeExpanded, async () => {
 
       <!-- Imported / utilized vocabularies -->
       <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">Utilized Vocabularies</h2>
-        <p class="text-sm text-slate-500 mb-4">Ontologies and vocabularies referenced by the ISO &amp; IEC 80000 domain ontology.</p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">{{ $t('ui.utilized_vocabularies') }}</h2>
+        <p class="text-sm text-slate-500 mb-4">{{ $t('ui.utilized_desc') }}</p>
         <div class="space-y-3">
           <a
             v-for="imp in importedOntologies"
@@ -406,12 +406,12 @@ watch(treeExpanded, async () => {
       <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
         <div class="flex items-start justify-between gap-4 mb-1 flex-wrap">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif">Class Hierarchy</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Explore the full class tree — click nodes to expand or collapse subclasses.</p>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif">{{ $t('ui.class_hierarchy') }}</h2>
+            <p class="text-sm text-slate-500 mt-0.5">{{ $t('ui.explore_class_tree') }}</p>
           </div>
           <div class="flex gap-2 flex-shrink-0">
-            <button @click="expandAll" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium">Expand all</button>
-            <button @click="collapseAll" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium">Collapse all</button>
+            <button @click="expandAll" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium">{{ $t('ui.expand_all') }}</button>
+            <button @click="collapseAll" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-dark-700 hover:border-slate-300 dark:hover:border-dark-500 transition-colors font-medium">{{ $t('ui.collapse_all') }}</button>
           </div>
         </div>
 
@@ -427,7 +427,7 @@ watch(treeExpanded, async () => {
           </div>
           <div class="flex items-center gap-1.5">
             <span class="w-3 h-3 rounded-sm border-l-2 border-slate-300 dark:border-dark-500 bg-slate-50/50 dark:bg-dark-700/40"></span>
-            <span class="text-xs text-slate-500">External</span>
+            <span class="text-xs text-slate-500">{{ $t('ui.external') }}</span>
           </div>
           <div class="flex items-center gap-1.5 ml-auto">
             <span class="text-xs text-slate-400">{{ rootClasses.length }} root class{{ rootClasses.length > 1 ? 'es' : '' }}</span>
@@ -457,7 +457,7 @@ watch(treeExpanded, async () => {
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
-            Download complete ontology (Turtle)
+            {{ $t('ui.download_complete_ontology') }}
           </a>
           <a
             :href="asset('/ontologies/isq.shacl.ttl')"
@@ -466,7 +466,7 @@ watch(treeExpanded, async () => {
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
-            SHACL shapes (Turtle)
+            {{ $t('ui.shacl_shapes') }}
           </a>
         </div>
       </div>
@@ -524,10 +524,10 @@ watch(treeExpanded, async () => {
         <table class="w-full text-sm">
           <thead>
             <tr class="bg-slate-50/80 dark:bg-dark-800/80 border-b border-slate-200/60 dark:border-dark-600/60">
-              <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Class</th>
+              <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">{{ $t('ui.class') }}</th>
               <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Description</th>
               <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Parent</th>
-              <th class="text-center px-4 py-2 font-semibold text-slate-500 text-xs">Ontology</th>
+              <th class="text-center px-4 py-2 font-semibold text-slate-500 text-xs">{{ $t('nav_item.ontology') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -564,10 +564,10 @@ watch(treeExpanded, async () => {
           <table class="w-full text-xs">
             <thead>
               <tr class="bg-slate-50/80 dark:bg-dark-800/80 border-b border-slate-200/60 dark:border-dark-600/60">
-                <th class="text-left px-3 py-2 font-semibold text-slate-500">Property</th>
+                <th class="text-left px-3 py-2 font-semibold text-slate-500">{{ $t('ui.property') }}</th>
                 <th class="text-left px-3 py-2 font-semibold text-slate-500">Description</th>
-                <th class="text-left px-3 py-2 font-semibold text-slate-500">Domain</th>
-                <th class="text-left px-3 py-2 font-semibold text-slate-500">Range</th>
+                <th class="text-left px-3 py-2 font-semibold text-slate-500">{{ $t('label.domain') }}</th>
+                <th class="text-left px-3 py-2 font-semibold text-slate-500">{{ $t('ui.range') }}</th>
                 <th class="text-center px-3 py-2 font-semibold text-slate-500">Ont.</th>
               </tr>
             </thead>

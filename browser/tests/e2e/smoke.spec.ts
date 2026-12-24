@@ -43,12 +43,29 @@ test('mobile navigation opens and labels translate', async ({ page }) => {
   const language = page.getByRole('button', { name: 'Language' })
   await language.click()
   await page.getByRole('menuitemradio', { name: /Français/ }).click()
+  await page.waitForURL(/\/isq-smart\/fr\/?$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-  await expect(nav.getByRole('link', { name: 'Grandeurs', exact: true })).toBeVisible()
+  await expect(page.locator('h1')).toContainText('Système international des grandeurs')
+
+  const frMenu = page.getByRole('button', { name: 'Menu' })
+  await frMenu.click()
+  const frNav = page.locator('#mobile-nav-menu')
+  await expect(frNav.getByRole('link', { name: 'Grandeurs', exact: true })).toBeVisible()
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
+})
+
+test('French routes are statically localized with alternates', async ({ page }) => {
+  const response = await page.goto('fr/quantities/part-4/t4-1/')
+  expect(response?.status()).toBe(200)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(page.locator('h1')).toContainText('masse')
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/isq-smart\/quantities\/part-4\/t4-1\/$/)
+  await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute('href', /\/isq-smart\/fr\/quantities\/part-4\/t4-1\/$/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/isq-smart\/fr\/quantities\/part-4\/t4-1\/$/)
+  await expect(page.locator('main')).toContainText('propriété')
 })
 
 test('unit filter narrows the quantity list', async ({ page }) => {
@@ -81,4 +98,22 @@ test('search command shortcut opens the dialog and Enter opens the first result'
   await expect(dialog.getByRole('option').first()).toBeVisible()
   await page.keyboard.press('Enter')
   await page.waitForURL(/\/(quantities|math)\/part-/)
+})
+
+test('French route hydrates localized controls and search', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('fr/quantities/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(page.getByPlaceholder('Rechercher par nom, symbole, unité…')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Toutes les entrées' })).toBeVisible()
+  await page.getByRole('button', { name: 'Rechercher', exact: true }).first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('combobox')).toHaveAttribute('placeholder', 'Rechercher des grandeurs, symboles, définitions, unités…')
+  await dialog.getByRole('combobox').fill('masse')
+  await expect(dialog.getByRole('option').first()).toBeVisible()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/isq-smart\/fr\/quantities\/part-4\/t4-1\/?$/)
+  expect(errors).toEqual([])
 })

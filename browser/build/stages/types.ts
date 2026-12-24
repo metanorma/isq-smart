@@ -13,11 +13,12 @@
 export interface IsoUnit {
   slug: string
   name: string
+  nameFr?: string
   symbols: string[]
   quantityCount: number
   parts: string[]
-  sampleQuantities: { id: string; num: string; name: string; part: string }[]
-  quantities: { id: string; num: string; name: string; part: string }[]
+  sampleQuantities: { id: string; num: string; name: string; nameFr?: string; part: string }[]
+  quantities: { id: string; num: string; name: string; nameFr?: string; part: string }[]
   nistId?: string
   unitsmlId?: string
   refs?: { authority: string; uri: string; type: string }[]

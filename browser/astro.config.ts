@@ -8,6 +8,8 @@ import { resolve } from 'node:path'
 import { yamlDataPlugin } from './build/yaml-data-plugin'
 import { ontologyDataPlugin } from './build/ontology-data-plugin'
 import { distHygieneIntegration } from './build/distHygiene'
+import { i18nRoutesIntegration } from './build/i18n-routes'
+import { i18nHtmlIntegration } from './build/i18n-html'
 import { resolveInformationModelDir } from './build/sduSmartPath'
 import { SITE_URL } from './src/site.config'
 import type { BuildPaths } from './build/types'
@@ -44,7 +46,7 @@ export default defineConfig({
   site: SITE_URL,
   base: '/isq-smart/',
   output: 'static',
-  integrations: [vue(), mdx(), sitemap(), distHygieneIntegration()],
+  integrations: [vue({ appEntrypoint: './src/vue-app.ts' }), mdx(), sitemap(), distHygieneIntegration(), i18nRoutesIntegration(), i18nHtmlIntegration()],
   vite: {
     plugins: [tailwindcss(), yamlDataPlugin(paths), ontologyDataPlugin(paths)],
     ssr: {

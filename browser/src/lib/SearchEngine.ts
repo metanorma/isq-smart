@@ -17,6 +17,7 @@ export interface SearchResult {
   id: string
   num: string
   name: string
+  frenchName?: string
   symbols: string[]
   unitSymbols: string[]
   partKey: string
@@ -154,6 +155,7 @@ export class SearchEngine {
       id: item.i,
       num: item.n,
       name: item.t,
+      frenchName: item.fn,
       symbols: item.s,
       unitSymbols: item.u,
       partKey: item.p,
