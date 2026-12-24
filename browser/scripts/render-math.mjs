@@ -3,7 +3,7 @@
 // Vite build plugin reads. Runs outside Vite's module system.
 
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as yamlLoad } from 'js-yaml'
@@ -42,12 +42,8 @@ function isMissingFile(error) {
 }
 
 function hashFile(path) {
-  try {
-    return createHash('sha256').update(readFileSync(path)).digest('hex')
-  } catch (error) {
-    if (isMissingFile(error)) return ''
-    throw error
-  }
+  if (!existsSync(path)) throw new Error(`Missing required dataset file: ${path}`)
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
 function collectMatches(text, regex, target) {
@@ -113,6 +109,13 @@ function readPlurimathVersion() {
 
 console.log('[math] Pre-rendering math expressions...')
 
+for (const file of [quantitiesPath, mathPath]) {
+  if (!existsSync(file)) {
+    console.error(`[math] Missing required dataset file: ${file}`)
+    process.exit(1)
+  }
+}
+
 const plurimathVersion = readPlurimathVersion()
 const sources = {
   quantities: hashFile(quantitiesPath),
@@ -135,12 +138,7 @@ const latexExprs = new Set()
 
 for (const path of [quantitiesPath, mathPath]) {
   let data
-  try {
-    data = yamlLoad(readFileSync(path, 'utf-8'))
-  } catch (error) {
-    if (isMissingFile(error)) continue
-    throw error
-  }
+  data = yamlLoad(readFileSync(path, 'utf-8'))
   for (const entry of selectLatestEditions(data)) collectFromEntry(entry, asciimathExprs, latexExprs)
 }
 

@@ -88,6 +88,33 @@ describe('buildKinds', () => {
     const result = buildKinds(entries, makeCtx(), tmpDir, model)
     const dimlessKind = result.kinds.find(k => k.dimensionVector === '')
     expect(dimlessKind).toBeDefined()
+    expect(dimlessKind!.quantityIds).toContain('t11-4.1')
+    expect(dimlessKind!.quantityIds).toContain('t11-4.2')
+    expect(result.noUnits).toContain('t11-4.2')
+  })
+
+  it('excludes unresolved units from dimensionless and reports them', () => {
+    const entries: RawEntry[] = [
+      makeEntry('t11-4.1', '11', '1'),
+      {
+        ...makeEntry('t9-33', '9'),
+        units: [{ en: 'equilibrium constant', symbol: ['stem:["unitsml(Pa)"^(sum nu_"B")]'] }],
+      },
+    ]
+    const result = buildKinds(entries, makeCtx(), tmpDir, model)
+    const dimless = result.kinds.find(k => k.dimensionVector === '')
+    expect(dimless?.quantityIds).toEqual(['t11-4.1'])
+    expect(result.unresolved.map(e => e.id)).toEqual(['t9-33'])
+    expect(result.quantityToKind['t9-33']).toBeUndefined()
+  })
+
+  it('fails on unknown unresolved units', () => {
+    const entries: RawEntry[] = [{
+      ...makeEntry('t3-999', '3'),
+      units: [{ en: 'mystery', symbol: ['mystery-unit-xyz'] }],
+    }]
+    expect(() => buildKinds(entries, makeCtx(), tmpDir, model))
+      .toThrow(/unresolved units/)
   })
 
   it('derives dimension labels from the UnitsDB model', () => {

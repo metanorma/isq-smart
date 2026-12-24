@@ -9,8 +9,21 @@ import type { IsoUnit, DimensionsYaml, QuantitiesYaml } from '../stages/types'
 
 let tmpDir: string
 
+function writeBaseUnitsFiles(dir: string): void {
+  writeFileSync(resolve(dir, 'units.yaml'), yamlDump({
+    units: [{
+      identifiers: [{ type: 'nist', id: 'NISTuBase' }],
+      names: [{ value: 'metre', lang: 'en' }],
+      short: 'metre',
+      length: { power: 1 },
+    }],
+  }))
+  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ prefixes: [] }))
+}
+
 beforeAll(() => {
   tmpDir = mkdtempSync(resolve(tmpdir(), 'isq-dims-'))
+  writeBaseUnitsFiles(tmpDir)
 })
 
 afterAll(() => {
@@ -236,7 +249,15 @@ describe('buildDimensions', () => {
         ],
       }
 
-      const quants: QuantitiesYaml = { quantities: [] }
+      const quants: QuantitiesYaml = {
+        quantities: [{
+          dimension_reference: { type: 'nist', id: 'NISTd2' },
+          identifiers: [{ type: 'nist', id: 'NISTqMass' }],
+          names: [{ value: 'mass', lang: 'en' }],
+          short: 'mass',
+          quantity_type: 'base',
+        }],
+      }
 
       writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
       writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
@@ -433,7 +454,7 @@ describe('buildDimensions', () => {
   })
 
   describe('missing unitsdb files', () => {
-    it('writes empty physicalDimensions and returns units unchanged when files missing', () => {
+    it('fails fast when UnitsDB files are missing', () => {
       const emptyDir = mkdtempSync(resolve(tmpdir(), 'isq-no-dims-'))
       try {
         const isoUnits: IsoUnit[] = [
@@ -441,16 +462,8 @@ describe('buildDimensions', () => {
             { id: 'q1', num: '3-1', name: 'length', part: '3' },
           ]),
         ]
-
-        const result = buildDimensions(isoUnits, emptyDir, makeCtx(), emptyDir)
-
-        // Returns the same units unchanged alongside empty dimensions
-        expect(result.isoUnits).toBe(isoUnits)
-        expect(result.physicalDimensions).toEqual([])
-        expect(isoUnits[0]!.dimensionRef).toBeUndefined()
-
-        const content = readFileSync(resolve(emptyDir, 'physical-dimensions.ts'), 'utf-8')
-        expect(content).toBe('export const physicalDimensions = []\n')
+        expect(() => buildDimensions(isoUnits, emptyDir, makeCtx(), emptyDir))
+          .toThrow(/Missing required input units\.yaml/)
       } finally {
         rmSync(emptyDir, { recursive: true, force: true })
       }
@@ -471,7 +484,15 @@ describe('buildDimensions', () => {
         }],
       }
 
-      const quants: QuantitiesYaml = { quantities: [] }
+      const quants: QuantitiesYaml = {
+        quantities: [{
+          dimension_reference: { type: 'nist', id: 'NISTd1' },
+          identifiers: [{ type: 'nist', id: 'NISTqLength' }],
+          names: [{ value: 'length', lang: 'en' }],
+          short: 'length',
+          quantity_type: 'base',
+        }],
+      }
 
       writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
       writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))

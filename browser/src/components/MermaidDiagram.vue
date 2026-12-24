@@ -11,8 +11,23 @@ const container = ref<HTMLDivElement>()
 const rendered = ref(false)
 const { isDark } = useTheme()
 
+const svgCache = new Map<string, string>()
+const MAX_CACHE_ENTRIES = 16
+let renderSeq = 0
+
+function cacheKey(): string {
+  return `${isDark.value ? 'dark' : 'light'}:${props.chart}`
+}
+
 async function renderChart() {
   if (!container.value) return
+  const key = cacheKey()
+  const cached = svgCache.get(key)
+  if (cached) {
+    container.value.innerHTML = cached
+    rendered.value = true
+    return
+  }
   rendered.value = false
 
   const { default: mermaid } = await import('mermaid')
@@ -20,14 +35,19 @@ async function renderChart() {
   mermaid.initialize({
     startOnLoad: false,
     theme: isDark.value ? 'dark' : 'default',
-    securityLevel: 'loose',
-    flowchart: { useMaxWidth: true, htmlLabels: true },
+    securityLevel: 'strict',
+    flowchart: { useMaxWidth: true, htmlLabels: false },
     class: { useMaxWidth: true },
   })
 
   try {
-    const id = `mermaid-${Date.now()}`
+    const id = `mermaid-${++renderSeq}`
     const { svg } = await mermaid.render(id, props.chart)
+    if (svgCache.size >= MAX_CACHE_ENTRIES) {
+      const oldest = svgCache.keys().next().value
+      if (oldest !== undefined) svgCache.delete(oldest)
+    }
+    svgCache.set(key, svg)
     if (container.value) {
       container.value.innerHTML = svg
     }

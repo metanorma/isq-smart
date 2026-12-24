@@ -151,9 +151,20 @@ function dimensionVector(dimension: UnitsmlDimension): DimensionVector {
   return out
 }
 
-function readYaml<T>(path: string, fallback: T): T {
-  if (!existsSync(path)) return fallback
-  return yamlLoad(readFileSync(path, 'utf-8')) as T
+function readRequiredYaml<T>(path: string, file: string): T {
+  if (!existsSync(path)) {
+    throw new Error(`[unitsdb] Missing required input ${file} at ${path}`)
+  }
+  let parsed: unknown
+  try {
+    parsed = yamlLoad(readFileSync(path, 'utf-8'))
+  } catch (error) {
+    throw new Error(`[unitsdb] Invalid YAML in ${file} at ${path}: ${(error as Error).message}`)
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error(`[unitsdb] ${file} at ${path} did not contain a YAML mapping`)
+  }
+  return parsed as T
 }
 
 const SUPERSCRIPT_TO_DIGIT: Record<string, string> = {
@@ -344,10 +355,22 @@ export class UnitsDbModel {
   }
 
   static load(unitsdbDir: string): UnitsDbModel {
-    const units = readYaml<UnitsmlYaml>(resolve(unitsdbDir, 'units.yaml'), { units: [] }).units ?? []
-    const quantities = readYaml<QuantitiesYaml>(resolve(unitsdbDir, 'quantities.yaml'), { quantities: [] }).quantities ?? []
-    const dimensions = readYaml<DimensionsYaml>(resolve(unitsdbDir, 'dimensions.yaml'), { dimensions: [] }).dimensions ?? []
-    const prefixes = readYaml<PrefixesYaml>(resolve(unitsdbDir, 'prefixes.yaml'), { prefixes: [] }).prefixes ?? []
+    const units = readRequiredYaml<UnitsmlYaml>(resolve(unitsdbDir, 'units.yaml'), 'units.yaml').units
+    const quantities = readRequiredYaml<QuantitiesYaml>(resolve(unitsdbDir, 'quantities.yaml'), 'quantities.yaml').quantities
+    const dimensions = readRequiredYaml<DimensionsYaml>(resolve(unitsdbDir, 'dimensions.yaml'), 'dimensions.yaml').dimensions
+    const prefixes = readRequiredYaml<PrefixesYaml>(resolve(unitsdbDir, 'prefixes.yaml'), 'prefixes.yaml').prefixes
+    if (!Array.isArray(units) || units.length === 0) {
+      throw new Error(`[unitsdb] units.yaml at ${unitsdbDir} contains no units`)
+    }
+    if (!Array.isArray(quantities) || quantities.length === 0) {
+      throw new Error(`[unitsdb] quantities.yaml at ${unitsdbDir} contains no quantities`)
+    }
+    if (!Array.isArray(dimensions) || dimensions.length === 0) {
+      throw new Error(`[unitsdb] dimensions.yaml at ${unitsdbDir} contains no dimensions`)
+    }
+    if (!Array.isArray(prefixes)) {
+      throw new Error(`[unitsdb] prefixes.yaml at ${unitsdbDir} is not a list`)
+    }
     return new UnitsDbModel({ units, quantities, dimensions, prefixes })
   }
 

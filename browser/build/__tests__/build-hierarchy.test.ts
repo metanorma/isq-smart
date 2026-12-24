@@ -16,10 +16,11 @@ afterAll(() => {
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-function makeCtx(): BuildContext {
+function makeCtx(excluded: string[] = []): BuildContext {
+  const set = new Set(excluded)
   return {
     paths: {} as unknown,
-    isExcluded: () => false,
+    isExcluded: (part: string) => set.has(part),
     routes: new Set<string>(['/']),
   } as BuildContext
 }
@@ -78,6 +79,17 @@ describe('buildHierarchy', () => {
     const { hierarchy } = buildHierarchy(entries, kindResult, makeCtx(), tmpDir)
 
     expect(hierarchy['t-x']).toBeUndefined()
+  })
+
+  it('ignores excluded parts in naming-pattern links', () => {
+    const entries: RawEntry[] = [
+      makeEntry('t5-1', 'entropy', '5'),
+      makeEntry('t5-2', 'specific entropy', '5'),
+    ]
+    const kindResult = { quantityToKind: {}, kinds: [] }
+    const { hierarchy } = buildHierarchy(entries, kindResult, makeCtx(['5']), tmpDir)
+    expect(hierarchy['t5-2']).toBeUndefined()
+    expect(hierarchy['t5-1']).toBeUndefined()
   })
 
   it('handles empty input gracefully', () => {
