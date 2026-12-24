@@ -10,6 +10,7 @@ import {
   slugifyVector,
   type DimensionVector,
 } from '../model/DimensionVector'
+import { NS } from '../../src/data/ontologyConfig'
 
 type DimensionClassification =
   | { status: 'resolved'; vector: DimensionVector }
@@ -103,7 +104,7 @@ export function buildKinds(
 
     kinds.push({
       id,
-      iri: `isq:${id}`,
+      iri: `${NS.core.prefix}:${id}`,
       level: 0,
       axis: 'quantity',
       prefLabel: label,

@@ -28,6 +28,7 @@ import type { Entry } from '../../../data/types'
 import { kindOfQuantities, quantityToKind } from '../../../data/generated/kinds'
 import { conceptHierarchy } from '../../../data/generated/hierarchy'
 import { localeFromPath } from '../../../i18n/locale'
+import { entryQname } from '../../../data/ontologyConfig'
 import { entities as allEntities, entityKinds, quantityEntities } from '../../../data/generated/entities'
 
 interface EntryLookup { partKey: string; labelEn: string; labelFr: string }
@@ -340,7 +341,7 @@ const view = resolveEntryDetailView(
 
       <EntryReferencedBy view={view} />
 
-      <EntryDedicatedQuantities qname={`isq:${entry.id}`} />
+      <EntryDedicatedQuantities qname={entryQname(entry.id)} />
 
       <!-- Concept hierarchy context -->
       {(() => {

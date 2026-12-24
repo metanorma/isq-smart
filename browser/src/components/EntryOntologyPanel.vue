@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { useClassHierarchy, findByQname, linkTo } from '../composables/useOntology'
 import type { PropertyRow } from '../composables/useOntology'
 import {
-  ONTOLOGY_CLASSES, ONTOLOGY_PROPERTIES, tagToClass, partQname, entryQname,
+  ONTOLOGY_CLASSES, ONTOLOGY_PROPERTIES, VOCAB, tagToClass, partQname, entryQname,
 } from '../data/ontologyConfig'
 import type { Entry, QuantityEntry } from '../data/types'
 import OntologyPanelLayout from './OntologyPanelLayout.vue'
@@ -103,7 +103,7 @@ const propertyTable = computed(() => {
 
   // hasBindingnessType
   addRow(ONTOLOGY_PROPERTIES.hasBindingnessType, [
-    { label: 'bindingness-type:normative', link: linkTo('bindingness-type:normative'), type: 'iri' },
+    { label: VOCAB.bindingnessNormative, link: linkTo(VOCAB.bindingnessNormative), type: 'iri' },
   ])
 
   // isPartOf

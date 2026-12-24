@@ -3,24 +3,25 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
 import { ontologyEntities } from '../../data/generated/ontology'
 import type { OntologyEntityData } from '../../data/ontologyViewModel'
+import { ONTOLOGY_PROPERTIES } from '../../data/ontologyConfig'
 
 const K = 'page.methodology.measurements_index.'
 
 const all = ontologyEntities as readonly OntologyEntityData[]
 
 const measurements = all
-  .filter((e) => e.type === 'individual' && e.assertions?.some((a) => a.predicate === 'isq:measurementOf'))
+  .filter((e) => e.type === 'individual' && e.assertions?.some((a) => a.predicate === ONTOLOGY_PROPERTIES.measurementOf))
   .map((e) => {
     const pick = (predicate: string) => e.literals?.find((l) => l.predicate === predicate)?.value
     const objectOf = (predicate: string) => e.assertions?.find((a) => a.predicate === predicate)?.objects ?? []
     return {
       entity: e,
-      measured: objectOf('isq:measurementOf')[0],
-      unit: objectOf('isq:hasUnit')[0],
-      instantiated: objectOf('isq:instantiates')[0],
-      value: pick('isq:hasValue'),
-      uncertainty: pick('isq:uncertainty'),
-      measuredAt: pick('isq:measuredAt'),
+      measured: objectOf(ONTOLOGY_PROPERTIES.measurementOf)[0],
+      unit: objectOf(ONTOLOGY_PROPERTIES.hasUnit)[0],
+      instantiated: objectOf(ONTOLOGY_PROPERTIES.instantiates)[0],
+      value: pick(ONTOLOGY_PROPERTIES.hasValue),
+      uncertainty: pick(ONTOLOGY_PROPERTIES.uncertainty),
+      measuredAt: pick(ONTOLOGY_PROPERTIES.measuredAt),
     }
   })
   .sort((a, b) => (a.measuredAt ?? '').localeCompare(b.measuredAt ?? ''))
