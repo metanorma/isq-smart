@@ -13,6 +13,7 @@ describe('JSON-LD context publication', () => {
   })
 
   it('declares every prefix used by the Turtle/JSON-LD serializers', () => {
+    expect(Object.keys(contextFile['@context']).sort()).toEqual(Object.keys(jsonLdContext).sort())
     for (const [prefix, uri] of Object.entries(jsonLdContext)) {
       expect(contextFile['@context'][prefix], prefix).toBe(uri)
     }

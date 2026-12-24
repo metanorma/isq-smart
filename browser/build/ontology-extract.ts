@@ -3,6 +3,7 @@
 
 import type { Quad, Store, Term } from 'n3'
 import type { ExternalMetaEntry } from './external-vocabulary'
+import { NS, ONTOLOGY_COLLECTIONS } from '../src/data/ontologyConfig'
 
 export type RdfTerm = Term
 export type RdfQuad = Quad
@@ -107,9 +108,9 @@ const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 const RDFS = 'http://www.w3.org/2000/01/rdf-schema#'
 const SKOS = 'http://www.w3.org/2004/02/skos/core#'
 const SH = 'http://www.w3.org/ns/shacl#'
-const SMART = 'https://w3id.org/standards/smart/ontologies/core/'
-const ISO = 'https://w3id.org/standards/isq/ontologies/core/'
-const EXAMPLES = 'https://w3id.org/standards/isq/examples'
+const SMART = NS.smart.uri
+const ISO = NS.core.uri
+const EXAMPLES = ONTOLOGY_COLLECTIONS.examples
 
 // ── Prefix extraction ──
 

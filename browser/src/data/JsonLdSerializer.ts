@@ -1,6 +1,8 @@
 import type { Entry, PartMeta, ISO80000Unit } from './types'
 import {
+  NS,
   ONTOLOGY_CLASSES,
+  ONTOLOGY_COLLECTIONS,
   ONTOLOGY_PROPERTIES,
   VOCAB,
   tagToClass,
@@ -86,9 +88,9 @@ function termNode(
 ): JsonObject {
   return {
     '@id': id,
-    '@type': ['smart:Term', 'skosxl:Label'],
+    '@type': [ONTOLOGY_CLASSES.Term, ONTOLOGY_CLASSES.Label],
     'skosxl:literalForm': langLiteral(text, lang),
-    'smart:hasTermFormType': typedRef(formType, 'smart:TermFormType'),
+    [ONTOLOGY_PROPERTIES.hasTermFormType]: typedRef(formType, ONTOLOGY_CLASSES.TermFormType),
   }
 }
 
@@ -100,14 +102,14 @@ function partDocumentNode(meta: PartMeta, partKey: string): JsonObject {
   const titles = languageLiterals(titleEn, titleFr)
   return {
     '@id': partQname(partKey),
-    '@type': 'smart:PublicationDocument',
+    '@type': ONTOLOGY_CLASSES.PublicationDocument,
     'dcterms:title': asSingleOrArray(titles),
     'dcterms:identifier': standard,
-    'smart:hasPublicationType': typedRef(
+    [ONTOLOGY_PROPERTIES.hasPublicationType]: typedRef(
       VOCAB.publicationTypeInternationalStandard,
-      'smart:PublicationDocumentType',
+      ONTOLOGY_CLASSES.PublicationDocumentType,
     ),
-    'smart:hasBindingnessType': typedRef(VOCAB.bindingnessNormative, 'smart:BindingnessType'),
+    [ONTOLOGY_PROPERTIES.hasBindingnessType]: typedRef(VOCAB.bindingnessNormative, ONTOLOGY_CLASSES.BindingnessType),
   }
 }
 
@@ -118,12 +120,12 @@ function unitNode(unit: ISO80000Unit): JsonObject {
     '@type': [ONTOLOGY_CLASSES.Unit, ONTOLOGY_CLASSES.TermEntry],
     'skos:prefLabel': asSingleOrArray(languageLiterals(unit.en, unit.fr)),
     'skos:notation': unit.symbol?.length ? unit.symbol : [unit.en],
-    'smart:hasBindingnessType': typedRef(VOCAB.bindingnessNormative, 'smart:BindingnessType'),
+    [ONTOLOGY_PROPERTIES.hasBindingnessType]: typedRef(VOCAB.bindingnessNormative, ONTOLOGY_CLASSES.BindingnessType),
   }
 }
 
 function kindNode(kind: KindLite): JsonObject {
-  const iri = kind.iri ?? `isq:${kind.id ?? ''}`
+  const iri = kind.iri ?? `${NS.core.prefix}:${kind.id ?? ''}`
   const definitionEn = `Quantities sharing dimension vector ${kind.dimensionSymbol || kind.dimensionVector || '1'}.`
   const definitionFr = `Grandeurs partageant le vecteur de dimension ${kind.dimensionSymbol || kind.dimensionVector || '1'}.`
   return {
@@ -133,7 +135,7 @@ function kindNode(kind: KindLite): JsonObject {
     'skos:definition': asSingleOrArray(languageLiterals(definitionEn, definitionFr)),
     'skos:notation': kind.dimensionSymbol || kind.dimensionVector || '1',
     ...(kind.quantityIds?.length
-      ? { 'isq:hasMember': kind.quantityIds.map(id => ({ '@id': entryQname(id) })) }
+      ? { [ONTOLOGY_PROPERTIES.hasMember]: kind.quantityIds.map(id => ({ '@id': entryQname(id) })) }
       : {}),
   }
 }
@@ -204,7 +206,7 @@ function entryNode(
     '@type': [tagToClass(entry._tag), ONTOLOGY_CLASSES.TermEntry],
     [ONTOLOGY_PROPERTIES.identifier]: entry.num,
     [ONTOLOGY_PROPERTIES.prefLabel]: prefLabel,
-    'smart:hasBindingnessType': typedRef(VOCAB.bindingnessNormative, 'smart:BindingnessType'),
+    [ONTOLOGY_PROPERTIES.hasBindingnessType]: typedRef(VOCAB.bindingnessNormative, ONTOLOGY_CLASSES.BindingnessType),
     [ONTOLOGY_PROPERTIES.isPartOf]: partDocumentNode(meta, entry.partKey),
     [ONTOLOGY_PROPERTIES.urn]: entryUrn(entry, entry.partKey, edition),
   }
@@ -224,7 +226,7 @@ function entryNode(
   if (options.kind) {
     node[ONTOLOGY_PROPERTIES.hasKind] = kindNode(options.kind)
   } else if (kindId) {
-    node[ONTOLOGY_PROPERTIES.hasKind] = { '@id': `isq:${kindId}` }
+    node[ONTOLOGY_PROPERTIES.hasKind] = { '@id': `${NS.core.prefix}:${kindId}` }
   }
 
   if (options.dimension) {
@@ -233,16 +235,16 @@ function entryNode(
 
   const hierarchy = options.hierarchy?.[entry.id]
   if (hierarchy) {
-    const broaderIds = hierarchy.broader.filter(id => id !== kindId && id !== `isq:${kindId}`)
-    const narrowerIds = hierarchy.narrower.filter(id => id !== kindId && id !== `isq:${kindId}`)
+    const broaderIds = hierarchy.broader.filter(id => id !== kindId && id !== `${NS.core.prefix}:${kindId}`)
+    const narrowerIds = hierarchy.narrower.filter(id => id !== kindId && id !== `${NS.core.prefix}:${kindId}`)
     if (broaderIds.length) {
       node[ONTOLOGY_PROPERTIES.broader] = broaderIds.map(id => ({
-        '@id': id.startsWith('kind-') ? `isq:${id}` : entryQname(id),
+        '@id': id.startsWith('kind-') ? `${NS.core.prefix}:${id}` : entryQname(id),
       }))
     }
     if (narrowerIds.length) {
       node[ONTOLOGY_PROPERTIES.narrower] = narrowerIds.map(id => ({
-        '@id': id.startsWith('kind-') ? `isq:${id}` : entryQname(id),
+        '@id': id.startsWith('kind-') ? `${NS.core.prefix}:${id}` : entryQname(id),
       }))
     }
   }
@@ -250,7 +252,7 @@ function entryNode(
   if (options.entityIds?.length) {
     node[ONTOLOGY_PROPERTIES.characterizes] = options.entityIds.map((id) => {
       const entity = options.entities?.[id]
-      return { '@id': entity?.iri ?? (id.startsWith('isq:') ? id : `isq:${id}`) }
+      return { '@id': entity?.iri ?? (id.startsWith(`${NS.core.prefix}:`) ? id : `${NS.core.prefix}:${id}`) }
     })
   }
 
@@ -374,7 +376,7 @@ export const JsonLdSerializer = {
       [ONTOLOGY_PROPERTIES.prefLabel]: asSingleOrArray(
         languageLiterals(entity.prefLabel.en, entity.prefLabel.fr),
       ),
-      ...(entity.kindId ? { 'skos:broader': { '@id': `isq:${entity.kindId}` } } : {}),
+      ...(entity.kindId ? { 'skos:broader': { '@id': `${NS.core.prefix}:${entity.kindId}` } } : {}),
     }
   },
 
@@ -382,7 +384,7 @@ export const JsonLdSerializer = {
     return {
       '@context': jsonLdContextUrl,
       '@type': 'skos:Collection',
-      '@id': 'https://w3id.org/standards/isq/parts',
+      '@id': ONTOLOGY_COLLECTIONS.parts,
       'skos:member': parts.map(p => ({
         '@id': partQname(p.partKey),
         'dcterms:identifier': p.partKey,

@@ -2,6 +2,7 @@
 import { ontologyEntities } from '../../data/generated/ontology'
 import { asset } from '../../lib/asset'
 import type { OntologyEntityData } from '../../data/ontologyViewModel'
+import { ONTOLOGY_PROPERTIES } from '../../data/ontologyConfig'
 
 interface Props {
   /** qname of the ISO 80000 & IEC 80000 entry, e.g. "isq:t3-1" */
@@ -11,7 +12,7 @@ interface Props {
 const { qname } = Astro.props
 const all = ontologyEntities as readonly OntologyEntityData[]
 const dedicated = all.filter((e) =>
-  e.assertions?.some((a) => a.predicate === 'isq:dedicatedTo' && a.objects.includes(qname)),
+  e.assertions?.some((a) => a.predicate === ONTOLOGY_PROPERTIES.dedicatedTo && a.objects.includes(qname)),
 )
 ---
 
@@ -29,7 +30,7 @@ const dedicated = all.filter((e) =>
           class="group flex items-center gap-2 px-3 py-2 rounded-lg border border-amber-200/60 dark:border-amber-800/40 bg-amber-50/50 dark:bg-amber-950/30 hover:border-amber-300 dark:hover:border-amber-700 hover:shadow-sm transition-all text-sm"
         >
           <span class="font-medium text-amber-800 dark:text-amber-300">{d.label}</span>
-          {d.assertions?.filter((a) => a.predicate === 'isq:characterizes').flatMap((a) => a.objects).map((o) => (
+          {d.assertions?.filter((a) => a.predicate === ONTOLOGY_PROPERTIES.characterizes).flatMap((a) => a.objects).map((o) => (
             <span class="text-xs font-mono text-slate-400 dark:text-slate-500">{o}</span>
           ))}
         </a>

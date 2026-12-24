@@ -14,6 +14,11 @@ export const NS = {
   },
 } as const
 
+export const ONTOLOGY_COLLECTIONS = {
+  parts: 'https://w3id.org/standards/isq/parts',
+  examples: 'https://w3id.org/standards/isq/examples',
+} as const
+
 export const TAXONOMY_NS = {
   bindingness: { prefix: 'bindingness-type', uri: 'https://w3id.org/standards/smart/taxonomies/bindingness-type/' },
   publication: { prefix: 'publication-type', uri: 'https://w3id.org/standards/smart/taxonomies/publication-type/' },
@@ -40,6 +45,12 @@ export const ONTOLOGY_CLASSES = {
   Field: `${NS.core.prefix}:Field`,
   Wave: `${NS.core.prefix}:Wave`,
   System: `${NS.core.prefix}:System`,
+  Term: `${NS.smart.prefix}:Term`,
+  Label: 'skosxl:Label',
+  PublicationDocument: `${NS.smart.prefix}:PublicationDocument`,
+  BindingnessType: `${NS.smart.prefix}:BindingnessType`,
+  PublicationDocumentType: `${NS.smart.prefix}:PublicationDocumentType`,
+  TermFormType: `${NS.smart.prefix}:TermFormType`,
 } as const
 
 // ── Property qnames ──
@@ -58,11 +69,13 @@ export const ONTOLOGY_PROPERTIES = {
   narrower: 'skos:narrower',
   rdfType: 'rdf:type',
   hasBindingnessType: `${NS.smart.prefix}:hasBindingnessType`,
+  hasPublicationType: `${NS.smart.prefix}:hasPublicationType`,
+  hasTermFormType: `${NS.smart.prefix}:hasTermFormType`,
+  hasMember: `${NS.core.prefix}:hasMember`,
   urn: `${NS.core.prefix}:urn`,
   hasKind: `${NS.core.prefix}:hasKind`,
   characterizes: `${NS.core.prefix}:characterizes`,
   definedByEquation: `${NS.core.prefix}:definedByEquation`,
-  hasMember: `${NS.core.prefix}:hasMember`,
   dedicatedTo: `${NS.core.prefix}:dedicatedTo`,
   instantiationOf: `${NS.core.prefix}:instantiationOf`,
   instantiates: `${NS.core.prefix}:instantiates`,

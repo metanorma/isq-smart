@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import type { RawEntry } from '../types'
 import type { BuildContext } from '../buildContext'
 import type { EntityKind, EntityConcept } from '../../src/data/ontology'
+import { NS } from '../../src/data/ontologyConfig'
 
 const ENTITY_KIND_CATALOG: Array<{ id: string; en: string; fr: string; patterns: RegExp[] }> = [
   {
@@ -96,7 +97,7 @@ export function buildEntities(
 ): EntityBuildResult {
   const entityKinds: EntityKind[] = ENTITY_KIND_CATALOG.map((k) => ({
     id: k.id,
-    iri: `isq:${k.id}`,
+    iri: `${NS.core.prefix}:${k.id}`,
     level: 1,
     axis: 'entity',
     prefLabel: { en: k.en, fr: k.fr },
@@ -104,7 +105,7 @@ export function buildEntities(
 
   const entities: EntityConcept[] = NAMED_ENTITIES.map((e) => ({
     id: e.id,
-    iri: `isq:${e.id}`,
+    iri: `${NS.core.prefix}:${e.id}`,
     level: 2,
     axis: 'entity',
     kindId: e.kindId,
