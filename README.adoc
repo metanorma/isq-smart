@@ -188,7 +188,7 @@ The `ontology-data` plugin reads Turtle from `sdu-smart/reference-docs/` and `br
 
 | `browser/`
 | Astro 7 + Vue 3 islands + TypeScript + Tailwind CSS v4 static site.
-  Vite plugins and prebuild scripts generate data at build time; 1,700+ static pages.
+  Vite plugins and prebuild scripts generate data at build time; 3,487 static pages.
 
 | `browser/public/ontologies/`
 | ISO 80000 & IEC 80000 domain ontology Turtle files (served as static assets).
@@ -337,7 +337,7 @@ The build produces a fully static multi-page site in `browser/dist/` — every r
 
 === GitHub Pages
 
-The base path is `/isq-smart/` (configured in `astro.config.ts`). Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs lint, build, type check, unit tests and Playwright/axe tests, builds once, and publishes `browser/dist/` with GitHub Pages actions.
+The base path is `/isq-smart/` (configured in `browser/src/site.config.ts` and imported by `astro.config.ts`). Pushing to `main` triggers `.github/workflows/deploy.yml`, which runs lint, build, type check, unit tests and Playwright/axe tests, builds once, and publishes `browser/dist/` with GitHub Pages actions.
 
 == CI
 
@@ -346,7 +346,7 @@ The base path is `/isq-smart/` (configured in `astro.config.ts`). Pushing to `ma
 | Repository | Pinned commit |
 |------------|---------------|
 | `metanorma/iso-iec-80000` | `c26e316bab5b1561c0ccbb93be9249a985db3df6` |
-| `unitsml/unitsdb` | `c230eabca975ac36f79aac07b87b5914f4105601` |
+| `unitsml/unitsdb` | `2b460e97dba8690cc65964599e1f68c01bbdd3b1` |
 | `metanorma/sdu-smart` | `f01a626a1166eba3ff01fef5095b84818b4415ca` |
 
 Update the three `ref:` values in `build.yml`, `deploy.yml`, and `link-check.yml` together and validate with `npm run build && npm test`. Checkouts set `persist-credentials: false` and a guard step fails if any checkout persists credentials. Current dataset exports are generated at `/datasets/iso80000-all.jsonld` and `/datasets/iso80000-all.ttl`; the legacy `public/exports/` snapshot is preserved but removed from `dist` during the build.
