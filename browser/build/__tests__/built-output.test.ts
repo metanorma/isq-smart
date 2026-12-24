@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { Parser } from 'n3'
 import { join, resolve } from 'node:path'
 import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
@@ -14,10 +15,51 @@ function walk(dir: string): string[] {
 }
 
 describe.skipIf(!hasDist)('built output', () => {
-  it('contains no .DS_Store or legacy ISO/IEC logo assets', () => {
+  it('contains no .DS_Store, legacy ISO/IEC logo assets or retired exports directory', () => {
     const files = walk(dist)
     expect(files.filter(f => f.endsWith('.DS_Store'))).toEqual([])
     expect(files.filter(f => /logo-(iso|iec)\.svg$/.test(f))).toEqual([])
+    expect(existsSync(join(dist, 'exports'))).toBe(false)
+  })
+
+  it('ships valid Turtle and JSON-LD for every generated resource', () => {
+    const files = walk(dist)
+    const ttlFiles = files.filter(f => f.endsWith('.ttl'))
+    expect(ttlFiles.length).toBeGreaterThan(900)
+    for (const file of ttlFiles) {
+      expect(() => new Parser().parse(readFileSync(file, 'utf-8')), file.slice(dist.length)).not.toThrow()
+    }
+    for (const file of files.filter(f => f.endsWith('.jsonld'))) {
+      expect(() => JSON.parse(readFileSync(file, 'utf-8')), file.slice(dist.length)).not.toThrow()
+    }
+  })
+
+  it('publishes a complete build-generated dataset export for all entries', () => {
+    const context = JSON.parse(readFileSync(join(dist, 'ontologies/isq-context.jsonld'), 'utf-8'))
+    expect(context['@context'].smart).toBe('https://w3id.org/standards/smart/ontologies/core/')
+    expect(context['@context'].skosxl).toBe('http://www.w3.org/2008/05/skos-xl#')
+    expect(context['@context'].isq).toBe('https://w3id.org/standards/isq/ontologies/core/')
+
+    const jsonLd = JSON.parse(readFileSync(join(dist, 'datasets/iso80000-all.jsonld'), 'utf-8'))
+    expect(jsonLd['@context']).toBe('https://metanorma.github.io/isq-smart/ontologies/isq-context.jsonld')
+    const graph = jsonLd['@graph'] as Record<string, unknown>[]
+    const entries = graph.filter(n => Array.isArray(n['@type'])
+      && (n['@type'] as string[]).includes('smart:TermEntry')
+      && ((n['@type'] as string[]).includes('isq:Quantity') || (n['@type'] as string[]).includes('isq:MathConcept')))
+    expect(entries).toHaveLength(961)
+    const ids = graph.map(n => n['@id'] as string)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toContain('isq:t4-1')
+    expect(ids).toContain('isq:t2-5.1')
+    expect(ids).toContain('isq:part-4')
+    expect(ids).toContain('isq:unit:kilogram')
+    const mass = graph.find(n => n['@id'] === 'isq:t4-1')!
+    expect(mass['isq:hasDimension']).toEqual({ '@id': 'isq:dimension:mass' })
+    expect(mass['isq:hasKind']).toBeDefined()
+    const wave = graph.find(n => n['@id'] === 'isq:t3-19')!
+    expect(wave['isq:characterizes']).toEqual([{ '@id': 'isq:entity-wave' }])
+    const turtle = readFileSync(join(dist, 'datasets/iso80000-all.ttl'), 'utf-8')
+    expect(new Parser().parse(turtle).length).toBeGreaterThan(1000)
   })
 
   it('renders definitions without math fallbacks on sampled pages', () => {

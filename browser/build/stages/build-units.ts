@@ -5,10 +5,7 @@ import type { RawEntry } from '../types'
 import type { BuildContext } from '../buildContext'
 import type { IsoUnit } from './types'
 import { UnitsDbModel } from '../model/UnitsDbModel'
-
-function unitSlug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-}
+import { unitSlug } from '../../src/data/unitSlug'
 
 export function buildUnits(
   qData: RawEntry[],

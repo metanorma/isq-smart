@@ -272,20 +272,7 @@ const isFr = localeFromPath(Astro.url.pathname) === 'fr'
       <div>
         <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-4">{isFr ? 'Téléchargements de jeux de données' : 'Dataset Downloads'}</h2>
         <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{isFr ? 'Téléchargez le jeu de données complet des entrées ISO & CEI 80000 dans des formats de données liées lisibles par machine pour le web sémantique.' : 'Download the complete ISO & IEC 80000 entry dataset in machine-readable linked data formats for semantic web consumption.'}</p>
-        <DatasetDownload client:idle />
-      </div>
-
-      <!-- Historical export snapshot -->
-      <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-4" data-i18n="page.reference.exports_title">Historical RDF Export Snapshot</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4" data-i18n="page.reference.exports_note">
-          This static archive is a historical snapshot from 2026-05-13 (1,002 entries). For the current dataset, use the live Dataset Downloads above or the per-entry .jsonld and .ttl files on each entry page.
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <a href={asset('/exports/manifest.json')} class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-slate-50 dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">manifest.json</a>
-          <a href={asset('/exports/iso80000-all.ttl')} class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-slate-50 dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">iso80000-all.ttl</a>
-          <a href={asset('/exports/iso80000-all.jsonld')} class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-slate-50 dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">iso80000-all.jsonld</a>
-        </div>
+        <DatasetDownload />
       </div>
 
       <!-- Attribution & disclaimer -->

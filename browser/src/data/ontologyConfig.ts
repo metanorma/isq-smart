@@ -10,7 +10,7 @@ export const NS = {
   },
   smart: {
     prefix: 'smart',
-    uri: 'https://example.org/smart-sdu/',
+    uri: 'https://w3id.org/standards/smart/ontologies/core/',
   },
 } as const
 
@@ -52,6 +52,7 @@ export const ONTOLOGY_PROPERTIES = {
   narrower: 'skos:narrower',
   rdfType: 'rdf:type',
   hasBindingnessType: `${NS.smart.prefix}:hasBindingnessType`,
+  urn: `${NS.core.prefix}:urn`,
   hasKind: `${NS.core.prefix}:hasKind`,
   characterizes: `${NS.core.prefix}:characterizes`,
   definedByEquation: `${NS.core.prefix}:definedByEquation`,
@@ -85,6 +86,19 @@ export function entryQname(entryId: string): string {
 export function unitQname(unitSlug: string): string {
   return `${NS.core.prefix}:unit:${unitSlug}`
 }
+
+export function dimensionQname(dimensionSlug: string): string {
+  return `${NS.core.prefix}:dimension:${dimensionSlug}`
+}
+
+/** Controlled vocabulary IRIs used by the linked-data exports. */
+export const VOCAB = {
+  bindingnessNormative: 'bindingness-type:normative',
+  publicationTypeInternationalStandard: 'publication-type:internationalStandard',
+  termFormFullForm: 'term-form-type:fullForm',
+  termFormSymbol: 'term-form-type:symbol',
+  termFormVariant: 'term-form-type:variant',
+} as const
 
 // ── Badge color mapping per ontology class ──
 

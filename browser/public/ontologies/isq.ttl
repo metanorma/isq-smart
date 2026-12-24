@@ -242,6 +242,14 @@ isq:uncertainty rdf:type owl:DatatypeProperty ;
   skos:definition "The expanded measurement uncertainty U associated with the measured quantity (JCGM 100:2008, GUM)."@en ;
   skos:prefLabel "has uncertainty"@en .
 
+
+### urn
+isq:urn rdf:type owl:DatatypeProperty ;
+  rdfs:label "URN"@en ;
+  rdfs:range xsd:string ;
+  skos:definition "Persistent uniform resource name identifying a quantity or mathematical concept entry."@en ;
+  skos:prefLabel "URN"@en .
+
 #################################################################
 #    Publication Document Instances
 #################################################################

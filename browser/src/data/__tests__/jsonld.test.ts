@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { Parser } from 'n3'
 import {
   generateEntryJsonLd,
   generateIndexJsonLd,
@@ -13,7 +14,9 @@ import {
   partUrn,
   entryUrn,
 } from '../../data/urn'
-import { ONTOLOGY_CLASSES, ONTOLOGY_PROPERTIES } from '../../data/ontologyConfig'
+import { ONTOLOGY_CLASSES, ONTOLOGY_PROPERTIES, VOCAB } from '../../data/ontologyConfig'
+import { JsonLdSerializer } from '../../data/JsonLdSerializer'
+import { jsonLdContextUrl } from '../../data/RdfContext'
 import type { Entry, QuantityEntry, PartMeta } from '../../data/types'
 
 // ── Test fixtures ──
@@ -122,75 +125,145 @@ describe('entryUrn', () => {
 
 // ── JSON-LD generation ──
 
-describe('generateEntryJsonLd', () => {
-  it('produces valid JSON-LD for quantity entry', () => {
-    const entry = makeQuantityEntry()
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
+function parseTurtle(ttl: string) {
+  return new Parser().parse(ttl)
+}
 
-    expect(result['@context']).toBeDefined()
-    expect(typeof result['@context']).toBe('string')
+describe('generateEntryJsonLd', () => {
+  it('produces valid, complete JSON-LD for a quantity entry', () => {
+    const entry = makeQuantityEntry()
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
+
+    expect(result['@context']).toBe(jsonLdContextUrl)
     expect(result['@id']).toBe('isq:t4-1')
-    expect(result[ONTOLOGY_PROPERTIES.rdfType]).toEqual([ONTOLOGY_CLASSES.Quantity, ONTOLOGY_CLASSES.TermEntry])
+    expect(result['@type']).toEqual([ONTOLOGY_CLASSES.Quantity, ONTOLOGY_CLASSES.TermEntry])
     expect(result[ONTOLOGY_PROPERTIES.identifier]).toBe('4-1')
-    expect(result[ONTOLOGY_PROPERTIES.prefLabel]).toEqual({ '@value': 'length', '@language': 'en' })
-    expect(result[ONTOLOGY_PROPERTIES.hasUnit]).toBeDefined()
+    const pref = result[ONTOLOGY_PROPERTIES.prefLabel]
+    expect(pref['@id']).toContain('isq:t4-1-pref')
+    expect(pref['@type']).toEqual(['smart:Term', 'skosxl:Label'])
+    expect(pref['skosxl:literalForm']).toEqual({ '@value': 'length', '@language': 'en' })
+    expect(pref['smart:hasTermFormType']['@id']).toBe(VOCAB.termFormFullForm)
+    expect(result[ONTOLOGY_PROPERTIES.hasUnit]).toHaveLength(1)
+    expect(result[ONTOLOGY_PROPERTIES.hasUnit][0]['@id']).toBe('isq:unit:metre')
     expect(result[ONTOLOGY_PROPERTIES.note]).toEqual({ '@value': 'Length does not include width.', '@language': 'en' })
-    expect(result[ONTOLOGY_PROPERTIES.hasBindingnessType]).toBe('bindingness-type:normative')
-    expect(result[ONTOLOGY_PROPERTIES.isPartOf]).toEqual({ '@id': 'isq:part-4' })
+    expect(result[ONTOLOGY_PROPERTIES.definition]).toEqual({ '@value': 'linear extent', '@language': 'en' })
+    expect(result['smart:hasBindingnessType']).toEqual({
+      '@id': VOCAB.bindingnessNormative,
+      '@type': 'smart:BindingnessType',
+    })
+    expect(result[ONTOLOGY_PROPERTIES.isPartOf]['@id']).toBe('isq:part-4')
+    expect(result[ONTOLOGY_PROPERTIES.isPartOf]['@type']).toBe('smart:PublicationDocument')
+    expect(result[ONTOLOGY_PROPERTIES.urn]).toContain('urn:')
   })
 
-  it('produces valid JSON-LD for math entry', () => {
+  it('includes French definitions and labels with language tags', () => {
+    const entry = makeQuantityEntry({
+      designations: [
+        { designation: { en: { text: 'mass' }, fr: { text: 'masse' } } },
+      ],
+      def: { en: 'property of a body', fr: 'propriété d’un corps' },
+      remarks: { en: 'note', fr: 'remarque' },
+    })
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
+
+    expect(result[ONTOLOGY_PROPERTIES.definition]).toEqual([
+      { '@value': 'property of a body', '@language': 'en' },
+      { '@value': 'propriété d’un corps', '@language': 'fr' },
+    ])
+    expect(result[ONTOLOGY_PROPERTIES.note]).toEqual([
+      { '@value': 'note', '@language': 'en' },
+      { '@value': 'remarque', '@language': 'fr' },
+    ])
+    const alt = result[ONTOLOGY_PROPERTIES.altLabel] as Record<string, any>[]
+    expect(alt.some(a => a['skosxl:literalForm']['@language'] === 'fr' && a['skosxl:literalForm']['@value'] === 'masse')).toBe(true)
+  })
+
+  it('links subsection entries to their actual Part 11 subsection document', () => {
+    const entry = makeQuantityEntry({ id: 't11-4.1', num: '11-4.1', partKey: '11-4' })
+    const result = generateEntryJsonLd(entry, { ...isoPartMeta, partKey: '11', title: 'Characteristic numbers' }, '2019') as Record<string, any>
+    expect(result[ONTOLOGY_PROPERTIES.isPartOf]['@id']).toBe('isq:part-11-4')
+    expect(result[ONTOLOGY_PROPERTIES.isPartOf]['dcterms:identifier']).toBe('ISO 80000-11 §4')
+  })
+
+  it('produces valid JSON-LD for a math entry', () => {
     const entry = makeMathEntry()
-    const result = generateEntryJsonLd(entry, mathPartMeta, '2019') as Record<string, unknown>
+    const result = generateEntryJsonLd(entry, mathPartMeta, '2019') as Record<string, any>
 
     expect(result['@id']).toBe('isq:t2-5.1')
-    expect(result[ONTOLOGY_PROPERTIES.rdfType]).toEqual([ONTOLOGY_CLASSES.MathConcept, ONTOLOGY_CLASSES.TermEntry])
+    expect(result['@type']).toEqual([ONTOLOGY_CLASSES.MathConcept, ONTOLOGY_CLASSES.TermEntry])
     expect(result[ONTOLOGY_PROPERTIES.hasUnit]).toBeUndefined()
   })
 
-  it('includes altLabels from additional designations and symbols', () => {
+  it('includes altLabels for additional designations and symbols', () => {
     const entry = makeQuantityEntry()
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
-    const altLabels = result[ONTOLOGY_PROPERTIES.altLabel] as { '@value': string; '@language': string }[]
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
+    const altLabels = result[ONTOLOGY_PROPERTIES.altLabel] as Record<string, any>[]
+    const values = altLabels.map(a => a['skosxl:literalForm']['@value'])
 
-    expect(altLabels).toBeDefined()
-    const values = altLabels.map(a => a['@value'])
     expect(values).toContain('L')
     expect(values).toContain('l')
   })
 
-  it('includes units with symbol and name', () => {
+  it('includes units as IRI-bearing isq:Unit nodes with notation', () => {
     const entry = makeQuantityEntry()
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
-    const units = result[ONTOLOGY_PROPERTIES.hasUnit] as Record<string, unknown>[]
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
+    const units = result[ONTOLOGY_PROPERTIES.hasUnit] as Record<string, any>[]
 
     expect(units).toHaveLength(1)
+    expect(units[0]['@id']).toBe('isq:unit:metre')
+    expect(units[0]['@type']).toEqual([ONTOLOGY_CLASSES.Unit, ONTOLOGY_CLASSES.TermEntry])
     expect(units[0]['skos:notation']).toEqual(['m'])
   })
 
   it('omits units when entry has no units', () => {
     const entry = makeQuantityEntry({ units: undefined })
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
     expect(result[ONTOLOGY_PROPERTIES.hasUnit]).toBeUndefined()
   })
 
   it('omits notes when entry has no remarks', () => {
     const entry = makeQuantityEntry({ remarks: undefined })
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
     expect(result[ONTOLOGY_PROPERTIES.note]).toBeUndefined()
   })
 
-  it('includes URN', () => {
+  it('includes URN under isq:urn', () => {
     const entry = makeQuantityEntry()
-    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, unknown>
-    expect(result['iso:urn']).toContain('urn:')
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019') as Record<string, any>
+    expect(result[ONTOLOGY_PROPERTIES.urn]).toContain('urn:')
+  })
+
+  it('includes semantic kind, dimension, hierarchy and entity links when supplied', () => {
+    const entry = makeQuantityEntry()
+    const result = generateEntryJsonLd(entry, isoPartMeta, '2019', {
+      kindId: 'kind-m',
+      kind: {
+        id: 'kind-m',
+        iri: 'isq:kind-m',
+        prefLabel: { en: 'mass-type quantities', fr: 'grandeurs de type masse' },
+        dimensionSymbol: 'M',
+        dimensionVector: 'M',
+        quantityIds: ['t4-1'],
+      },
+      dimension: { slug: 'mass', name: 'mass', nameFr: 'masse', nistId: 'NISTd2', vectorNotation: 'M' },
+      hierarchy: { 't4-1': { broader: ['kind-m', 't4-2'], narrower: ['t4-3'] } },
+      entityIds: ['entity-body'],
+      entities: { 'entity-body': { iri: 'isq:entity-body', prefLabel: { en: 'body' } } },
+    }) as Record<string, any>
+
+    expect(result[ONTOLOGY_PROPERTIES.hasKind]['@id']).toBe('isq:kind-m')
+    expect(result[ONTOLOGY_PROPERTIES.hasDimension]['@id']).toBe('isq:dimension:mass')
+    expect(result[ONTOLOGY_PROPERTIES.broader]).toEqual([{ '@id': 'isq:t4-2' }])
+    expect(result[ONTOLOGY_PROPERTIES.narrower]).toEqual([{ '@id': 'isq:t4-3' }])
+    expect(result[ONTOLOGY_PROPERTIES.characterizes]).toEqual([{ '@id': 'isq:entity-body' }])
   })
 })
 
 describe('generateIndexJsonLd', () => {
   it('produces valid collection JSON-LD', () => {
-    const result = generateIndexJsonLd([isoPartMeta, mathPartMeta])
+    const result = generateIndexJsonLd([isoPartMeta, mathPartMeta]) as Record<string, any>
 
+    expect(result['@context']).toBe(jsonLdContextUrl)
     expect(result['@type']).toBe('skos:Collection')
     expect(result['@id']).toBe('https://w3id.org/standards/isq/parts')
     const members = result['skos:member'] as Record<string, unknown>[]
@@ -203,15 +276,16 @@ describe('generateIndexJsonLd', () => {
 // ── Turtle serialization ──
 
 describe('jsonLdToTurtle', () => {
-  it('produces valid Turtle with prefixes', () => {
+  it('produces valid Turtle with all required prefixes', () => {
     const data = generateEntryJsonLd(makeQuantityEntry(), isoPartMeta, '2019')
     const ttl = jsonLdToTurtle(data)
 
     expect(ttl).toContain('@prefix isq:')
     expect(ttl).toContain('@prefix smart:')
+    expect(ttl).toContain('@prefix skosxl:')
     expect(ttl).toContain('@prefix dcterms:')
     expect(ttl).toContain('@prefix skos:')
-    expect(ttl).toContain('<isq:t4-1>')
+    expect(parseTurtle(ttl).length).toBeGreaterThan(10)
   })
 
   it('ends with a period', () => {
@@ -287,5 +361,36 @@ describe('generateRis', () => {
     const ris = generateRis(entry, iecPartMeta, '2022')
 
     expect(ris).toContain('PB  - International Electrotechnical Commission')
+  })
+})
+
+describe('JsonLdSerializer.forDataset', () => {
+  it('builds a deduplicated @graph with entries and nested semantic nodes', () => {
+    const input = {
+      entry: makeQuantityEntry(),
+      meta: isoPartMeta,
+      edition: '2019',
+      options: { kindId: 'kind-m' },
+    }
+    const data = JsonLdSerializer.forDataset([input, input]) as Record<string, any>
+    const graph = data['@graph'] as Record<string, any>[]
+    const ids = graph.map(n => n['@id'])
+
+    expect(data['@context']).toBe(jsonLdContextUrl)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids).toContain('isq:t4-1')
+    expect(ids).toContain('isq:part-4')
+    expect(ids).toContain('isq:unit:metre')
+    expect(ids.filter(id => id === 'isq:t4-1')).toHaveLength(1)
+  })
+
+  it('serializes the full graph to parseable Turtle', () => {
+    const data = JsonLdSerializer.forDataset([{
+      entry: makeQuantityEntry(),
+      meta: isoPartMeta,
+      edition: '2019',
+    }])
+    const ttl = jsonLdToTurtle(data)
+    expect(parseTurtle(ttl).length).toBeGreaterThan(10)
   })
 })

@@ -89,7 +89,7 @@ const propertyTable = computed(() => {
     ])
   }
 
-  // hasUnit / hasDimension (quantities only)
+  // hasUnit (quantities only)
   if (props.entry._tag === 'quantity') {
     const units = (props.entry as QuantityEntry).units ?? []
     if (units.length) {
@@ -99,10 +99,6 @@ const propertyTable = computed(() => {
       })
       addRow(ONTOLOGY_PROPERTIES.hasUnit, unitValues)
     }
-
-    addRow(ONTOLOGY_PROPERTIES.hasDimension, [
-      { label: ONTOLOGY_CLASSES.Dimension, link: linkTo(ONTOLOGY_CLASSES.Dimension), type: 'iri' },
-    ])
   }
 
   // hasBindingnessType

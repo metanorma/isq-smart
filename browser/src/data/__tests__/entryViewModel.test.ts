@@ -182,7 +182,7 @@ describe('resolveEntryDetailView', () => {
       const ld = view.jsonLd as Record<string, unknown>
       expect(ld['@context']).toBeDefined()
       expect(ld['@id']).toBeDefined()
-      expect(ld['iso:urn']).toBeDefined()
+      expect(ld['isq:urn']).toBeDefined()
     })
   })
 

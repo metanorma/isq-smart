@@ -200,7 +200,7 @@ const view = resolveEntryDetailView(
 
         <!-- Citation builder -->
         <div class="mt-3">
-          <CitationBuilder client:idle entry={entry} meta={meta} edition={view.edition} />
+          <CitationBuilder client:idle entry={entry} meta={meta} edition={view.edition} jsonLd={view.jsonLd} />
         </div>
 
         <!-- ISQ URNs -->
