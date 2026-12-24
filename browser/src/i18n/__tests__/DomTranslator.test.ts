@@ -52,6 +52,14 @@ describe('DomTranslator', () => {
     expect(paragraph.textContent).toBe('All entries')
   })
 
+  it('translates data-i18n-html elements that carry the key in the attribute value', () => {
+    document.body.innerHTML = '<div data-i18n-html="ui.all_entries">All entries</div>'
+
+    translator.translate(document.body, FRA)
+
+    expect(document.querySelector('[data-i18n-html]')?.textContent).toBe('Toutes les entrées')
+  })
+
   it('does not translate text inside an explicit lang block', () => {
     document.body.innerHTML = '<div lang="en"><p>All entries</p></div>'
 

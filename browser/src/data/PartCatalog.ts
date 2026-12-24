@@ -8,6 +8,7 @@ import {
   PART_DOCUMENTS,
   PART_SECTIONS,
   PART_TITLES,
+  PART_DOCUMENT_FR,
   publisherOf,
 } from './partMetadata'
 import type { PartDocument, PartSection } from './partMetadata'
@@ -57,6 +58,28 @@ const PARTS: readonly PartMeta[] = VISIBLE_SECTIONS.map(sectionToPartMeta)
 const partMap = new Map(PARTS.map(p => [p.partKey, p]))
 const documentMap = new Map(VISIBLE_DOCUMENTS.map(d => [d.partKey, d]))
 
+function localizePartDocument(doc: PartDocument, locale: Locale): PartDocument {
+  if (locale !== 'fr') return doc
+  const fr = PART_DOCUMENT_FR[doc.partKey]
+  return {
+    ...doc,
+    title: doc.shortTitleFr ?? doc.title,
+    shortTitle: doc.shortTitleFr ?? doc.shortTitle,
+    scope: fr?.scope ?? doc.scope,
+    highlights: fr?.highlights ?? doc.highlights,
+    note: fr?.note ?? doc.note,
+  }
+}
+
+function localizePartSection(section: PartSection, locale: Locale): PartSection {
+  if (locale !== 'fr') return section
+  return {
+    ...section,
+    title: section.titleFr ?? section.title,
+    description: section.descriptionFr ?? section.description,
+  }
+}
+
 const partsByDomainMap = new Map<Domain, PartMeta[]>()
 for (const p of PARTS) {
   let list = partsByDomainMap.get(p.domain)
@@ -78,11 +101,12 @@ export const PartCatalog = {
   documentMap,
   partsByDomainMap,
   resolveBasePartKey,
-  getPartDocument(partKey: string): PartDocument | undefined {
-    return documentMap.get(partKey)
+  getPartDocument(partKey: string, locale: Locale = getRequestLocale()): PartDocument | undefined {
+    const doc = documentMap.get(partKey)
+    return doc ? localizePartDocument(doc, locale) : undefined
   },
-  getAllDocuments(): readonly PartDocument[] {
-    return VISIBLE_DOCUMENTS
+  getAllDocuments(locale: Locale = getRequestLocale()): readonly PartDocument[] {
+    return VISIBLE_DOCUMENTS.map(doc => localizePartDocument(doc, locale))
   },
   getDomains(locale?: Locale): DomainInfo[] {
     const activeDomains = new Set(PARTS.map(p => p.domain))
@@ -102,8 +126,8 @@ export const PartCatalog = {
   getPartsByDomain(domain: Domain, locale: Locale = getRequestLocale()): PartMeta[] {
     return (partsByDomainMap.get(domain) ?? []).map(meta => localizePartMeta(meta, locale))
   },
-  getSectionsForDocument(docKey: string): PartSection[] {
-    return VISIBLE_SECTIONS.filter(s => s.parentDocument === docKey)
+  getSectionsForDocument(docKey: string, locale: Locale = getRequestLocale()): PartSection[] {
+    return VISIBLE_SECTIONS.filter(s => s.parentDocument === docKey).map(s => localizePartSection(s, locale))
   },
 }
 

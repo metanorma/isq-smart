@@ -34,15 +34,16 @@ const topDocs = new Map<string, DocEntry>()
 
 for (const d of publicationDocuments) {
   if (/^\d+$/.test(d.partKey)) {
-    topDocs.set(d.partKey, { ...d, link: `/documents/part-${d.partKey}` })
+    const localized = getPartDocument(d.partKey, locale)
+    topDocs.set(d.partKey, { ...d, title: localized?.title ?? d.title, link: `/documents/part-${d.partKey}` })
   }
 }
 
-for (const part of getAllParts()) {
+for (const part of getAllParts(locale)) {
   if (part.parentPart) continue
   if (isSubSection(part.partKey)) continue
   if (!topDocs.has(part.partKey)) {
-    const doc = getPartDocument(part.partKey)
+    const doc = getPartDocument(part.partKey, locale)
     topDocs.set(part.partKey, {
       partKey: part.partKey,
       title: part.title,
@@ -58,16 +59,16 @@ for (const part of getAllParts()) {
 }
 
 const parentParts = new Set<string>()
-for (const part of getAllParts()) {
+for (const part of getAllParts(locale)) {
   if (part.parentPart) parentParts.add(part.parentPart)
   if (isSubSection(part.partKey)) parentParts.add(basePartKey(part.partKey))
 }
 for (const pk of parentParts) {
   if (topDocs.has(pk)) continue
-  const partMeta = getPartMeta(pk)
-  const subParts = getAllParts().filter(p => p.parentPart === pk || p.partKey.startsWith(pk + '-'))
+  const partMeta = getPartMeta(pk, locale)
+  const subParts = getAllParts(locale).filter(p => p.parentPart === pk || p.partKey.startsWith(pk + '-'))
   const totalTerms = subParts.reduce((s, p) => s + partEntryCount(p.partKey), 0)
-  const doc = getPartDocument(pk)
+  const doc = getPartDocument(pk, locale)
   topDocs.set(pk, {
     partKey: pk,
     title: partMeta?.title || doc?.title || `Part ${pk}`,

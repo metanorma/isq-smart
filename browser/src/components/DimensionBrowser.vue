@@ -25,6 +25,7 @@ const props = defineProps<{
 }>()
 
 const locale = getRequestLocale()
+const isFr = locale === 'fr'
 const dimName = (dim: PhysicalDimension) => locale === 'fr' ? (dim.nameFr || dim.name) : dim.name
 
 const { searchQuery, filtered } = useLocalFilter(
@@ -80,8 +81,8 @@ const { searchQuery, filtered } = useLocalFilter(
 
           <!-- Stats — right-aligned -->
           <div class="hidden sm:flex items-center gap-3 flex-shrink-0 text-xs">
-            <span v-if="dim.isoEntries.length" class="text-indigo-600 dark:text-indigo-400 font-medium">{{ dim.isoEntries.length }} ISQ quantit{{ dim.isoEntries.length === 1 ? 'y' : 'ies' }}</span>
-            <span v-if="dim.isoUnitSlugs.length" class="text-slate-500 dark:text-slate-400">{{ dim.isoUnitSlugs.length }} unit{{ dim.isoUnitSlugs.length === 1 ? '' : 's' }}</span>
+            <span v-if="dim.isoEntries.length" class="text-indigo-600 dark:text-indigo-400 font-medium">{{ dim.isoEntries.length }} {{ isFr ? (dim.isoEntries.length === 1 ? 'grandeur ISQ' : 'grandeurs ISQ') : (dim.isoEntries.length === 1 ? 'ISQ quantity' : 'ISQ quantities') }}</span>
+            <span v-if="dim.isoUnitSlugs.length" class="text-slate-500 dark:text-slate-400">{{ dim.isoUnitSlugs.length }} {{ isFr ? (dim.isoUnitSlugs.length === 1 ? 'unité' : 'unités') : (dim.isoUnitSlugs.length === 1 ? 'unit' : 'units') }}</span>
           </div>
 
           <!-- Vector breakdown -->

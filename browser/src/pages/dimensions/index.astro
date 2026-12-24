@@ -3,9 +3,11 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import DimensionBrowser from '../../components/DimensionBrowser.vue'
 import { physicalDimensions } from '../../data/generated/physical-dimensions'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
 
 
 const withIsoCount = physicalDimensions.filter(d => d.isoEntries.length > 0).length
+const isFr = localeFromPath(Astro.url.pathname) === 'fr'
 ---
 
 <DefaultLayout titleKey="page.dimensions.browser_title" description="Browse all dimensions defined in the ISO 80000 & IEC 80000 series." descriptionKey="page.dimensions.description">
@@ -36,17 +38,19 @@ const withIsoCount = physicalDimensions.filter(d => d.isoEntries.length > 0).len
                 </a>
               </div>
               <p class="mt-2 text-sm leading-relaxed max-w-xl text-indigo-300/80">
-                {physicalDimensions.length} dimensional vectors. Each dimension defines a physical quantity's composition in base SI dimensions — length (L), mass (M), time (T), electric current (I), temperature (Θ), amount of substance (N), and luminous intensity (J).
+                {isFr
+                  ? `${physicalDimensions.length} vecteurs de dimension. Chaque dimension définit la composition d’une grandeur physique en dimensions SI de base — longueur (L), masse (M), temps (T), courant électrique (I), température (Θ), quantité de matière (N) et intensité lumineuse (J).`
+                  : `${physicalDimensions.length} dimensional vectors. Each dimension defines a physical quantity's composition in base SI dimensions — length (L), mass (M), time (T), electric current (I), temperature (Θ), amount of substance (N), and luminous intensity (J).`}
               </p>
             </div>
             <div class="flex gap-2 ml-auto flex-shrink-0 mb-1">
               <div class="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08]">
                 <span class="text-lg font-bold text-white heading-serif tabular-nums">{physicalDimensions.length}</span>
-                <span class="text-xs ml-1 text-indigo-300/70">dimensions</span>
+                <span class="text-xs ml-1 text-indigo-300/70">{isFr ? 'dimensions' : 'dimensions'}</span>
               </div>
               <div class="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08]">
                 <span class="text-lg font-bold text-white heading-serif tabular-nums">{withIsoCount}</span>
-                <span class="text-xs ml-1 text-indigo-300/70">linked to ISQ</span>
+                <span class="text-xs ml-1 text-indigo-300/70">{isFr ? 'liées à l’ISQ' : 'linked to ISQ'}</span>
               </div>
             </div>
           </div>

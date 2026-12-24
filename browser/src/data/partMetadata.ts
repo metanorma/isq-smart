@@ -128,3 +128,128 @@ export function publisherOf(partKey: string): 'ISO' | 'IEC' {
 export function partDocumentTitle(partKey: string): string | undefined {
   return PART_DOCUMENT_MAP.get(getBasePart(partKey))?.shortTitle
 }
+
+
+export interface PartDocumentFr {
+  scope: string
+  highlights: string[]
+  note?: string
+}
+
+export const PART_DOCUMENT_FR: Readonly<Record<string, PartDocumentFr>> = {
+  '1': {
+    scope: 'Informations générales et définitions pour la série ISO 80000 & CEI 80000.',
+    highlights: [],
+  },
+  '2': {
+    scope: 'Spécifie les symboles mathématiques, explique leur signification et fournit leurs équivalents verbaux et applications. Couvre les symboles utilisés en sciences naturelles et en technique — des variables et fonctions de base à la théorie des ensembles, la logique, le calcul, les vecteurs, les tenseurs et les fonctions spéciales.',
+    highlights: [
+      'Organisé en 16 tableaux thématiques — chaque tableau donne le symbole, sa signification et sa lecture orale',
+      'Les entrées servent à l’identification et à la communication, et non à des définitions mathématiques complètes',
+      'Couvre la logique classique, la théorie axiomatique des ensembles, la combinatoire, le calcul, les systèmes de coordonnées et les transformées',
+      'Remplace la première édition (2009) avec des précisions sur les types de police, les scalaires, les vecteurs et les tenseurs',
+    ],
+  },
+  '3': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs d’espace et de temps — les dimensions fondamentales de l’ISQ. Couvre longueur, aire, volume, angle, courbure, durée, fréquence, vitesse, accélération et grandeurs associées.',
+    highlights: [
+      'Définit les grandeurs de base longueur et temps, ainsi que leurs grandeurs dérivées',
+      'Couvre les angles plans et solides, y compris le radian et le stéradian comme unités de dimension un',
+      'Inclut des facteurs de conversion entre unités courantes (p. ex. degré en radian, km/h en m/s)',
+      'La deuxième édition simplifie le tableau et rend les définitions plus précises physiquement',
+    ],
+  },
+  '4': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de mécanique — masse, force, pression, énergie, puissance, quantité de mouvement et grandeurs associées décrivant le mouvement et l’équilibre des corps physiques.',
+    highlights: [
+      'Définit la grandeur de base masse et son réseau étendu de grandeurs mécaniques dérivées',
+      'Couvre la quantité de mouvement et l’énergie newtoniennes (classiques) et relativistes',
+      'Distingue le poids (une force) de la masse — source fréquente de confusion',
+      'Inclut pression, contrainte, viscosité et tension superficielle aux côtés de l’énergie et de la puissance',
+    ],
+  },
+  '5': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de thermodynamique — température, chaleur, entropie, enthalpie et grandeurs associées décrivant l’énergie thermique et ses transformations.',
+    highlights: [
+      'Définit la grandeur de base température thermodynamique et sa grandeur dérivée température Celsius',
+      'Couvre les propriétés thermodynamiques extensives et spécifiques — entropie, enthalpie, énergie de Gibbs, énergie de Helmholtz',
+      'Inclut les coefficients de transfert thermique, la conductivité thermique et la résistance thermique',
+      'Se relie à la partie 4 (mécanique) par le travail pression-volume et à la partie 9 (chimie) par la thermodynamique chimique',
+    ],
+  },
+  '6': {
+    scope: 'Noms, symboles et définitions des grandeurs et unités de l’électromagnétisme. Fondé sur l’électromagnétisme classique (équations de Maxwell) sans référence aux théories quantiques des champs.',
+    highlights: [
+      'L’une des deux parties publiées par la CEI — élaborée par IEC/TC 25 en étroite coopération avec ISO/TC 12',
+      'Couvre champs électriques et magnétiques, charge, courant, tension, résistance, capacitance, inductance et ondes électromagnétiques',
+      'La deuxième édition ajoute la charge élémentaire comme élément défini et introduit la tension induite',
+      'Explique les conventions pour les grandeurs sinusoïdales, les représentations complexes (phaseurs) et les valeurs efficaces',
+      'Décrit la hiérarchie des unités : unités SI d’abord, puis unités non-SI acceptées, puis unités CGS dépréciées en annexes informatives',
+    ],
+    note: 'Conforme au Vocabulaire électrotechnique international (CEI 60050) pour la terminologie.',
+  },
+  '7': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de la lumière et du rayonnement optique dans la gamme de longueurs d’onde d’environ 1 nm à 1 mm — faisant le lien entre mesures radiométriques, photométriques et photoniques.',
+    highlights: [
+      'Distingue trois catégories de grandeurs : radiométriques (tout rayonnement EM), photométriques (lumière visible pondérée par la vision humaine) et photoniques (basées sur le nombre de particules)',
+      'Utilise des conventions d’indice : « e » pour énergétique/radiométrique, « v » pour visible/photométrique, « p » pour grandeurs photoniques',
+      'Couvre les grandeurs spectrales — dérivées par rapport à la longueur d’onde, la fréquence ou le nombre d’onde — et leurs interrelations mathématiques',
+      'Explique les trois régimes visuels : photopique (jour), scotopique (nuit) et mésopique (intermédiaire), chacun avec des fonctions d’efficacité lumineuse différentes',
+      'Conserve le stéradian en photométrie et radiométrie par commodité pratique',
+    ],
+    note: 'Renvoie à la partie 10 pour les grandeurs de rayonnement ionisant. Les valeurs d’efficacité lumineuse spectrale reposent sur les normes CIE de 1924 (photopique) et 1951 (scotopique).',
+  },
+  '8': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs d’acoustique — pression acoustique, intensité, puissance, impédance et grandeurs associées décrivant la génération, la propagation et la réception du son.',
+    highlights: [
+      'Couvre pression acoustique, vitesse particulaire, intensité acoustique, puissance acoustique et impédance acoustique',
+      'Inclut les grandeurs logarithmiques (niveau de pression acoustique, niveau de puissance acoustique) exprimées en décibels',
+      'Traite du son aérien et du son transmis par les structures',
+    ],
+  },
+  '9': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de chimie physique et de physique moléculaire — concentration, activité, vitesses de réaction, propriétés de transport et caractéristiques moléculaires.',
+    highlights: [
+      'Utilise des conventions d’indices et de notation spécialisées : symboles de substance en indice, indicateurs d’état entre parenthèses (s, l, g), astérisque pour les substances pures, signe plimsoll pour les états standard',
+      'Couvre les propriétés thermodynamiques extensives et intensives aux côtés des grandeurs cinétiques et de transport',
+      'Inclut les propriétés atomiques et moléculaires — numéro atomique, nombre de masse, masse atomique relative, moment dipolaire électrique',
+      'Les conventions de sommation assurent la cohérence entre chimie des mélanges et des solutions',
+    ],
+  },
+  '10': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de physique atomique et nucléaire — énergies de particules, sections efficaces, taux de désintégration, dosimétrie des rayonnements et paramètres des réactions nucléaires.',
+    highlights: [
+      'Valeurs numériques des constantes fondamentales issues des valeurs recommandées CODATA — les utilisateurs sont invités à vérifier les mises à jour',
+      'Définit l’électronvolt (eV) comme l’énergie acquise par un électron franchissant une différence de potentiel de 1 V dans le vide',
+      'Traite de la distinction importante entre grandeurs stochastiques (suivant des distributions de probabilité) et grandeurs non stochastiques (basées sur des valeurs attendues)',
+      'La deuxième édition aligne les définitions sur le rapport ICRU 85a et rend les remarques physiquement plus précises',
+    ],
+  },
+  '11': {
+    scope: 'Noms, symboles et définitions des nombres caractéristiques (grandeurs sans dimension) utilisés pour décrire les phénomènes de transport et de transfert — Reynolds, Mach, Prandtl, Nusselt et bien d’autres.',
+    highlights: [
+      'Les nombres caractéristiques sont des grandeurs de dimension un qui décrivent le comportement de processus naturels et techniques ou révèlent des similitudes entre processus différents',
+      'Souvent exprimés comme rapports de forces, d’énergies ou de temps caractéristiques',
+      'La même équation peut définir des nombres différents selon le processus physique auquel elle s’applique',
+      'Organisé par type de processus : similitude dynamique, transfert de chaleur et de masse, magnétohydrodynamique, transfert radiatif et turbulence',
+      'Ne contient que les nombres les plus couramment utilisés — les formes alternatives (inverses, versions au carré) sont généralement dépréciées',
+    ],
+  },
+  '12': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs de physique de la matière condensée — conductivité électrique et thermique, propriétés magnétiques, paramètres de réseau et phénomènes de l’état solide.',
+    highlights: [
+      'Couvre les grandeurs décrivant les propriétés électroniques, magnétiques, thermiques et structurales des solides et des liquides',
+      'Inclut paramètres de réseau, température de Debye, masse effective, densité de porteurs et mobilité',
+      'Traite des matériaux cristallins et non cristallins',
+    ],
+  },
+  '13': {
+    scope: 'Noms, symboles, définitions et unités des grandeurs et unités utilisées en science et technologie de l’information — contenu informationnel, entropie, débits, capacité de stockage et préfixes binaires.',
+    highlights: [
+      'L’une des deux parties publiées par la CEI — explicitement bilingue (anglais et français)',
+      'Définit les préfixes binaires : kibi (Ki), mebi (Mi), gibi (Gi), tebi (Ti), pebi (Pi), exbi (Ei), zebi (Zi), yobi (Yi)',
+      'La deuxième édition ajoute robi (Ri) pour 2⁹⁰ et quebi (Qi) pour 2¹⁰⁰, alignés sur les nouveaux préfixes SI ronna et quetta adoptés à la CGPM 2022',
+      'Succède aux sous-articles 3.8 et 3.9 de la CEI 60027-2:2005, norme antérieure pour les symboles littéraux en électrotechnique',
+    ],
+  },
+}

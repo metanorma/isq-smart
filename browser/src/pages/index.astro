@@ -9,11 +9,14 @@ import { quantitiesIndex } from '../data/generated/domain-index'
 import { generateIndexJsonLd, serializeJsonLd } from '../data/serialization'
 import { accentGradient, neonColors } from '../composables/useAccent'
 import { asset } from '../lib/asset'
+import { localeFromPath } from '../i18n/locale'
 
 
-const domains = getDomains()
-const parts = getPartsByDomain('quantities')
-const mathParts = getPartsByDomain('math')
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
+const domains = getDomains(locale)
+const parts = getPartsByDomain('quantities', locale)
+const mathParts = getPartsByDomain('math', locale)
 
 const quantitiesCount = parts.reduce((s, p) => s + partEntryCount(p.partKey), 0)
 const mathCount = mathParts.reduce((s, p) => s + partEntryCount(p.partKey), 0)
@@ -40,20 +43,22 @@ const qtyById = new Map(quantitiesIndex.map(e => [e.i, e]))
 const unitBySlug = new Map(units.map(u => [u.slug, u]))
 
 const featured: { type: string; badge: string; name: string; detail: string; link: string }[] = []
+const qtyName = (e: typeof quantitiesIndex[number]) => isFr ? (e.fn || e.t) : e.t
+const qtyWord = isFr ? 'grandeurs' : 'quantities'
 const q1 = qtyById.get('t3-1.1')
-if (q1) featured.push({ type: 'quantity', badge: q1.n, name: q1.t, detail: q1.u[0] ?? '', link: entryUrl(q1.p, q1.i) })
+if (q1) featured.push({ type: 'quantity', badge: q1.n, name: qtyName(q1), detail: q1.u[0] ?? '', link: entryUrl(q1.p, q1.i) })
 const u1 = unitBySlug.get('metre')
-if (u1) featured.push({ type: 'unit', badge: u1.symbols[0] ?? 'm', name: u1.name, detail: `${u1.quantityCount} quantities`, link: asset(`/units/${u1.slug}`) })
+if (u1) featured.push({ type: 'unit', badge: u1.symbols[0] ?? 'm', name: isFr ? (u1.nameFr || u1.name) : u1.name, detail: `${u1.quantityCount} ${qtyWord}`, link: asset(`/units/${u1.slug}`) })
 const q2 = qtyById.get('t4-1')
-if (q2) featured.push({ type: 'quantity', badge: q2.n, name: q2.t, detail: q2.u[0] ?? '', link: entryUrl(q2.p, q2.i) })
+if (q2) featured.push({ type: 'quantity', badge: q2.n, name: qtyName(q2), detail: q2.u[0] ?? '', link: entryUrl(q2.p, q2.i) })
 const u2 = unitBySlug.get('kelvin')
-if (u2) featured.push({ type: 'unit', badge: u2.symbols[0] ?? 'K', name: u2.name, detail: `${u2.quantityCount} quantities`, link: asset(`/units/${u2.slug}`) })
+if (u2) featured.push({ type: 'unit', badge: u2.symbols[0] ?? 'K', name: isFr ? (u2.nameFr || u2.name) : u2.name, detail: `${u2.quantityCount} ${qtyWord}`, link: asset(`/units/${u2.slug}`) })
 const q3 = qtyById.get('t6-1')
-if (q3) featured.push({ type: 'quantity', badge: q3.n, name: q3.t, detail: q3.u[0] ?? '', link: entryUrl(q3.p, q3.i) })
+if (q3) featured.push({ type: 'quantity', badge: q3.n, name: qtyName(q3), detail: q3.u[0] ?? '', link: entryUrl(q3.p, q3.i) })
 const u3 = unitBySlug.get('ampere')
-if (u3) featured.push({ type: 'unit', badge: u3.symbols[0] ?? 'A', name: u3.name, detail: `${u3.quantityCount} quantities`, link: asset(`/units/${u3.slug}`) })
+if (u3) featured.push({ type: 'unit', badge: u3.symbols[0] ?? 'A', name: isFr ? (u3.nameFr || u3.name) : u3.name, detail: `${u3.quantityCount} ${qtyWord}`, link: asset(`/units/${u3.slug}`) })
 
-const marqueeItems = quantitiesIndex.slice(0, 80).map(e => ({ text: e.t, sym: e.s[0] }))
+const marqueeItems = quantitiesIndex.slice(0, 80).map(e => ({ text: isFr ? (e.fn || e.t) : e.t, sym: e.s[0] }))
 ---
 
 <DefaultLayout
@@ -125,9 +130,9 @@ const marqueeItems = quantitiesIndex.slice(0, 80).map(e => ({ text: e.t, sym: e.
                 ))}
               </div>
               <div class="flex border-t border-white/[0.06] divide-x divide-white/[0.06]">
-                <a href={asset("/quantities")} class="flex-1 px-3 py-2 text-xs text-brand-300/50 hover:text-brand-200 transition-colors text-center">{quantitiesCount} quantities</a>
-                <a href={asset("/units")} class="flex-1 px-3 py-2 text-xs text-teal-300/50 hover:text-teal-200 transition-colors text-center">{totalUnits} units</a>
-                <a href={asset("/dimensions")} class="flex-1 px-3 py-2 text-xs text-amber-300/50 hover:text-amber-200 transition-colors text-center">{totalDims} dimensions</a>
+                <a href={asset("/quantities")} class="flex-1 px-3 py-2 text-xs text-brand-300/50 hover:text-brand-200 transition-colors text-center">{quantitiesCount} {isFr ? 'grandeurs' : 'quantities'}</a>
+                <a href={asset("/units")} class="flex-1 px-3 py-2 text-xs text-teal-300/50 hover:text-teal-200 transition-colors text-center">{totalUnits} {isFr ? 'unités' : 'units'}</a>
+                <a href={asset("/dimensions")} class="flex-1 px-3 py-2 text-xs text-amber-300/50 hover:text-amber-200 transition-colors text-center">{totalDims} {isFr ? 'dimensions' : 'dimensions'}</a>
               </div>
             </div>
           </div>

@@ -117,3 +117,12 @@ test('French route hydrates localized controls and search', async ({ page }) => 
   await page.waitForURL(/\/isq-smart\/fr\/quantities\/part-4\/t4-1\/?$/)
   expect(errors).toEqual([])
 })
+
+test('French editorial pages render translated prose', async ({ page }) => {
+  await page.goto('fr/about/')
+  await expect(page.locator('h1')).toContainText('À propos d’ISO 80000 & CEI 80000')
+  await expect(page.getByText('De quoi s’agit-il ?')).toBeVisible()
+  await page.goto('fr/reference/')
+  await expect(page.locator('h1')).toContainText('Référence')
+  await expect(page.getByRole('heading', { name: 'Modèles d’URL' })).toBeVisible()
+})

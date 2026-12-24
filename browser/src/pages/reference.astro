@@ -2,6 +2,9 @@
 import DefaultLayout from '../layouts/DefaultLayout.astro'
 import DatasetDownload from '../components/DatasetDownload.vue'
 import { asset } from '../lib/asset'
+import { localeFromPath } from '../i18n/locale'
+
+const isFr = localeFromPath(Astro.url.pathname) === 'fr'
 
 ---
 
@@ -22,13 +25,15 @@ import { asset } from '../lib/asset'
       <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="max-w-3xl page-enter">
           <div class="flex items-center gap-2 text-xs text-indigo-300/60 mb-5">
-            <a href={asset("/")} class="hover:text-indigo-200 transition-colors">Home</a>
+            <a href={asset("/")} class="hover:text-indigo-200 transition-colors">{isFr ? 'Accueil' : 'Home'}</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
           </div>
           <div class="text-3xl mb-2">📖</div>
-          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif">Reference</h1>
+          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif">{isFr ? 'Référence' : 'Reference'}</h1>
           <p class="mt-2 text-sm leading-relaxed max-w-xl text-indigo-300/80">
-            How to cite, export, and programmatically access the ISO 80000 &amp; IEC 80000 entries. Every page includes machine-readable JSON-LD, and entries can be exported as RDF Turtle.
+            {isFr
+              ? 'Comment citer, exporter et accéder par programmation aux entrées ISO 80000 & CEI 80000. Chaque page inclut du JSON-LD lisible par machine, et les entrées peuvent être exportées en RDF Turtle.'
+              : 'How to cite, export, and programmatically access the ISO 80000 & IEC 80000 entries. Every page includes machine-readable JSON-LD, and entries can be exported as RDF Turtle.'}
           </p>
         </div>
       </div>
@@ -38,49 +43,49 @@ import { asset } from '../lib/asset'
     <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
       <!-- URL patterns -->
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">URL Patterns</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">{isFr ? 'Modèles d’URL' : 'URL Patterns'}</h2>
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="group p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center">
                 <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
               </div>
-              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">Domain</div>
+              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">{isFr ? 'Domaine' : 'Domain'}</div>
             </div>
             <code class="text-sm font-mono text-slate-700 dark:text-slate-300">/quantities</code>
-            <span class="text-slate-400 dark:text-slate-500 mx-2 text-xs">or</span>
+            <span class="text-slate-400 dark:text-slate-500 mx-2 text-xs">{isFr ? 'ou' : 'or'}</span>
             <code class="text-sm font-mono text-slate-700 dark:text-slate-300">/math</code>
-            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Browse all parts within a domain.</p>
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">{isFr ? 'Parcourir toutes les parties d’un domaine.' : 'Browse all parts within a domain.'}</p>
           </div>
           <div class="group p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center">
                 <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
               </div>
-              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">Part</div>
+              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">{isFr ? 'Partie' : 'Part'}</div>
             </div>
             <code class="text-sm font-mono text-slate-700 dark:text-slate-300">/quantities/part-3</code>
-            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">List all entries in a part.</p>
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">{isFr ? 'Lister toutes les entrées d’une partie.' : 'List all entries in a part.'}</p>
           </div>
           <div class="group p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center">
                 <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12H9.75m3 0h.008v.008H12V12.75zm-3 0h.008v.008H9V12.75z"/></svg>
               </div>
-              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">Entry</div>
+              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">{isFr ? 'Entrée' : 'Entry'}</div>
             </div>
             <code class="text-sm font-mono text-slate-700 dark:text-slate-300">/quantities/part-3/t3-1.1</code>
-            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Individual entry with full definition, units, and JSON-LD.</p>
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">{isFr ? 'Entrée individuelle avec définition complète, unités et JSON-LD.' : 'Individual entry with full definition, units, and JSON-LD.'}</p>
           </div>
           <div class="group p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center">
                 <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/></svg>
               </div>
-              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">Unit</div>
+              <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wider">{isFr ? 'Unité' : 'Unit'}</div>
             </div>
             <code class="text-sm font-mono text-slate-700 dark:text-slate-300">/units/metre</code>
-            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Unit detail with all linked quantities.</p>
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">{isFr ? 'Détail d’une unité avec toutes les grandeurs liées.' : 'Unit detail with all linked quantities.'}</p>
           </div>
         </div>
       </div>
@@ -88,14 +93,16 @@ import { asset } from '../lib/asset'
       <!-- URN schemes -->
       <div>
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif">URN Identifier Schemes</h2>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif">{isFr ? 'Schémas d’identifiants URN' : 'URN Identifier Schemes'}</h2>
           <a href={asset("/reference/urn-patterns")} class="inline-flex items-center gap-1.5 text-xs text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 font-medium transition-colors">
-            Full reference
+            {isFr ? 'Référence complète' : 'Full reference'}
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
           </a>
         </div>
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-          ISO and IEC use different URN schemes for referencing standard content. ISO follows RFC 5141; IEC uses its own internal scheme with date-based edition identifiers.
+          {isFr
+            ? 'L’ISO et la CEI utilisent des schémas URN différents pour référencer le contenu des normes. L’ISO suit la RFC 5141 ; la CEI utilise son propre schéma interne avec des identifiants d’édition datés.'
+            : 'ISO and IEC use different URN schemes for referencing standard content. ISO follows RFC 5141; IEC uses its own internal scheme with date-based edition identifiers.'}
         </p>
         <div class="grid sm:grid-cols-2 gap-4">
           <!-- ISO URN -->
@@ -104,22 +111,30 @@ import { asset } from '../lib/asset'
               <span class="text-xs font-bold tracking-wider text-brand-600 dark:text-brand-400">ISO</span>
               <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">RFC 5141 URN</span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Example: ISO 80000-3, Item 3-1.1</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{isFr ? 'Exemple : ISO 80000-3, élément 3-1.1' : 'Example: ISO 80000-3, Item 3-1.1'}</p>
             <div class="px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-emerald-400 overflow-x-auto">
               urn:iso:std:iso:80000:-3:ed-2:en:item:3-1.1
             </div>
             <div class="mt-4 space-y-2">
               <div class="flex items-baseline gap-2 text-xs">
-                <span class="text-xs font-mono text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-1.5 py-0.5 rounded flex-shrink-0">Part</span>
+                <span class="text-xs font-mono text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-1.5 py-0.5 rounded flex-shrink-0">{isFr ? 'Partie' : 'Part'}</span>
                 <code class="text-slate-600 dark:text-slate-400">urn:iso:std:iso:80000:-3:ed-2:en</code>
               </div>
               <div class="flex items-baseline gap-2 text-xs">
-                <span class="text-xs font-mono text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-1.5 py-0.5 rounded flex-shrink-0">Entry</span>
+                <span class="text-xs font-mono text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-1.5 py-0.5 rounded flex-shrink-0">{isFr ? 'Entrée' : 'Entry'}</span>
                 <code class="text-slate-600 dark:text-slate-400">…:item:3-1.1</code>
               </div>
             </div>
             <p class="mt-3 text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
-              Uses base part number in the part segment. The <code class="text-slate-500 dark:text-slate-400">:item:</code> fragment type is specific to the ISO 80000 &amp; IEC 80000 series — RFC 5141 supports <code class="text-slate-500 dark:text-slate-400">docelement</code> for clauses, figures, and terms, but not <code class="text-slate-500 dark:text-slate-400">item</code>.
+              {isFr ? (
+                <>
+                  Utilise le numéro de partie de base dans le segment de partie. Le type de fragment <code class="text-slate-500 dark:text-slate-400">:item:</code> est propre à la série ISO 80000 &amp; CEI 80000 — la RFC 5141 prend en charge <code class="text-slate-500 dark:text-slate-400">docelement</code> pour les articles, figures et termes, mais pas <code class="text-slate-500 dark:text-slate-400">item</code>.
+                </>
+              ) : (
+                <>
+                  Uses base part number in the part segment. The <code class="text-slate-500 dark:text-slate-400">:item:</code> fragment type is specific to the ISO 80000 &amp; IEC 80000 series — RFC 5141 supports <code class="text-slate-500 dark:text-slate-400">docelement</code> for clauses, figures, and terms, but not <code class="text-slate-500 dark:text-slate-400">item</code>.
+                </>
+              )}
             </p>
           </div>
 
@@ -127,18 +142,18 @@ import { asset } from '../lib/asset'
           <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-teal-200/50 dark:border-teal-800/40">
             <div class="flex items-center gap-2 mb-4">
               <span class="text-xs font-bold tracking-wider text-teal-600 dark:text-teal-400">IEC</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">IEC Internal URN</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">{isFr ? 'URN interne CEI' : 'IEC Internal URN'}</span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Example: IEC 80000-6, Item 6-42.1</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{isFr ? 'Exemple : CEI 80000-6, élément 6-42.1' : 'Example: IEC 80000-6, Item 6-42.1'}</p>
             <div class="space-y-2">
               <div>
-                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Database form (used here)</div>
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{isFr ? 'Forme base de données (utilisée ici)' : 'Database form (used here)'}</div>
                 <div class="px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-emerald-400 overflow-x-auto">
                   urn:iec:std:iec:80000-6-42.1:2022-11:::
                 </div>
               </div>
               <div>
-                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Component form</div>
+                <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{isFr ? 'Forme à composants' : 'Component form'}</div>
                 <div class="px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-slate-500 overflow-x-auto">
                   urn:iec:std:iec:80000-6:2022-11:::#item-6-42.1
                 </div>
@@ -146,16 +161,24 @@ import { asset } from '../lib/asset'
             </div>
             <div class="mt-4 space-y-2">
               <div class="flex items-baseline gap-2 text-xs">
-                <span class="text-xs font-mono text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded flex-shrink-0">Part</span>
+                <span class="text-xs font-mono text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded flex-shrink-0">{isFr ? 'Partie' : 'Part'}</span>
                 <code class="text-slate-600 dark:text-slate-400">urn:iec:std:iec:80000-6:2022-11:::</code>
               </div>
               <div class="flex items-baseline gap-2 text-xs">
-                <span class="text-xs font-mono text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded flex-shrink-0">Entry</span>
+                <span class="text-xs font-mono text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/40 px-1.5 py-0.5 rounded flex-shrink-0">{isFr ? 'Entrée' : 'Entry'}</span>
                 <code class="text-slate-600 dark:text-slate-400">urn:iec:std:iec:80000-6-42.1:2022-11:::</code>
               </div>
             </div>
             <p class="mt-3 text-xs text-slate-400 dark:text-slate-500 leading-relaxed">
-              IEC uses a date-based edition identifier (e.g. <code class="text-slate-500 dark:text-slate-400">2022-11</code>). The database form embeds the item number directly in the namespace path rather than as a fragment.
+              {isFr ? (
+                <>
+                  La CEI utilise un identifiant d’édition daté (p. ex. <code class="text-slate-500 dark:text-slate-400">2022-11</code>). La forme base de données intègre le numéro d’élément directement dans le chemin d’espace de noms plutôt que comme fragment.
+                </>
+              ) : (
+                <>
+                  IEC uses a date-based edition identifier (e.g. <code class="text-slate-500 dark:text-slate-400">2022-11</code>). The database form embeds the item number directly in the namespace path rather than as a fragment.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -163,9 +186,9 @@ import { asset } from '../lib/asset'
 
       <!-- Citation formats -->
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">Citation Formats</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">{isFr ? 'Formats de citation' : 'Citation Formats'}</h2>
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
-          Every entry page provides citation and export options:
+          {isFr ? 'Chaque page d’entrée propose des options de citation et d’export :' : 'Every entry page provides citation and export options:'}
         </p>
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-amber-200 dark:hover:border-amber-700 hover:shadow-sm transition-all">
@@ -173,7 +196,7 @@ import { asset } from '../lib/asset'
               <div class="w-2 h-2 rounded-full bg-amber-400" />
               <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">URN</h3>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Stable URN identifier (ISO RFC 5141 or IEC scheme).</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{isFr ? 'Identifiant URN stable (RFC 5141 ISO ou schéma CEI).' : 'Stable URN identifier (ISO RFC 5141 or IEC scheme).'}</p>
             <div class="mt-3 px-3 py-2 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-emerald-400 overflow-x-auto">
               urn:iso:std:iso:80000:-3:ed-2:en:item:3-1.1
             </div>
@@ -183,7 +206,7 @@ import { asset } from '../lib/asset'
               <div class="w-2 h-2 rounded-full bg-brand-400" />
               <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">BibTeX</h3>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Standard bibliographic format for LaTeX papers.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{isFr ? 'Format bibliographique standard pour les articles LaTeX.' : 'Standard bibliographic format for LaTeX papers.'}</p>
             <div class="mt-3 px-3 py-2 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-slate-400 overflow-x-auto whitespace-pre">@standard{"{iso80000-3-2019-3-1-1,"}
   title = {"{ISO 80000-3},"}
   year = {"{2019}}"}</div>
@@ -193,7 +216,7 @@ import { asset } from '../lib/asset'
               <div class="w-2 h-2 rounded-full bg-violet-400" />
               <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">RDF Turtle</h3>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">W3C RDF serialization for linked data.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{isFr ? 'Sérialisation RDF du W3C pour les données liées.' : 'W3C RDF serialization for linked data.'}</p>
             <div class="mt-3 px-3 py-2 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-slate-400 overflow-x-auto whitespace-pre">@prefix isq: &lt;...&gt; .
 @prefix smart: &lt;...&gt; .</div>
           </div>
@@ -202,7 +225,7 @@ import { asset } from '../lib/asset'
               <div class="w-2 h-2 rounded-full bg-teal-400" />
               <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">JSON-LD</h3>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Linked data format embedded in every page.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{isFr ? 'Format de données liées intégré à chaque page.' : 'Linked data format embedded in every page.'}</p>
             <div class="mt-3 px-3 py-2 rounded-lg bg-slate-900 dark:bg-dark-700 font-mono text-xs text-slate-400 overflow-x-auto whitespace-pre">{"{"}
   "@type": "isq:Quantity",
   "dcterms:identifier": "3-1.1"
@@ -213,7 +236,7 @@ import { asset } from '../lib/asset'
 
       <!-- Data sources -->
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">Data Sources</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">{isFr ? 'Sources de données' : 'Data Sources'}</h2>
         <div class="grid sm:grid-cols-3 gap-4">
           <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="w-9 h-9 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center mb-3">
@@ -221,7 +244,7 @@ import { asset } from '../lib/asset'
             </div>
             <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">ISO 80000 &amp; IEC 80000</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Quantities, units, and definitions drawn from the published ISO 80000 &amp; IEC 80000 series.
+              {isFr ? 'Grandeurs, unités et définitions issues de la série publiée ISO 80000 & CEI 80000.' : 'Quantities, units, and definitions drawn from the published ISO 80000 & IEC 80000 series.'}
             </p>
           </div>
           <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
@@ -230,16 +253,16 @@ import { asset } from '../lib/asset'
             </div>
             <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">UnitsDB &amp; UnitsML</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Cross-referenced units database providing symbol mapping and quantity-unit relationships.
+              {isFr ? 'Base de données d’unités référencée fournissant le mappage des symboles et les relations grandeur-unité.' : 'Cross-referenced units database providing symbol mapping and quantity-unit relationships.'}
             </p>
           </div>
           <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
             <div class="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center mb-3">
               <svg class="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></svg>
             </div>
-            <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">SMART Ontology</h3>
+            <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">{isFr ? 'Ontologie SMART' : 'SMART Ontology'}</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Information model annotations from the SmartSDU Core Ontology for machine-readable standards.
+              {isFr ? 'Annotations du modèle d’information de l’ontologie SmartSDU Core pour des normes lisibles par machine.' : 'Information model annotations from the SmartSDU Core Ontology for machine-readable standards.'}
             </p>
           </div>
         </div>
@@ -247,8 +270,8 @@ import { asset } from '../lib/asset'
 
       <!-- Dataset Downloads -->
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-4">Dataset Downloads</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Download the complete ISO &amp; IEC 80000 entry dataset in machine-readable linked data formats for semantic web consumption.</p>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-4">{isFr ? 'Téléchargements de jeux de données' : 'Dataset Downloads'}</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">{isFr ? 'Téléchargez le jeu de données complet des entrées ISO & CEI 80000 dans des formats de données liées lisibles par machine pour le web sémantique.' : 'Download the complete ISO & IEC 80000 entry dataset in machine-readable linked data formats for semantic web consumption.'}</p>
         <DatasetDownload client:idle />
       </div>
 
@@ -267,17 +290,16 @@ import { asset } from '../lib/asset'
 
       <!-- Attribution & disclaimer -->
       <div class="pt-8 border-t border-slate-200/60 dark:border-dark-600/60">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">Attribution &amp; Disclaimer</h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-6">{isFr ? 'Attribution et avertissement' : 'Attribution & Disclaimer'}</h2>
         <div class="p-5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/40 dark:border-amber-800/30 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
-            ISO 80000 &amp; IEC 80000 are published separately by ISO and IEC. This browser is a community
-            contribution designed to assist users of ISO|IEC 80000; it is not an official ISO or IEC publication
-            and is not affiliated with or endorsed by ISO or IEC. No licensing agreement with ISO or IEC is in place.
-            For the authoritative text of the standards, consult the official ISO and IEC publications.
+            {isFr
+              ? 'ISO 80000 & CEI 80000 sont publiées séparément par l’ISO et la CEI. Ce navigateur est une contribution communautaire conçue pour aider les utilisateurs d’ISO|CEI 80000 ; il n’est pas une publication officielle de l’ISO ou de la CEI et n’est ni affilié à, ni approuvé par l’ISO ou la CEI. Aucun accord de licence avec l’ISO ou la CEI n’est en place. Pour le texte faisant foi des normes, consultez les publications officielles de l’ISO et de la CEI.'
+              : 'ISO 80000 & IEC 80000 are published separately by ISO and IEC. This browser is a community contribution designed to assist users of ISO|IEC 80000; it is not an official ISO or IEC publication and is not affiliated with or endorsed by ISO or IEC. No licensing agreement with ISO or IEC is in place. For the authoritative text of the standards, consult the official ISO and IEC publications.'}
           </p>
           <p class="mt-2">
-            Data sourced from the published ISO 80000 &amp; IEC 80000 series and UnitsDB.
-            <a href={asset('/about') + '#disclaimer'} class="text-brand-600 dark:text-brand-400 hover:underline">Status &amp; disclaimer</a>
+            {isFr ? 'Données issues de la série publiée ISO 80000 & CEI 80000 et de UnitsDB.' : 'Data sourced from the published ISO 80000 & IEC 80000 series and UnitsDB.'}
+            <a href={asset('/about') + '#disclaimer'} class="text-brand-600 dark:text-brand-400 hover:underline">{isFr ? 'Statut et avertissement' : 'Status & disclaimer'}</a>
           </p>
         </div>
       </div>

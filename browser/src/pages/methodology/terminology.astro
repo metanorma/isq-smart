@@ -4,71 +4,104 @@ import Breadcrumb from '../../components/Breadcrumb.astro'
 import MethodologyNav from '../../components/MethodologyNav.astro'
 import SectionHead from '../../components/SectionHead.astro'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
+
+const isFr = localeFromPath(Astro.url.pathname) === 'fr'
 
 const terms = [
   {
     term: 'Quantity',
+    termFr: 'Grandeur',
     symbol: 'Q',
     def: 'A property of a phenomenon, body, or substance that can be expressed as a number multiplied by a unit. The fundamental concept of metrology — everything ISO 80000 defines is a quantity.',
+    defFr: 'Propriété d’un phénomène, d’un corps ou d’une substance pouvant s’exprimer comme un nombre multiplié par une unité. Concept fondamental de la métrologie — tout ce que définit l’ISO 80000 est une grandeur.',
     example: 'length, mass, time, electric current, temperature',
+    exampleFr: 'longueur, masse, temps, courant électrique, température',
   },
   {
     term: 'Kind of quantity',
+    termFr: 'Genre de grandeur',
     def: 'A grouping of quantities that can be compared, added, and subtracted because they share the same dimension. Length, width, and wavelength are all the same kind (dimension L).',
+    defFr: 'Regroupement de grandeurs comparables, additionnables et soustractibles car partageant la même dimension. Longueur, largeur et longueur d’onde appartiennent au même genre (dimension L).',
     example: 'all length-type quantities share kind L',
+    exampleFr: 'toutes les grandeurs de type longueur partagent le genre L',
   },
   {
     term: 'Base quantity',
+    termFr: 'Grandeur de base',
     def: 'One of the seven quantities that form the foundation of the International System of Quantities (ISQ). All other quantities are derived from these.',
+    defFr: 'L’une des sept grandeurs qui forment le fondement du Système international des grandeurs (ISQ). Toutes les autres grandeurs en sont dérivées.',
     example: 'length, mass, time, electric current, temperature, amount of substance, luminous intensity',
+    exampleFr: 'longueur, masse, temps, courant électrique, température, quantité de matière, intensité lumineuse',
   },
   {
     term: 'Derived quantity',
+    termFr: 'Grandeur dérivée',
     def: 'A quantity defined in terms of base quantities via a system of equations. Most quantities in ISO 80000 are derived.',
+    defFr: 'Grandeur définie en fonction des grandeurs de base par un système d’équations. La plupart des grandeurs de l’ISO 80000 sont dérivées.',
     example: 'velocity = length / time, density = mass / volume',
+    exampleFr: 'vitesse = longueur / temps, masse volumique = masse / volume',
   },
   {
     term: 'Dimension',
+    termFr: 'Dimension',
     symbol: 'dim Q',
     def: 'An expression of the dependence of a quantity on the base quantities as a product of powers of the base dimension symbols. Written as L, M, T, I, Θ, N, J.',
+    defFr: 'Expression de la dépendance d’une grandeur aux grandeurs de base sous forme de produit de puissances des symboles des dimensions de base. Notée L, M, T, I, Θ, N, J.',
     example: 'dim(velocity) = L T⁻¹, dim(force) = L M T⁻²',
+    exampleFr: 'dim(vitesse) = L T⁻¹, dim(force) = L M T⁻²',
   },
   {
     term: 'Unit',
+    termFr: 'Unité',
     def: 'A particular quantity, defined and adopted by convention, used as a standard to express quantities of the same kind. The SI defines the coherent system of units.',
+    defFr: 'Grandeur particulière, définie et adoptée par convention, utilisée comme référence pour exprimer des grandeurs de même genre. Le SI définit le système cohérent d’unités.',
     example: 'metre (m) for length, kilogram (kg) for mass, second (s) for time',
+    exampleFr: 'mètre (m) pour la longueur, kilogramme (kg) pour la masse, seconde (s) pour le temps',
   },
   {
     term: 'Quantity value',
+    termFr: 'Valeur d’une grandeur',
     symbol: '{Q}',
     def: 'The number multiplying the unit in a quantity value expression. A quantity equals its value times its unit: Q = {Q} · [Q] (Maxwell, 1873).',
+    defFr: 'Le nombre multipliant l’unité dans l’expression d’une valeur de grandeur. Une grandeur est égale à sa valeur multipliée par son unité : Q = {Q} · [Q] (Maxwell, 1873).',
     example: 'for "1.234 m", the value is 1.234 and the unit is metre',
+    exampleFr: 'pour « 1,234 m », la valeur est 1,234 et l’unité est le mètre',
   },
   {
     term: 'Measurement',
+    termFr: 'Mesure',
     def: 'The process of experimentally obtaining one or more quantity values that can reasonably be attributed to a quantity. Produces a Level 3 "quantity as measured."',
+    defFr: 'Processus consistant à obtenir expérimentalement une ou plusieurs valeurs de grandeur pouvant raisonnablement être attribuées à une grandeur. Produit une « grandeur telle que mesurée » de niveau 3.',
     example: 'using a ruler to measure the length of a rod',
+    exampleFr: 'utiliser une règle pour mesurer la longueur d’une tige',
   },
   {
     term: 'Entity',
+    termFr: 'Entité',
     def: 'A phenomenon, body, or substance to which a quantity can be attributed. Quantities do not exist in isolation — they characterize entities.',
+    defFr: 'Phénomène, corps ou substance auquel une grandeur peut être attribuée. Les grandeurs n’existent pas isolément — elles caractérisent des entités.',
     example: 'a rod (entity) has length (quantity); an electron (entity) has mass (quantity)',
+    exampleFr: 'une tige (entité) a une longueur (grandeur) ; un électron (entité) a une masse (grandeur)',
   },
   {
     term: 'Ordinal quantity',
+    termFr: 'Grandeur ordinale',
     def: 'A quantity defined by a conventional measurement procedure for which the total ordering can be established, but for which no algebraic operations are defined.',
+    defFr: 'Grandeur définie par une procédure de mesure conventionnelle pour laquelle un ordre total peut être établi, mais sans opérations algébriques définies.',
     example: 'Rockwell C hardness, octane number — not covered by ISO 80000',
+    exampleFr: 'dureté Rockwell C, indice d’octane — non couverts par l’ISO 80000',
   },
 ]
 
 const baseQuantities = [
-  { symbol: 'L', name: 'length', unit: 'metre (m)', part: '3' },
-  { symbol: 'M', name: 'mass', unit: 'kilogram (kg)', part: '4' },
-  { symbol: 'T', name: 'time', unit: 'second (s)', part: '3' },
-  { symbol: 'I', name: 'electric current', unit: 'ampere (A)', part: '6' },
-  { symbol: 'Θ', name: 'thermodynamic temperature', unit: 'kelvin (K)', part: '5' },
-  { symbol: 'N', name: 'amount of substance', unit: 'mole (mol)', part: '9' },
-  { symbol: 'J', name: 'luminous intensity', unit: 'candela (cd)', part: '7' },
+  { symbol: 'L', name: 'length', nameFr: 'longueur', unit: 'metre (m)', unitFr: 'mètre (m)', part: '3' },
+  { symbol: 'M', name: 'mass', nameFr: 'masse', unit: 'kilogram (kg)', unitFr: 'kilogramme (kg)', part: '4' },
+  { symbol: 'T', name: 'time', nameFr: 'temps', unit: 'second (s)', unitFr: 'seconde (s)', part: '3' },
+  { symbol: 'I', name: 'electric current', nameFr: 'courant électrique', unit: 'ampere (A)', unitFr: 'ampère (A)', part: '6' },
+  { symbol: 'Θ', name: 'thermodynamic temperature', nameFr: 'température thermodynamique', unit: 'kelvin (K)', unitFr: 'kelvin (K)', part: '5' },
+  { symbol: 'N', name: 'amount of substance', nameFr: 'quantité de matière', unit: 'mole (mol)', unitFr: 'mole (mol)', part: '9' },
+  { symbol: 'J', name: 'luminous intensity', nameFr: 'intensité lumineuse', unit: 'candela (cd)', unitFr: 'candela (cd)', part: '7' },
 ]
 ---
 
@@ -94,18 +127,18 @@ const baseQuantities = [
 
       {/* The seven base quantities */}
       <section>
-        <SectionHead eyebrow="Foundation" title="The Seven Base Quantities" titleKey="label.base_quantities" subtitle="The ISQ is built on seven base quantities, each with its own dimension symbol and SI unit." />
+        <SectionHead eyebrow={isFr ? 'Fondements' : 'Foundation'} title={isFr ? 'Les sept grandeurs de base' : 'The Seven Base Quantities'} titleKey="label.base_quantities" subtitle={isFr ? 'L’ISQ repose sur sept grandeurs de base, chacune dotée de son symbole de dimension et de son unité SI.' : 'The ISQ is built on seven base quantities, each with its own dimension symbol and SI unit.'} />
         <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {baseQuantities.map((bq) => (
             <a href={asset(`/quantities/part-${bq.part}`)} class="group p-4 rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all text-center">
               <div class="text-2xl font-mono font-bold text-brand-600 dark:text-brand-400 mb-1">{bq.symbol}</div>
-              <div class="text-xs font-bold text-slate-900 dark:text-slate-100">{bq.name}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">{bq.unit}</div>
+              <div class="text-xs font-bold text-slate-900 dark:text-slate-100">{isFr ? bq.nameFr : bq.name}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">{isFr ? bq.unitFr : bq.unit}</div>
             </a>
           ))}
         </div>
         <p class="text-xs text-slate-400 mt-4 text-center italic">
-          Every quantity in ISO 80000 can be expressed as a product of powers of these seven base dimensions.
+          {isFr ? 'Toute grandeur de l’ISO 80000 peut s’exprimer comme un produit de puissances de ces sept dimensions de base.' : 'Every quantity in ISO 80000 can be expressed as a product of powers of these seven base dimensions.'}
         </p>
       </section>
 
@@ -117,26 +150,26 @@ const baseQuantities = [
             Q = {'{Q}'} · [Q]
           </div>
           <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            A quantity equals its numerical value <span class="font-mono">{'{Q}'}</span> multiplied by its unit <span class="font-mono">[Q]</span>.
+            {isFr ? 'Une grandeur est égale à sa valeur numérique ' : 'A quantity equals its numerical value '}<span class="font-mono">{'{Q}'}</span>{isFr ? ' multipliée par son unité ' : ' multiplied by its unit '}<span class="font-mono">[Q]</span>.
           </p>
           <p class="text-xs text-brand-600 dark:text-brand-400 mt-2">
-            Example: length of rod = 1.234 · metre
+            {isFr ? 'Exemple : longueur de tige = 1,234 · mètre' : 'Example: length of rod = 1.234 · metre'}
           </p>
         </div>
       </section>
 
       {/* Glossary */}
       <section>
-        <SectionHead eyebrow="Glossary" title="Key Terms" titleKey="label.key_terms" subtitle="Definitions adapted from the VIM (JCGM 200) and ISO 80000-1." />
+        <SectionHead eyebrow={isFr ? 'Glossaire' : 'Glossary'} title={isFr ? 'Termes clés' : 'Key Terms'} titleKey="label.key_terms" subtitle={isFr ? 'Définitions adaptées du VIM (JCGM 200) et de l’ISO 80000-1.' : 'Definitions adapted from the VIM (JCGM 200) and ISO 80000-1.'} />
         <div class="mt-8 space-y-3">
           {terms.map((item) => (
             <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60">
               <div class="flex flex-wrap items-baseline gap-2 mb-1">
-                <h4 class="text-base font-bold text-slate-900 dark:text-slate-100">{item.term}</h4>
+                <h4 class="text-base font-bold text-slate-900 dark:text-slate-100">{isFr ? item.termFr : item.term}</h4>
                 {item.symbol && <span class="font-mono text-sm text-brand-600 dark:text-brand-400">{item.symbol}</span>}
               </div>
-              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-2">{item.def}</p>
-              <p class="text-xs text-slate-400 italic">{item.example}</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-2">{isFr ? item.defFr : item.def}</p>
+              <p class="text-xs text-slate-400 italic">{isFr ? item.exampleFr : item.example}</p>
             </div>
           ))}
         </div>
@@ -144,9 +177,9 @@ const baseQuantities = [
 
       {/* Cross-references */}
       <section class="text-center">
-        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">For the full concept system hierarchy (kind → quantity → dedicated → measured), see:</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">{isFr ? 'Pour la hiérarchie complète du système de concepts (genre → grandeur → dédiée → mesurée), voir :' : 'For the full concept system hierarchy (kind → quantity → dedicated → measured), see:'}</p>
         <a href={asset('/methodology/concept-system')} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">
-          Concept System
+          {isFr ? 'Système de concepts' : 'Concept System'}
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
         </a>
       </section>

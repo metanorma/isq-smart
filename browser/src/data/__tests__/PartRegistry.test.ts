@@ -87,6 +87,16 @@ describe('getPartDocument', () => {
       expect(doc.storeUrl).toBeTruthy()
     }
   })
+
+  it('localizes documents for fr', () => {
+    const doc = getPartDocument('3', 'fr')
+    expect(doc).toBeDefined()
+    expect(doc!.title).toBe('Espace et temps')
+    expect(doc!.scope).toContain('Noms, symboles')
+    expect(doc!.highlights[0]).toContain('Définit')
+    expect(getPartDocument('6', 'fr')!.note).toContain('Vocabulaire électrotechnique')
+    expect(getAllDocuments('fr').every(d => d.scope.length > 0)).toBe(true)
+  })
 })
 
 // ── Part sections ──
