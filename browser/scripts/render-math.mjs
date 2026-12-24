@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as yamlLoad } from 'js-yaml'
+import { selectLatestEditions } from './entries-model.mjs'
 import {
   isMathCacheCurrent,
   renderAsciiMath,
@@ -140,7 +141,7 @@ for (const path of [quantitiesPath, mathPath]) {
     if (isMissingFile(error)) continue
     throw error
   }
-  for (const entry of data) collectFromEntry(entry, asciimathExprs, latexExprs)
+  for (const entry of selectLatestEditions(data)) collectFromEntry(entry, asciimathExprs, latexExprs)
 }
 
 console.log(`[math] Collected ${asciimathExprs.size} AsciiMath and ${latexExprs.size} LaTeX expressions`)

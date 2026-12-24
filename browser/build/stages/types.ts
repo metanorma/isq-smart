@@ -61,6 +61,16 @@ export interface UnitsmlScaleRef {
 export interface UnitsmlQuantityRef {
   type: string
   id: string
+  primary?: boolean
+}
+
+export interface UnitsmlSymbol {
+  id?: string
+  ascii?: string
+  unicode?: string
+  latex?: string
+  html?: string
+  mathml?: string
 }
 
 /** Top-level units.yaml: `{ units: [...] }` */
@@ -77,6 +87,7 @@ export interface UnitsmlUnit {
   unit_system_reference?: UnitsmlUnitSystemRef[]
   scale_reference?: UnitsmlScaleRef
   root?: boolean
+  symbols?: UnitsmlSymbol[]
 }
 
 /** Top-level dimensions.yaml: `{ dimensions: [...] }` */

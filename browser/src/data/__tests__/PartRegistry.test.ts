@@ -50,7 +50,7 @@ describe('getPartDocument', () => {
   it('returns document metadata for ISO parts', () => {
     const doc = getPartDocument('3')
     expect(doc).toBeDefined()
-    expect(doc!.title).toBe('Space and Time')
+    expect(doc!.title).toBe('Space and time')
     expect(doc!.publisher).toBe('ISO')
     expect(doc!.edition).toContain('2019')
     expect(doc!.scope).toBeTruthy()
@@ -72,7 +72,7 @@ describe('getPartDocument', () => {
   it('includes Part 2 (math, now enabled)', () => {
     const doc = getPartDocument('2')
     expect(doc).toBeDefined()
-    expect(doc!.title).toBe('Mathematical Signs and Symbols')
+    expect(doc!.title).toBe('Mathematics')
   })
 
   it('all visible documents have required fields', () => {

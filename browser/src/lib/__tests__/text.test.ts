@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { foldText, highlightText, stripStem } from '../text'
+import { foldText, highlightText, stripInlineMarkup, stripStem } from '../text'
 
 describe('highlightText', () => {
   it('returns original text when query is empty', () => {
@@ -49,6 +49,21 @@ describe('foldText', () => {
     expect(foldText('Étendue')).toBe('etendue')
     expect(foldText('cœur')).toBe('coeur')
     expect(foldText('Straße')).toBe('strasse')
+  })
+})
+
+describe('stripInlineMarkup', () => {
+  it('unwraps inline stem and latexmath macros', () => {
+    expect(stripInlineMarkup('ion stem:["B"] and latexmath:[y \\notin A]')).toBe('ion B and y \\notin A')
+    expect(stripInlineMarkup('mass transfer factor, stem:[j]-factor')).toBe('mass transfer factor, j-factor')
+  })
+
+  it('restores escaped closing brackets inside stems', () => {
+    expect(stripInlineMarkup('stem:[[a, b\\]]')).toBe('[a, b]')
+  })
+
+  it('returns plain text unchanged', () => {
+    expect(stripInlineMarkup('plain text')).toBe('plain text')
   })
 })
 

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { load as yamlLoad } from 'js-yaml'
 import { initCeradoc } from 'ceradoc'
 import { contentHash, prepareField, prune } from './asciidoc-preprocess.mjs'
+import { selectLatestEditions } from './entries-model.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const browserRoot = resolve(__dirname, '..')
@@ -21,7 +22,7 @@ const cachePath = resolve(generatedDir, 'asciidoc-cache.ts')
 const ceradocPackagePath = resolve(browserRoot, 'node_modules/ceradoc/package.json')
 
 const ASCIIDOC_CACHE_SCHEMA_VERSION = 1
-const ASCIIDOC_RENDERER_VERSION = 1
+const ASCIIDOC_RENDERER_VERSION = 2
 const BATCH_SIZE = 100
 
 const quantitiesPath = resolve(datasetDir, 'quantities.yaml')
@@ -78,7 +79,7 @@ function collectFields() {
       throw error
     }
     if (!Array.isArray(data)) continue
-    for (const entry of data) {
+    for (const entry of selectLatestEditions(data)) {
       for (const lang of ['en', 'fr']) {
         if (typeof entry.def?.[lang] === 'string') fields.push(entry.def[lang])
         if (typeof entry.remarks?.[lang] === 'string') fields.push(entry.remarks[lang])

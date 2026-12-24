@@ -63,6 +63,61 @@ export function highlightText(text: string, query: string): string {
   return out
 }
 
+/** Strip inline AsciiDoc stem/latexmath wrappers for plain-text labels. */
+export function stripInlineMarkup(text: string): string {
+  let out = ''
+  let cursor = 0
+  while (cursor < text.length) {
+    const stem = text.indexOf('stem:[', cursor)
+    const latex = text.indexOf('latexmath:[', cursor)
+    let index = -1
+    let prefixLen = 0
+    if (stem !== -1 && (latex === -1 || stem < latex)) {
+      index = stem
+      prefixLen = 'stem:['.length
+    } else if (latex !== -1) {
+      index = latex
+      prefixLen = 'latexmath:['.length
+    }
+    if (index === -1) {
+      out += text.slice(cursor)
+      break
+    }
+    const open = index + prefixLen
+    let end = -1
+    for (let i = open; i < text.length; i++) {
+      if (text[i] === '\\' && text[i + 1] === ']') {
+        i++
+        continue
+      }
+      if (text[i] === ']') {
+        end = i
+        break
+      }
+    }
+    if (end === -1) {
+      out += text.slice(cursor)
+      break
+    }
+    out += text.slice(cursor, index)
+    out += text.slice(open, end).replaceAll('\\]', ']').replace(/^"|"$/g, '')
+    cursor = end + 1
+  }
+  return out
+}
+
+/** Plain-text rendering of AsciiDoc-heavy metadata (no block markers or wrappers). */
+export function stripAsciiDocMarkup(text: string): string {
+  return stripInlineMarkup(text)
+    .replace(/^\[(?:example|stem|latexmath)(?:%unnumbered)?\]\s*$/gm, '')
+    .replace(/^(?:====|\+{4})\s*$/gm, '')
+    .replace(/<<([^>,\n]+)(?:,[^>\n]*)?>>/g, '$1')
+    .replace(/^\s*[*-]\s+/gm, '')
+    .replace(/\n+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 const STEM_RE = /^stem:\s*\[(.+)\]\s*$/
 
 export function stripStem(text: string): string {

@@ -132,5 +132,17 @@ const isActivePath = (path: string) => isActive(pathname, path)
     }
     document.getElementById('search-trigger')?.addEventListener('click', openSearchFromTrigger)
     document.getElementById('search-trigger-mobile')?.addEventListener('click', openSearchFromTrigger)
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.altKey || event.isComposing) return
+      const target = event.target
+      if (target instanceof HTMLElement && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return
+      if (document.querySelector('[role="dialog"]')) return
+      const key = event.key.toLowerCase()
+      const commandK = (event.metaKey || event.ctrlKey) && key === 'k'
+      if (commandK || (event.key === '/' && !event.metaKey && !event.ctrlKey)) {
+        event.preventDefault()
+        openSearchFromTrigger()
+      }
+    })
   </script>
 </BaseLayout>

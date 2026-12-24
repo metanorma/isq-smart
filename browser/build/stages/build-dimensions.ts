@@ -1,21 +1,9 @@
-import { writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { load as yamlLoad, dump as yamlDump } from 'js-yaml'
-import type { RawEntry } from '../types'
 import type { BuildContext } from '../buildContext'
-import type { IsoUnit, DimensionsYaml, QuantitiesYaml, UnitsmlDimension } from './types'
-
-const BASE_DIMS = ['length', 'mass', 'time', 'electric_current', 'thermodynamic_temperature', 'amount_of_substance', 'luminous_intensity', 'plane_angle'] as const
-const DIM_SYMBOLS: Record<string, string> = {
-  length: 'L', mass: 'M', time: 'T', electric_current: 'I',
-  thermodynamic_temperature: 'Θ', amount_of_substance: 'N', luminous_intensity: 'J', plane_angle: 'φ',
-}
-
-function superscript(n: number): string {
-  const sup = '⁰¹²³⁴⁵⁶⁷⁸⁹'
-  const sign = n < 0 ? '⁻' : ''
-  return sign + String(Math.abs(n)).split('').map(c => sup[parseInt(c)]).join('')
-}
+import type { IsoUnit } from './types'
+import { UnitsDbModel, type UnitsDbDimensionModel } from '../model/UnitsDbModel'
+import { BASE_DIMENSIONS } from '../model/DimensionVector'
 
 export interface PhysicalDimension {
   nistId: string
@@ -39,22 +27,16 @@ export interface DimensionsBuildResult {
 
 export function buildDimensions(
   isoUnits: IsoUnit[],
-  unitsdbDir: string,
+  unitsdb: string | UnitsDbModel,
   ctx: BuildContext,
   generatedDir: string,
 ): DimensionsBuildResult {
-  const unitsmlDimsPath = resolve(unitsdbDir, 'dimensions.yaml')
-  const unitsmlQuantitiesPath = resolve(unitsdbDir, 'quantities.yaml')
+  const model = typeof unitsdb === 'string' ? UnitsDbModel.load(unitsdb) : unitsdb
 
-  if (!existsSync(unitsmlDimsPath) || !existsSync(unitsmlQuantitiesPath)) {
+  if (model.dimensions.length === 0) {
     writeFileSync(resolve(generatedDir, 'physical-dimensions.ts'), 'export const physicalDimensions = []\n')
     return { isoUnits, physicalDimensions: [] }
   }
-
-  const dimsData = yamlLoad(readFileSync(unitsmlDimsPath, 'utf-8')) as DimensionsYaml
-  const quantsData = yamlLoad(readFileSync(unitsmlQuantitiesPath, 'utf-8')) as QuantitiesYaml
-  const rawDims = dimsData.dimensions
-  const rawQuants = quantsData.quantities
 
   const isoQuantityByName = new Map<string, { id: string; num: string; name: string; part: string }[]>()
   for (const u of isoUnits) {
@@ -74,32 +56,18 @@ export function buildDimensions(
     }
   }
 
-  const dimQuantNames = new Map<string, string[]>()
-  for (const q of rawQuants) {
-    const nistDimId = q.dimension_reference.id
-    if (!dimQuantNames.has(nistDimId)) dimQuantNames.set(nistDimId, [])
-    dimQuantNames.get(nistDimId)!.push(q.short)
+  const quantityShortsByDimension = new Map<UnitsDbDimensionModel, string[]>()
+  for (const quantity of model.quantities) {
+    if (!quantity.dimension) continue
+    const list = quantityShortsByDimension.get(quantity.dimension) ?? []
+    list.push(quantity.shortName)
+    quantityShortsByDimension.set(quantity.dimension, list)
   }
 
-  function dimensionVector(dim: UnitsmlDimension): { base: string; power: number }[] {
-    return BASE_DIMS.filter(k => dim[k]).map(k => ({ base: DIM_SYMBOLS[k], power: dim[k]!.power }))
-  }
+  const physicalDimensions = model.dimensions.map(dim => {
+    const linkedQuantNames = quantityShortsByDimension.get(dim) ?? []
 
-  function formatVector(vec: { base: string; power: number }[]): string {
-    if (vec.length === 0) return '1'
-    return vec.map(d => d.power === 1 ? d.base : `${d.base}${superscript(d.power)}`).join(' ')
-  }
-
-  const physicalDimensions = rawDims.map(d => {
-    const nistId = d.identifiers.find(i => i.type === 'nist')?.id ?? ''
-    const unitsmlId = d.identifiers.find(i => i.type === 'unitsml')?.id ?? ''
-    const name = d.names.find(n => n.lang === 'en')?.value ?? d.short
-    const vec = dimensionVector(d)
-    const vecStr = formatVector(vec)
-
-    const linkedQuantNames = dimQuantNames.get(nistId) ?? []
-
-    const linkedIsoEntries: { id: string; num: string; name: string; part: string; unitSlugs: string[] }[] = []
+    const linkedIsoEntries: PhysicalDimension['isoEntries'] = []
     const seenIds = new Set<string>()
     for (const qn of linkedQuantNames) {
       const normalized = qn.toLowerCase().replace(/_/g, ' ')
@@ -120,19 +88,23 @@ export function buildDimensions(
       for (const us of entry.unitSlugs) linkedUnitSlugs.add(us)
     }
 
+    const vector = BASE_DIMENSIONS
+      .filter(({ key: baseKey }) => Boolean(dim.vector[baseKey]))
+      .map(({ key: baseKey, symbol }) => ({ base: symbol, power: dim.vector[baseKey]! }))
+
     return {
-      nistId,
-      unitsmlId,
-      slug: d.short.replace(/[^a-z0-9_]/gi, '-').toLowerCase(),
-      name,
-      shortName: d.short,
-      dimensionless: !!d.dimensionless,
-      vector: vec,
-      vectorNotation: vecStr,
+      nistId: dim.nistId,
+      unitsmlId: dim.unitsmlId,
+      slug: dim.slug,
+      name: dim.name,
+      shortName: dim.shortName,
+      dimensionless: Boolean(dim.raw.dimensionless),
+      vector,
+      vectorNotation: dim.vectorNotation || '1',
       linkedQuantities: linkedQuantNames,
       isoEntries: linkedIsoEntries,
       isoUnitSlugs: Array.from(linkedUnitSlugs),
-      qudtUri: d.references?.find(r => r.authority === 'qudt')?.uri,
+      qudtUri: dim.raw.references?.find(r => r.authority === 'qudt')?.uri,
     }
   }).sort((a, b) => {
     if (a.dimensionless !== b.dimensionless) return a.dimensionless ? 1 : -1
@@ -149,11 +121,6 @@ export function buildDimensions(
     }
   }
 
-  // In-place enrichment: the IsoUnit objects passed in from buildUnits are
-  // mutated directly so that callers (and the already-serialized unitsdb.ts)
-  // see the dimensionRef/dimensionSlug fields. We only set the fields when they
-  // are not already present, preserving any prior value. This mutation is
-  // intentional — isoUnits is the same array returned by buildUnits.
   for (const u of isoUnits) {
     const dim = dimByUnitSlug.get(u.slug)
     if (dim && !u.dimensionRef) {

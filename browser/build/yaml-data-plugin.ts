@@ -15,6 +15,7 @@ import { buildKinds } from './stages/build-kinds'
 import { buildHierarchy } from './stages/build-hierarchy'
 import { buildEntities } from './stages/build-entities'
 import { buildConceptLinks } from './stages/build-concept-links'
+import { UnitsDbModel } from './model/UnitsDbModel'
 
 export function yamlDataPlugin(paths: BuildPaths): Plugin {
   const { sourcesDir, generatedDir, unitsdbDir } = paths
@@ -22,6 +23,7 @@ export function yamlDataPlugin(paths: BuildPaths): Plugin {
 
   async function generateFiles() {
     const raw = loadEntries(paths.datasetDir)
+    const model = UnitsDbModel.load(unitsdbDir)
     const ctx = createBuildContext(paths)
     const allEntries = filterEntries(raw, ctx)
 
@@ -33,15 +35,15 @@ export function yamlDataPlugin(paths: BuildPaths): Plugin {
 
     const { summaries } = buildParts(raw, globalMathCache, globalMathBlockCache, globalLatexCache, generatedDir, ctx)
 
-    const kindResult = buildKinds(raw.quantities, ctx, generatedDir)
+    const kindResult = buildKinds(raw.quantities, ctx, generatedDir, model)
     buildHierarchy(raw.quantities, kindResult, ctx, generatedDir)
     buildEntities(raw.quantities, ctx, generatedDir)
 
     buildDocuments(allEntries, sourcesDir, generatedDir, ctx)
 
-    const isoUnits = buildUnits(raw.quantities, unitsdbDir, ctx, generatedDir)
+    const isoUnits = buildUnits(raw.quantities, model, ctx, generatedDir)
 
-    const dimsResult = buildDimensions(isoUnits, unitsdbDir, ctx, generatedDir)
+    const dimsResult = buildDimensions(isoUnits, model, ctx, generatedDir)
 
     buildConceptLinks(kindResult.kinds, dimsResult.physicalDimensions, generatedDir)
 

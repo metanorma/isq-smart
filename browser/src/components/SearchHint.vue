@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { openSearch } from '../composables/useSearch'
 
 const visible = ref(false)
-
-function onKeyDown(e: KeyboardEvent) {
-  if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
-    e.preventDefault()
-    openSearch()
-    hide()
-  }
-}
 
 function hide() {
   if (visible.value) {
@@ -19,8 +10,12 @@ function hide() {
   }
 }
 
+function onOpenSearch() {
+  hide()
+}
+
 onMounted(() => {
-  document.addEventListener('keydown', onKeyDown)
+  window.addEventListener('open-search', onOpenSearch)
   if (localStorage.getItem('search-hint-seen')) return
   const timer = setTimeout(() => { visible.value = true }, 2000)
   setTimeout(() => {
@@ -29,7 +24,7 @@ onMounted(() => {
   }, 6000)
 })
 
-onUnmounted(() => document.removeEventListener('keydown', onKeyDown))
+onUnmounted(() => window.removeEventListener('open-search', onOpenSearch))
 </script>
 
 <template>
