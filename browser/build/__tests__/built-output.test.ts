@@ -115,4 +115,20 @@ describe.skipIf(!hasDist)('built output', () => {
     }
     expect(missing).toEqual([])
   })
+
+  it('renders editorial French pages with translated prose and a single layout', () => {
+    const about = join(dist, 'fr/about/index.html')
+    const reference = join(dist, 'fr/reference/index.html')
+    if (!existsSync(about) || !existsSync(reference)) return
+    const aboutHtml = readFileSync(about, 'utf-8')
+    expect(aboutHtml.match(/<header/g)?.length).toBe(1)
+    expect(aboutHtml).toContain('À propos d’ISO 80000 &amp; CEI 80000')
+    expect(aboutHtml).toContain('De quoi s’agit-il ?')
+    expect(aboutHtml).toContain('Espace et temps')
+    const refHtml = readFileSync(reference, 'utf-8')
+    expect(refHtml).toContain('Modèles d’URL')
+    expect(refHtml).toContain('Comment citer, exporter')
+    const measurements = readFileSync(join(dist, 'fr/methodology/measurements/index.html'), 'utf-8')
+    expect(measurements).toContain('Fournir un fichier Turtle')
+  })
 })

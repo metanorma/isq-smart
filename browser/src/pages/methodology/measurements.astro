@@ -3,16 +3,18 @@ import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import MethodologyNav from '../../components/MethodologyNav.astro'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
 
 const K = 'page.methodology.measurements.'
+const isFr = localeFromPath(Astro.url.pathname) === 'fr'
 
 const predicates = [
-  { term: 'a', iri: 'isq:MeasuredQuantity', def: 'The measurement result — Qm = {Q}·[Q]; subclass of isq:QuantityInstantiation.' },
-  { term: 'isq:measurementOf', iri: '→ isq:QuantityInstantiation', def: 'The particular quantity that was measured (required, exactly one).' },
-  { term: 'isq:hasValue', iri: 'xsd:decimal', def: 'The numerical value {Q} (required, exactly one).' },
-  { term: 'isq:hasUnit', iri: '→ isq:Unit', def: 'The unit [Q] (required, exactly one).' },
-  { term: 'isq:uncertainty', iri: 'xsd:decimal', def: 'Expanded uncertainty U, per GUM (optional).' },
-  { term: 'isq:measuredAt', iri: 'xsd:dateTime', def: 'When the measurement was performed (optional).' },
+  { term: 'a', iri: 'isq:MeasuredQuantity', def: 'The measurement result — Qm = {Q}·[Q]; subclass of isq:QuantityInstantiation.', defFr: 'Le résultat de la mesure — Qm = {Q}·[Q] ; sous-classe de isq:QuantityInstantiation.' },
+  { term: 'isq:measurementOf', iri: '→ isq:QuantityInstantiation', def: 'The particular quantity that was measured (required, exactly one).', defFr: 'La grandeur particulière qui a été mesurée (obligatoire, exactement une).' },
+  { term: 'isq:hasValue', iri: 'xsd:decimal', def: 'The numerical value {Q} (required, exactly one).', defFr: 'La valeur numérique {Q} (obligatoire, exactement une).' },
+  { term: 'isq:hasUnit', iri: '→ isq:Unit', def: 'The unit [Q] (required, exactly one).', defFr: 'L’unité [Q] (obligatoire, exactement une).' },
+  { term: 'isq:uncertainty', iri: 'xsd:decimal', def: 'Expanded uncertainty U, per GUM (optional).', defFr: 'Incertitude élargie U, selon le GUM (facultative).' },
+  { term: 'isq:measuredAt', iri: 'xsd:dateTime', def: 'When the measurement was performed (optional).', defFr: 'Moment où la mesure a été effectuée (facultatif).' },
 ]
 ---
 
@@ -56,7 +58,7 @@ const predicates = [
                 <tr class="bg-white dark:bg-dark-800">
                   <td class="px-3 py-2 font-mono text-xs text-brand-700 dark:text-brand-400 border border-r-0 border-slate-200/60 dark:border-dark-600/60 rounded-l-lg whitespace-nowrap">{p.term}</td>
                   <td class="px-3 py-2 font-mono text-xs text-slate-500 dark:text-slate-400 border-y border-slate-200/60 dark:border-dark-600/60 whitespace-nowrap">{p.iri}</td>
-                  <td class="px-3 py-2 text-slate-600 dark:text-slate-400 border border-l-0 border-slate-200/60 dark:border-dark-600/60 rounded-r-lg">{p.def}</td>
+                  <td class="px-3 py-2 text-slate-600 dark:text-slate-400 border border-l-0 border-slate-200/60 dark:border-dark-600/60 rounded-r-lg">{isFr ? p.defFr : p.def}</td>
                 </tr>
               ))}
             </tbody>

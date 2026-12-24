@@ -10,11 +10,11 @@ export { PartRouter } from './PartRouter'
 export { PartSummaryProvider } from './PartSummaryProvider'
 export { publisherOf } from './PartCatalog'
 
-export function getPartDocument(partKey: string) {
-  return PartCatalog.getPartDocument(partKey)
+export function getPartDocument(partKey: string, locale?: Locale) {
+  return PartCatalog.getPartDocument(partKey, locale)
 }
-export function getAllDocuments() {
-  return PartCatalog.getAllDocuments()
+export function getAllDocuments(locale?: Locale) {
+  return PartCatalog.getAllDocuments(locale)
 }
 export function getDomains(locale?: Locale) {
   return PartCatalog.getDomains(locale)
@@ -31,8 +31,8 @@ export function getAllParts(locale?: Locale) {
 export function getPartsByDomain(domain: Domain, locale?: Locale) {
   return PartCatalog.getPartsByDomain(domain, locale)
 }
-export function getSectionsForDocument(docKey: string) {
-  return PartCatalog.getSectionsForDocument(docKey)
+export function getSectionsForDocument(docKey: string, locale?: Locale) {
+  return PartCatalog.getSectionsForDocument(docKey, locale)
 }
 
 export function partUrl(partKey: PartKey): string {

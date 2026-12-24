@@ -1,0 +1,81 @@
+---
+layout: ../../layouts/MdxLayout.astro
+title: "L’emblème ISQ — Navigateur ISQ"
+description: "Comment le rouge ISO et le bleu CEI fusionnent en une identité unique pour le Système international des grandeurs."
+---
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import IsqLogo from '../../components/IsqLogo.vue'
+import AboutNav from '../../components/AboutNav.astro'
+
+<div>
+  {/* Hero */}
+  <section class="relative overflow-hidden bg-gradient-to-br from-brand-950 via-[#351a38] to-iec-900">
+    <div class="absolute inset-0 hero-pattern"></div>
+    <div class="grain-overlay absolute inset-0"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="max-w-3xl page-enter">
+        <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'À propos', href: '/about' }, { label: 'Emblème' }]} variant="dark" />
+        <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif leading-tight">L’emblème ISQ</h1>
+        <p class="mt-3 text-sm text-brand-200/70 leading-relaxed max-w-2xl">Deux éditeurs, un système — comment l’emblème unit le rouge et le bleu en une identité unique.</p>
+      </div>
+    </div>
+    <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-slate-50 dark:from-dark-950 to-transparent z-10"></div>
+  </section>
+
+  <AboutNav active="emblem" />
+
+  <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-14">
+        <SectionHead
+          eyebrow="Identité"
+          title="L’emblème ISQ"
+          subtitle="Deux éditeurs, un système — fusionnés en une identité unique."
+        />
+      </div>
+
+      <div class="relative max-w-xl mx-auto mb-16">
+        <div class="flex justify-center mb-6"><IsqLogo class="h-28 sm:h-32 w-auto drop-shadow-xl rounded-xl" /></div>
+        <div class="flex justify-center mb-5"><div class="w-px h-6 bg-gradient-to-b from-violet-400/50 to-violet-400/0"></div></div>
+        <div class="flex items-center">
+          <div class="flex flex-col items-center gap-2 flex-shrink-0">
+            <span class="text-xs font-bold uppercase tracking-[0.12em] text-red-500 dark:text-red-400">ISO</span>
+          </div>
+          <div class="flex-1 mx-3 relative flex items-center">
+            <div class="w-full h-[3px] rounded-full bg-gradient-to-r from-red-400 via-violet-500 to-blue-500 dark:from-red-500 dark:via-violet-500 dark:to-blue-500"></div>
+            <div class="absolute left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(139,92,246,0.5)] border-2 border-white dark:border-dark-900 animate-pulse"></div>
+          </div>
+          <div class="flex flex-col items-center gap-2 flex-shrink-0">
+            <span class="text-xs font-bold uppercase tracking-[0.12em] text-blue-500 dark:text-blue-400">CEI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-5">
+        <div class="relative p-5 pt-6 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 overflow-hidden hover:shadow-sm hover:-translate-y-px transition-all">
+          <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-red-400 to-red-500"></div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Moitié gauche</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">La partie gauche porte le poids typographique et une palette cramoisie associée aux parties de la série publiées par l’<a href="https://www.iso.org" target="_blank" rel="noopener" class="text-red-600 dark:text-red-400 hover:underline">ISO</a> — le rouge affirmé de la normalisation internationale depuis 1947.</p>
+        </div>
+
+        <div class="relative p-5 pt-6 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 overflow-hidden hover:shadow-sm hover:-translate-y-px transition-all">
+          <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-red-400 via-violet-500 to-blue-500"></div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-50 to-blue-50 dark:from-red-950/30 dark:to-blue-950/30 border border-violet-200/60 dark:border-violet-800/40 flex items-center justify-center"><span class="text-violet-600 dark:text-violet-400 text-xs font-bold">ISQ</span></div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">La fusion</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Là où le cramoisi rencontre le cobalt naît le violet — les deux moitiés de la série réunies en un seul système. Le dégradé continu représente la couverture de <em>toutes</em> les grandeurs dans chaque domaine de la science et de l’ingénierie.</p>
+        </div>
+
+        <div class="relative p-5 pt-6 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 overflow-hidden hover:shadow-sm hover:-translate-y-px transition-all">
+          <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-blue-400 to-blue-500"></div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Moitié droite</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">La partie droite adopte un bleu profond associé aux parties de la série publiées par la <a href="https://www.iec.ch" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">CEI</a> — le bleu de l’électrotechnique, domaine de la CEI depuis 1906.</p>
+        </div>
+      </div>
+    </div>
+</div>

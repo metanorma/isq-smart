@@ -218,11 +218,12 @@ export function translateHtml(html: string, options: TranslateOptions = {}): str
 
     if (selfClosing) continue
 
-    const i18nKey = attrs.get('data-i18n')
+    const htmlAttr = attrs.get('data-i18n-html')
+    const i18nKey = attrs.get('data-i18n') || (htmlAttr && htmlAttr !== 'true' ? htmlAttr : undefined)
     let frame: Frame = { tag: tagName, skip: skipSelf }
     if (!parentSkip && i18nKey) {
       const translated = resolveMessage(i18nKey)
-      if (translated !== undefined && !attrTagsHaveDynamicVoid(i18nKey)) {
+      if (translated !== undefined) {
         const isHtml = attrs.has('data-i18n-html')
         const content = isHtml ? localizeMessageHtml(translated, base) : escapeText(translated)
         frame = { tag: tagName, skip: true, replaceStart: out.length, replacement: content }
@@ -234,9 +235,6 @@ export function translateHtml(html: string, options: TranslateOptions = {}): str
   return out
 }
 
-function attrTagsHaveDynamicVoid(_key: string): boolean {
-  return false
-}
 
 function walkHtml(dir: string, out: string[]): void {
   for (const name of readdirSync(dir)) {

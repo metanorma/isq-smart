@@ -5,6 +5,7 @@ import { getPartDocument, getAllDocuments, publisherOf, getPartMeta, getSections
 import { partUrl, partEntryCount } from '../../data/index'
 import type { PartMeta } from '../../data/types'
 import { asset } from '../../lib/asset'
+import { localeFromPath } from '../../i18n/locale'
 
 export function getStaticPaths() {
   return getAllDocuments().map(doc => ({
@@ -14,15 +15,17 @@ export function getStaticPaths() {
 }
 
 const { partKey } = Astro.props
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
 
 
 const part = partKey
 
-const doc = getPartDocument(part)
+const doc = getPartDocument(part, locale)
 const meta: PartMeta | undefined = (() => {
-  const direct = getPartMeta(part)
+  const direct = getPartMeta(part, locale)
   if (direct) return direct
-  const sections = getSectionsForDocument(part)
+  const sections = getSectionsForDocument(part, locale)
   if (!sections.length) return undefined
   const first = sections[0]
   return {
@@ -49,7 +52,7 @@ const publisherBadge = publisher === 'IEC'
   ? { bg: 'bg-red-50 dark:bg-red-950/30', text: 'text-red-600 dark:text-red-400' }
   : { bg: 'bg-brand-50 dark:bg-brand-950/50', text: 'text-brand-600 dark:text-brand-400' }
 
-const allDocs = getAllDocuments()
+const allDocs = getAllDocuments(locale)
 ---
 
 <DefaultLayout titleKey="page.documents.browser_title">
@@ -71,7 +74,7 @@ const allDocs = getAllDocuments()
                 items={[
                   { label: 'Home', href: '/', i18nKey: 'label.home_breadcrumb' },
                   { label: 'Documents', href: '/documents', i18nKey: 'nav_item.publications' },
-                  { label: `Part ${doc.partKey}` },
+                  { label: `${isFr ? 'Partie' : 'Part'} ${doc.partKey}` },
                 ]}
                 variant="dark"
               />
@@ -86,13 +89,13 @@ const allDocs = getAllDocuments()
                     <span class="text-xs text-brand-300/50">{edition}</span>
                   </div>
                   <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif leading-tight">
-                    Part {doc.partKey}: {doc.title}
+                    {isFr ? 'Partie' : 'Part'} {doc.partKey}: {doc.title}
                   </h1>
                 </div>
               </div>
               <p class="mt-3 text-sm text-brand-200/60 leading-relaxed">
                 {publisher === 'IEC' ? 'IEC' : 'ISO'} 80000-{doc.partKey}
-                {isBilingual(doc.partKey) && ' · Bilingual EN/FR'}
+                {isBilingual(doc.partKey) && (isFr ? ' · Bilingue EN/FR' : ' · Bilingual EN/FR')}
               </p>
             </div>
           </div>
@@ -138,15 +141,15 @@ const allDocs = getAllDocuments()
                   <span class={`inline-flex h-10 px-2.5 items-center rounded text-xs font-bold tracking-wider ${publisher === 'IEC' ? 'bg-iec-50 dark:bg-iec-950/40 text-iec-600 dark:text-iec-400' : 'bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400'}`}>{publisher}</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">Obtain the Standard</h2>
+                  <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">{isFr ? 'Obtenir la norme' : 'Obtain the Standard'}</h2>
                   <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                    Published by {publisher === 'IEC' ? 'the International Electrotechnical Commission (IEC)' : 'the International Organization for Standardization (ISO)'}.
-                    Edition {edition}.
-                    Developed by {publisher === 'IEC' ? 'IEC/TC 25' : 'ISO/TC 12'} — Quantities and units.
+                    {isFr
+                      ? `Publiée par ${publisher === 'IEC' ? 'la Commission électrotechnique internationale (CEI)' : 'l’Organisation internationale de normalisation (ISO)'}. Édition ${edition.replace('(2nd)', '(2e)')}. Élaborée par ${publisher === 'IEC' ? 'IEC/TC 25' : 'ISO/TC 12'} — Grandeurs et unités.`
+                      : `Published by ${publisher === 'IEC' ? 'the International Electrotechnical Commission (IEC)' : 'the International Organization for Standardization (ISO)'}. Edition ${edition}. Developed by ${publisher === 'IEC' ? 'IEC/TC 25' : 'ISO/TC 12'} — Quantities and units.`}
                   </p>
                   <div class="mt-4 flex flex-wrap gap-3">
                     <a href={doc.storeUrl} target="_blank" rel="noopener" class={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold transition-colors shadow-sm ${publisher === 'IEC' ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-600 hover:bg-brand-700'}`}>
-                      {publisher === 'IEC' ? 'IEC Webstore' : 'ISO Store'}
+                      {isFr ? (publisher === 'IEC' ? 'Boutique CEI' : 'Boutique ISO') : (publisher === 'IEC' ? 'IEC Webstore' : 'ISO Store')}
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
                     </a>
                   </div>
@@ -160,13 +163,15 @@ const allDocs = getAllDocuments()
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
             <div>
-              <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-1">Browse Entries</h2>
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif mb-1">{isFr ? 'Parcourir les entrées' : 'Browse Entries'}</h2>
               <p class="text-sm text-slate-500 dark:text-slate-400">
-                {entryCount} {meta.domain === 'math' ? 'symbols' : 'quantities'} defined in Part {doc.partKey}
+                {isFr
+                  ? `${entryCount} ${meta.domain === 'math' ? 'symboles' : 'grandeurs'} définis dans la partie ${doc.partKey}`
+                  : `${entryCount} ${meta.domain === 'math' ? 'symbols' : 'quantities'} defined in Part ${doc.partKey}`}
               </p>
             </div>
             <a href={browseUrl} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors shadow-sm shadow-brand-600/25">
-              View All Entries
+              {isFr ? 'Voir toutes les entrées' : 'View All Entries'}
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
             </a>
           </div>
@@ -175,7 +180,7 @@ const allDocs = getAllDocuments()
         <!-- All parts nav -->
         <section class="border-t border-slate-200/60 dark:border-dark-600/60 bg-slate-50/30 dark:bg-dark-900/30">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-4">All Parts</h3>
+            <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-4">{isFr ? 'Toutes les parties' : 'All Parts'}</h3>
             <div class="flex flex-wrap gap-2">
               {allDocs.map((d) => (
                 <a
@@ -184,7 +189,7 @@ const allDocs = getAllDocuments()
                     ? 'bg-brand-600 text-white'
                     : 'bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 text-slate-500 dark:text-slate-400 hover:border-brand-200 dark:hover:border-brand-700 hover:text-brand-600 dark:hover:text-brand-400'}`}
                 >
-                  Part {d.partKey}
+                  {isFr ? 'Partie' : 'Part'} {d.partKey}
                 </a>
               ))}
             </div>
@@ -193,8 +198,8 @@ const allDocs = getAllDocuments()
       </>
     ) : (
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-        <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 heading-serif mb-2">Part Not Found</h1>
-        <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">No introduction is available for this part yet.</p>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 heading-serif mb-2">{isFr ? 'Partie introuvable' : 'Part Not Found'}</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">{isFr ? 'Aucune introduction n’est encore disponible pour cette partie.' : 'No introduction is available for this part yet.'}</p>
         <a href={asset("/about")} class="text-brand-600 dark:text-brand-400 text-sm font-medium hover:text-brand-700 dark:hover:text-brand-300">Back to Documents</a>
       </div>
     )}

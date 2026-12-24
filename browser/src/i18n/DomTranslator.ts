@@ -18,9 +18,10 @@ export class DomTranslator {
   }
 
   private translateDataI18n(root: HTMLElement, lang: Language): void {
-    const elements = root.querySelectorAll<HTMLElement>('[data-i18n]')
+    const elements = root.querySelectorAll<HTMLElement>('[data-i18n], [data-i18n-html]')
     elements.forEach((el) => {
-      const key = el.dataset.i18n
+      const htmlKey = el.dataset.i18nHtml
+      const key = el.dataset.i18n || (htmlKey && htmlKey !== 'true' ? htmlKey : '')
       if (!key) return
       const translated = this.lookup.resolve(lang, key)
       if (translated === key) return

@@ -1,0 +1,343 @@
+---
+layout: ../../layouts/MdxLayout.astro
+title: "À propos d’ISO 80000 & CEI 80000 — Navigateur ISQ"
+description: "La norme internationale pour les grandeurs, les unités et la notation mathématique. Publiée conjointement par l’ISO et la CEI."
+---
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import AboutNav from '../../components/AboutNav.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import { getPartsByDomain, getPartMeta, publisherOf, partUrl } from '../../data/PartRegistry'
+import { partEntryCount, basePartKey } from '../../data/index'
+import { asset } from '../../lib/asset'
+
+export const qtyParts = getPartsByDomain('quantities', 'fr')
+export const mathParts = getPartsByDomain('math', 'fr')
+
+export const knownTitle = (base) => base === '2' ? 'Notation mathématique' : base === '11' ? 'Nombres caractéristiques' : undefined
+
+export function groupScopeParts(parts) {
+  const groups = new Map()
+  for (const p of parts) {
+    const base = basePartKey(p.partKey)
+    const meta = getPartMeta(base, 'fr')
+    const g = groups.get(base)
+    if (g) {
+      g.entries = g.entries + partEntryCount(p.partKey)
+    } else {
+      const title = (meta && meta.title) || knownTitle(base) || p.title
+      const icon = (meta && meta.icon) || p.icon
+      groups.set(base, { partKey: base, title: title, icon: icon, entries: partEntryCount(p.partKey) })
+    }
+  }
+  return Array.from(groups.values()).sort((a, b) => parseInt(a.partKey, 10) - parseInt(b.partKey, 10))
+}
+
+export const scopeParts = groupScopeParts([...qtyParts, ...mathParts])
+
+export const audiences = [
+  { icon: '🔬', title: 'Scientifiques et chercheurs', desc: 'Des définitions canoniques pour publier des résultats non ambigus et des articles évalués par les pairs.' },
+  { icon: '⚙️', title: 'Ingénieurs', desc: 'Une notation cohérente pour les spécifications, les calculs et la communication interdisciplinaire.' },
+  { icon: '📏', title: 'Métrologues', desc: 'Le cadre ISQ et SI qui sous-tend la traçabilité des mesures et l’étalonnage.' },
+  { icon: '📋', title: 'Rédacteurs de normes', desc: 'La « norme des normes » — chaque comité technique de l’ISO et de la CEI cite la série ISO 80000 & CEI 80000 pour la notation.' },
+  { icon: '🎓', title: 'Enseignants', desc: 'Le vocabulaire utilisé dans les manuels de physique, de chimie et d’ingénierie du monde entier.' },
+  { icon: '💻', title: 'Logiciel et données', desc: 'Des définitions sans ambiguïté des unités et des grandeurs pour les bases de données, les simulations et les échanges de données.' },
+]
+
+export const concepts = [
+  { title: 'Grandeurs', icon: '📐', items: [
+    { label: 'Grandeurs de base', detail: 'Sept fondements indépendants : longueur, masse, temps, courant électrique, température, quantité de matière, intensité lumineuse' },
+    { label: 'Grandeurs dérivées', detail: 'Toutes les autres, définies par des équations qui les relient aux grandeurs de base' },
+    { label: 'Chaque mesure', detail: 'valeur de grandeur = nombre × unité' },
+  ]},
+  { title: 'Dimensions', icon: '🔤', items: [
+    { label: 'Expression de dimension', detail: 'dim(Q) = L^α · M^β · T^γ · I^δ · Θ^ε · N^ζ · J^η' },
+    { label: 'Même dimension = même genre', detail: 'Les grandeurs partageant une dimension peuvent être comparées utilement' },
+    { label: 'Dimension un', detail: 'Exposants tous nuls — la série ISO 80000 & CEI 80000 recommande des unités explicites (rad, m/m) pour éviter toute ambiguïté' },
+  ]},
+  { title: 'Unités', icon: '⚖️', items: [
+    { label: 'Équations de grandeurs', detail: 'Préférées — relient directement les grandeurs, indépendamment du choix des unités' },
+    { label: 'Systèmes cohérents', detail: 'Les unités dérivées ne requièrent aucun facteur numérique autre que 1' },
+    { label: 'Si d’abord', detail: 'Les unités cohérentes du SI sont listées en premier ; les unités non-SI acceptées et dépréciées sont clairement distinguées' },
+  ]},
+]
+
+<div>
+  {/* Hero */}
+  <section class="relative overflow-hidden bg-gradient-to-br from-brand-950 via-[#351a38] to-iec-900">
+    <div class="absolute inset-0 hero-pattern"></div>
+    <div class="grain-overlay absolute inset-0"></div>
+    <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-brand-500/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3"></div>
+    <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-iec-500/10 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4"></div>
+
+    <div class="hero-float-1 absolute top-[15%] right-[18%] w-3 h-3 rounded-full bg-brand-400/20"></div>
+    <div class="hero-float-2 absolute top-[30%] right-[8%] w-2 h-2 rounded-full bg-white/10"></div>
+    <div class="hero-float-4 absolute top-[20%] left-[5%] w-16 h-16 rounded-full border border-white/[0.04]"></div>
+    <div class="hero-float-5 absolute top-[60%] left-[15%] w-2 h-2 rounded-full bg-iec-400/15"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="max-w-3xl page-enter">
+        <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'À propos' }]} variant="dark" />
+        <h1 class="text-4xl sm:text-5xl font-bold text-white tracking-tight heading-serif leading-[1.1]">À propos d’ISO 80000 & CEI 80000</h1>
+        <p class="mt-4 text-lg text-brand-200/80 heading-serif">La norme internationale pour les grandeurs, les unités et la notation mathématique</p>
+        <p class="mt-3 text-sm text-brand-300/50 leading-relaxed max-w-2xl">Publiée conjointement par l’ISO et la CEI, cette série définit le Système international des grandeurs (ISQ) — le langage universel de la mesure utilisé en science, en ingénierie et dans le commerce du monde entier.</p>
+      </div>
+    </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 -mt-2">
+        <div class="flex flex-wrap gap-2 page-enter">
+          <span class="px-3 py-1.5 rounded-lg bg-white/[0.07] border border-white/[0.1] text-xs text-white/80"><b class="text-white font-bold tabular-nums">765</b> grandeurs</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/[0.07] border border-white/[0.1] text-xs text-white/80"><b class="text-white font-bold tabular-nums">230</b> termes mathématiques</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/[0.07] border border-white/[0.1] text-xs text-white/80"><b class="text-white font-bold tabular-nums">82</b> unités</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/[0.07] border border-white/[0.1] text-xs text-white/80"><b class="text-white font-bold tabular-nums">242</b> entités ontologiques</span>
+        </div>
+      </div>
+    <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-slate-50 dark:from-dark-950 to-transparent z-10"></div>
+  </section>
+
+  <AboutNav />
+
+  {/* What It Is */}
+  <section class="bg-slate-50/50 dark:bg-dark-900/30 border-y border-slate-200/50 dark:border-dark-600/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center mb-10">
+        <SectionHead eyebrow="Vue d’ensemble" title="De quoi s’agit-il ?" />
+      </div>
+      <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-base max-w-3xl mx-auto text-center mb-10">
+        ISO 80000 & CEI 80000 sont élaborées conjointement par <a href="https://www.iso.org/committee/46202.html" target="_blank" rel="noopener" class="text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline underline-offset-2 decoration-brand-300/50">ISO/TC 12</a> et <a href="https://iec.ch/dyn/www/f?p=103:7:528830564991517::::FSP_ORG_ID,FSP_LANG_ID:1215,25" target="_blank" rel="noopener" class="text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline underline-offset-2 decoration-brand-300/50">IEC/TC 25</a> — tous deux nommés « Grandeurs et unités ». La série définit le Système international des grandeurs (ISQ), le système de grandeurs qui sous-tend le Système international d’unités (SI). Elle a succédé à l’ISO 31 et à des parties de la CEI 60027, harmonisant deux familles de normes auparavant distinctes en une seule.
+      </p>
+      <div class="grid sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+        <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">ISO + CEI</div>
+          <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">Norme conjointe ISO & CEI</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Élaborée conjointement par ISO/TC 12 et IEC/TC 25</p>
+        </div>
+        <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-center">
+          <div class="font-mono text-xs text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/40 px-2 py-1 rounded inline-block mb-3">ISQ</div>
+          <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">Définit l’ISQ</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Système international des grandeurs — le cadre qui sous-tend le SI</p>
+        </div>
+        <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 text-center">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-dark-700 px-2 py-1 rounded inline-block mb-3">ISO 31 → ISO 80000 & CEI 80000</div>
+          <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">Successeur harmonisé</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Remplace l’ISO 31 (14 parties) et des parties de la CEI 60027</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* The Need */}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <div class="text-center mb-10">
+      <SectionHead eyebrow="Pourquoi elle existe" title="Le besoin d’une norme universelle" />
+    </div>
+    <div class="grid sm:grid-cols-2 gap-8 sm:gap-12">
+      <div class="p-6 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/30">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center"><svg class="w-4.5 h-4.5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif">Le problème</h3>
+        </div>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-base">Dans toutes les disciplines scientifiques et techniques, les grandeurs et les unités s’expriment de multiples façons. Des symboles différents pour une même grandeur, des choix d’unités incohérents et des habitudes de notation variables créent des frictions dans la communication, l’échange de données et la collaboration. Les systèmes de grandeurs peuvent être définis de plusieurs manières cohérentes — le choix de la convention est en partie arbitraire.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-800/30">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center"><svg class="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight heading-serif">La norme</h3>
+        </div>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-base">ISO 80000 & CEI 80000 codifient le traitement devenu presque universellement accepté dans les sciences physiques — celui que l’on retrouve dans la plupart des manuels et que connaissent les scientifiques et technologues du monde entier. Elles fournissent des définitions, des symboles et des unités sans ambiguïté afin que toute mesure, équation ou spécification soit interprétée de façon identique, quel que soit le lecteur.</p>
+      </div>
+    </div>
+    <div class="mt-8 rounded-2xl bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 p-6 sm:p-8">
+      <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed italic">L’ensemble de toutes les grandeurs et de leurs relations est pratiquement infini et ne cesse de s’enrichir à mesure que de nouveaux domaines de la science et de la technologie émergent. La série ISO 80000 & CEI 80000 propose une sélection raisonnée des grandeurs les plus utilisées — et toute grandeur non listée peut toujours être traitée correctement dès lors qu’elle est reliée à celles qui le sont.</p>
+    </div>
+  </section>
+
+  {/* Scope */}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <div class="text-center mb-10">
+      <SectionHead
+        eyebrow="Couverture"
+        title="Domaines couverts par la série"
+        subtitle="13 parties couvrant les principaux domaines de la science physique, plus la notation mathématique. L’ISO publie les parties 1 à 5 et 7 à 12 ; la CEI publie les parties 6 et 13."
+      />
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 mb-6">
+      {scopeParts.map((p) => (
+        <a href={partUrl(p.partKey)} class={`group relative p-4 rounded-xl border transition-all hover:shadow-sm ${publisherOf(p.partKey) === 'IEC' ? 'bg-teal-50/30 dark:bg-teal-950/20 border-teal-200/50 dark:border-teal-800/40 hover:border-teal-300 dark:hover:border-teal-700' : 'bg-brand-50/30 dark:bg-brand-950/20 border-brand-200/50 dark:border-brand-800/40 hover:border-brand-300 dark:hover:border-brand-700'}`}>
+          <div class="text-lg mb-1.5">{p.icon}</div>
+          <div class={`text-xs font-bold uppercase tracking-wider mb-1 ${publisherOf(p.partKey) === 'IEC' ? 'text-teal-500 dark:text-teal-400' : 'text-brand-500 dark:text-brand-400'}`}>{publisherOf(p.partKey) === 'IEC' ? 'CEI' : publisherOf(p.partKey)}</div>
+          <div class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">Partie {p.partKey}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{p.title}</div>
+          <div class="text-xs text-slate-400 dark:text-slate-500 mt-1.5">{p.entries} entrées</div>
+        </a>
+      ))}
+    </div>
+
+    <div class="flex flex-wrap gap-3 text-xs text-slate-400 dark:text-slate-500 justify-center">
+      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-400"></span> Publié par l’ISO</span>
+      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-400"></span> Publié par la CEI</span>
+      <span class="text-slate-300 dark:text-slate-600">·</span>
+      <span>Ne couvre pas les grandeurs ordinales ni les propriétés nominales</span>
+    </div>
+  </section>
+
+  {/* Who It's For */}
+  <section class="bg-slate-50/50 dark:bg-dark-900/30 border-y border-slate-200/50 dark:border-dark-600/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <div class="text-center mb-10">
+        <SectionHead
+          eyebrow="Public"
+          title="À qui elle s’adresse"
+          subtitle="Chaque norme ISO et CEI portant sur des grandeurs physiques utilise la notation ISO 80000 & CEI 80000. La portée de la série dépasse largement une discipline unique — c’est le langage partagé de la mesure."
+        />
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {audiences.map((a) => (
+          <div class="p-5 rounded-xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-200 dark:hover:border-brand-700 hover:shadow-sm transition-all">
+            <div class="text-2xl mb-2">{a.icon}</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-slate-100">{a.title}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">{a.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Key Concepts */}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <div class="text-center mb-10">
+      <SectionHead
+        eyebrow="Fondements"
+        title="Concepts clés"
+        subtitle="Trois idées fondamentales sous-tendent l’ensemble de la norme."
+      />
+    </div>
+    <div class="grid sm:grid-cols-3 gap-6">
+      {concepts.map((c) => (
+        <div class="relative p-6 rounded-2xl bg-slate-50/50 dark:bg-dark-800/40 border border-slate-200/50 dark:border-dark-600/50">
+          <div class="text-2xl mb-3">{c.icon}</div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-4">{c.title}</h3>
+          <div class="space-y-3">
+            {c.items.map((item) => (
+              <div>
+                <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 mb-0.5">{item.label}</div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="mt-8 p-5 rounded-xl bg-brand-50/40 dark:bg-brand-950/30 border border-brand-200/40 dark:border-brand-800/30 text-center max-w-lg mx-auto">
+      <span class="font-mono text-sm text-brand-700 dark:text-brand-400">Q = {"{Q}"} · [Q]</span>
+      <p class="text-xs text-brand-600 dark:text-brand-400 mt-1">Une grandeur égale sa valeur numérique multipliée par son unité (Maxwell, 1873)</p>
+    </div>
+
+    {/* Concept system pointer */}
+    <div class="mt-10 max-w-xl mx-auto p-6 rounded-2xl bg-gradient-to-br from-indigo-50/60 to-violet-50/40 dark:from-indigo-950/30 dark:to-violet-950/20 border border-indigo-200/50 dark:border-indigo-800/30 text-center">
+      <div class="text-3xl mb-3">🗂️</div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-2">Hiérarchie du système de concepts</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+        Le Navigateur ISQ organise les grandeurs selon une hiérarchie à quatre niveaux et trois axes parallèles, adaptée de Pendrill (2024).
+      </p>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <a href={asset('/methodology/concept-system')} class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors">
+          Système de concepts
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href={asset('/terminology')} class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200/60 dark:border-dark-600/60 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
+          Terminologie
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Committees */}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <div class="text-center mb-10">
+      <SectionHead
+        eyebrow="Normalisation"
+        title="Les comités à l’origine de la norme"
+        subtitle="ISO 80000 & CEI 80000 sont élaborées et maintenues par deux comités techniques — l’un à l’ISO, l’autre à la CEI."
+      />
+    </div>
+    <div class="grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+      <a href="https://www.iso.org/committee/46202.html" target="_blank" rel="noopener" class="group p-6 rounded-2xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-red-200 dark:hover:border-red-800 hover:shadow-sm transition-all">
+        <div class="min-w-0 flex-1">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors heading-serif">ISO/TC 12</h3>
+            <p class="text-xs font-semibold text-red-500 dark:text-red-400 mt-0.5">Grandeurs et unités</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Le comité technique de l’ISO responsable de la norme internationale sur les grandeurs et les unités. ISO/TC 12 élabore et maintient les parties ISO 80000 couvrant la physique, la chimie et les sciences physiques au sens large.</p>
+            <div class="mt-3 inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400 font-medium"><span>iso.org/committee/46202</span><svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg></div>
+        </div>
+      </a>
+      <a href="https://iec.ch/dyn/www/f?p=103:7:528830564991517::::FSP_ORG_ID,FSP_LANG_ID:1215,25" target="_blank" rel="noopener" class="group p-6 rounded-2xl bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 hover:border-blue-200 dark:hover:border-blue-800 hover:shadow-sm transition-all">
+        <div class="min-w-0 flex-1">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors heading-serif">IEC/TC 25</h3>
+            <p class="text-xs font-semibold text-blue-500 dark:text-blue-400 mt-0.5">Grandeurs et unités</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">Le comité technique de la CEI portant le même nom et le même domaine d’application. IEC/TC 25 élabore et maintient les parties CEI 80000 couvrant l’électrotechnique (partie 6) et la science et la technologie de l’information (partie 13).</p>
+            <div class="mt-3 inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-medium"><span>iec.ch — TC 25</span><svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  {/* Status and disclaimer */}
+  <section id="disclaimer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+    <div class="max-w-3xl mx-auto rounded-2xl border border-slate-200/70 bg-white/60 dark:border-dark-600/60 dark:bg-dark-800/40 p-6 sm:p-8">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 heading-serif">Statut et avertissement</h2>
+      <div class="mt-3 space-y-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          Le Navigateur ISQ est une <strong class="text-slate-900 dark:text-slate-100">contribution communautaire</strong> conçue pour aider les utilisateurs d’ISO|CEI 80000.
+          Elle <strong class="text-slate-900 dark:text-slate-100">n’est pas une publication officielle de l’ISO ou de la CEI</strong>, et elle n’est ni affiliée à,
+          ni approuvée par l’ISO ou la CEI.
+          <strong class="text-slate-900 dark:text-slate-100">Aucun accord de licence avec l’ISO ou la CEI n’est en place.</strong>
+        </p>
+        <p>
+          ISO 80000 & CEI 80000 sont publiées séparément par l’ISO et la CEI. Les définitions, les symboles et les noms d’unités présentés ici
+          sont tirés de ces normes et attribués à leurs éditeurs respectifs. Pour le texte faisant foi des
+          normes, consultez les publications officielles de l’ISO et de la CEI.
+        </p>
+        <p>
+          Ce site présente la série sous forme lisible par machine à titre de référence. Les données sont fournies sans aucune
+          garantie d’exactitude, et l’utilisation du site se fait aux risques de l’utilisateur.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* Presentation pointer */}
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+    <div class="max-w-xl mx-auto p-6 rounded-2xl bg-gradient-to-br from-slate-50/70 to-slate-100/40 dark:from-dark-800/50 dark:to-dark-800/20 border border-slate-200/60 dark:border-dark-600/50 text-center">
+      <div class="text-3xl mb-3">🎬</div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-2">ISQ in SMART — la présentation</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+        Toute l’histoire en diapositives — le jeu de données, l’ontologie SMART, la hiérarchie de mesure et le contrat d’apport de mesures. Une contribution communautaire conçue pour aider les utilisateurs d’ISO|CEI 80000 · novembre 2026. Libre à réutiliser.
+      </p>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <a href={asset('/deck/isq-tc12.html')} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition-colors">
+          Ouvrir les diapositives
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+        <a href={asset('/deck/isq-tc12.pdf')} target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-300 text-xs font-semibold border border-slate-200/60 dark:border-dark-600/60 hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
+          Télécharger le PDF (14 Mo)
+        </a>
+      </div>
+      <p class="mt-3 text-xs text-slate-400 dark:text-slate-500">
+        <a href={asset('/presentations')} class="text-brand-600 dark:text-brand-400 hover:underline font-medium">Toutes les présentations →</a>
+      </p>
+    </div>
+  </section>
+
+  {/* CTA */}
+  <section class="border-t border-slate-200/60 dark:border-dark-600/60 bg-slate-50/30 dark:bg-dark-900/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100 heading-serif mb-4">Commencer à parcourir</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Explorez le catalogue complet des grandeurs, des unités et de la notation mathématique.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href={asset('/quantities')} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors shadow-sm shadow-brand-600/25">Parcourir les grandeurs<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg></a>
+        <a href={asset('/units')} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-200 text-sm font-medium hover:border-brand-200 dark:hover:border-brand-700 transition-colors">Unités</a>
+        <a href={asset('/dimensions')} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-200 text-sm font-medium hover:border-brand-200 dark:hover:border-brand-700 transition-colors">Dimensions</a>
+        <a href="https://www.iso.org/standard/76398.html" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-slate-700 dark:hover:text-slate-300 transition-colors">Boutique ISO<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg></a>
+      </div>
+    </div>
+  </section>
+</div>

@@ -16,6 +16,13 @@ describe('translateHtml', () => {
     expect(out).toContain('content="Parcourir toutes les unités de mesure."')
   })
 
+  it('translates elements whose data-i18n-html attribute holds the key', () => {
+    const html = '<html lang="fr"><body><div data-i18n-html="page.methodology.measurements.intake_3">English intake text</div></body></html>'
+    const out = translateHtml(html)
+    expect(out).not.toContain('English intake text')
+    expect(out).toContain("Le plugin d'ontologie extrait automatiquement chaque nouvel individu")
+  })
+
   it('escapes translated inline text and localizes links inside translated HTML', () => {
     const html = '<html lang="fr"><body><div data-i18n="home.what_is_it_desc" data-i18n-html>English text</div><div data-i18n="page.methodology.cards.concept_system.title">Concept System</div></body></html>'
     const out = translateHtml(html, { base: '/isq-smart/' })
