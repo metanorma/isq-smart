@@ -76,6 +76,7 @@ export interface UnitsmlSymbol {
 
 /** Top-level units.yaml: `{ units: [...] }` */
 export interface UnitsmlYaml {
+  schema_version?: string
   units: UnitsmlUnit[]
 }
 
@@ -88,11 +89,13 @@ export interface UnitsmlUnit {
   unit_system_reference?: UnitsmlUnitSystemRef[]
   scale_reference?: UnitsmlScaleRef
   root?: boolean
+  status?: string
   symbols?: UnitsmlSymbol[]
 }
 
 /** Top-level dimensions.yaml: `{ dimensions: [...] }` */
 export interface DimensionsYaml {
+  schema_version?: string
   dimensions: UnitsmlDimension[]
 }
 
@@ -114,7 +117,20 @@ export interface UnitsmlDimension {
 
 /** Top-level quantities.yaml: `{ quantities: [...] }` */
 export interface QuantitiesYaml {
+  schema_version?: string
   quantities: UnitsmlQuantity[]
+}
+
+export interface UnitsmlUnitSystem {
+  identifiers?: UnitsmlIdentifier[]
+  names?: UnitsmlName[]
+  short: string
+  acceptable?: boolean
+}
+
+export interface UnitSystemsYaml {
+  schema_version?: string
+  unit_systems: UnitsmlUnitSystem[]
 }
 
 export interface UnitsmlQuantity {

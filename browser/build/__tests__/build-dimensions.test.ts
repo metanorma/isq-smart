@@ -11,6 +11,7 @@ let tmpDir: string
 
 function writeBaseUnitsFiles(dir: string): void {
   writeFileSync(resolve(dir, 'units.yaml'), yamlDump({
+    schema_version: '2.2.0',
     units: [{
       identifiers: [{ type: 'nist', id: 'NISTuBase' }],
       names: [{ value: 'metre', lang: 'en' }],
@@ -18,7 +19,7 @@ function writeBaseUnitsFiles(dir: string): void {
       length: { power: 1 },
     }],
   }))
-  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ prefixes: [] }))
+  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ schema_version: '2.2.0', prefixes: [] }))
 }
 
 beforeAll(() => {
@@ -80,8 +81,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const isoUnits: IsoUnit[] = [
         makeIsoUnit('metre', 'metre', [
@@ -129,8 +130,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       buildDimensions([], tmpDir, makeCtx(), tmpDir)
 
@@ -168,8 +169,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       buildDimensions([], tmpDir, makeCtx(), tmpDir)
 
@@ -208,8 +209,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       buildDimensions([], tmpDir, makeCtx(), tmpDir)
 
@@ -259,8 +260,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       buildDimensions([], tmpDir, makeCtx(), tmpDir)
 
@@ -303,8 +304,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const isoUnits: IsoUnit[] = [
         makeIsoUnit('metre', 'metre', [
@@ -350,8 +351,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const isoUnits: IsoUnit[] = [
         makeIsoUnit('metre', 'metre', [
@@ -394,8 +395,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const isoUnits: IsoUnit[] = [
         makeIsoUnit('metre', 'metre', [
@@ -436,8 +437,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const isoUnits: IsoUnit[] = [
         makeIsoUnit('metre', 'metre', [
@@ -494,8 +495,8 @@ describe('buildDimensions', () => {
         }],
       }
 
-      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump(dims))
-      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump(quants))
+      writeFileSync(resolve(tmpDir, 'dimensions.yaml'), yamlDump({ schema_version: '2.2.0', ...dims }))
+      writeFileSync(resolve(tmpDir, 'quantities.yaml'), yamlDump({ schema_version: '2.2.0', ...quants }))
 
       const ctx = makeCtx()
       buildDimensions([], tmpDir, ctx, tmpDir)

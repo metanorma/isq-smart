@@ -174,7 +174,8 @@ export function createCompactor(allPrefixes: Record<string, string>): (uri: stri
 
 /** Convert a qname to a URL-safe slug by replacing colons and dots with hyphens */
 export function slugFromQname(qname: string): string {
-  return qname.replace(/[:.]/g, '-')
+  const trimmed = qname.replace(/[:.]+$/, '').trim()
+  return trimmed.replace(/[:.]/g, '-').replace(/^-+|-+$/g, '') || 'ontology'
 }
 
 // ── Entity classification ──

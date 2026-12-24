@@ -149,6 +149,8 @@ const searchAria = t('ui.search_units', locale)
 </div>
 
 <script>
+  import { readFilterQuery, writeFilterQuery } from '../lib/filterQuery'
+
   const root = document.querySelector<HTMLElement>('[data-unit-browser]')
   if (root) {
     const input = root.querySelector<HTMLInputElement>('[data-unit-search]')
@@ -240,9 +242,9 @@ const searchAria = t('ui.search_units', locale)
       else if (flat) flat.hidden = visible === 0
     }
 
-    input?.addEventListener('input', apply)
+    input?.addEventListener('input', () => { writeFilterQuery(input.value); apply() })
     toggle?.addEventListener('click', () => setGrouped(!groupedState))
-    const initialQuery = new URLSearchParams(window.location.search).get('q')
+    const initialQuery = readFilterQuery()
     if (initialQuery && input) input.value = initialQuery
     apply()
   }

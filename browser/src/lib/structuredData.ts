@@ -1,6 +1,4 @@
-import { SITE_URL } from '../site.config'
-
-const BASE_PATH = '/isq-smart/'
+import { BASE_PATH, SITE_URL } from '../site.config'
 
 export function siteUrl(path: string): string {
   const normal = path.startsWith('/') ? path : `/${path}`

@@ -20,8 +20,8 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
       <div id="ontology-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/30 lg:hidden" data-close-drawer></div>
 
       <!-- Sidebar (desktop) / mobile drawer -->
-      <aside id="ontology-sidebar-shell" class="hidden lg:block w-72 flex-shrink-0" aria-label="Ontology browser">
-        <div id="ontology-sidebar-panel" class="sticky top-20 h-[calc(100vh-6rem)] rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 overflow-hidden flex flex-col">
+      <aside id="ontology-sidebar-shell" class="hidden lg:block w-72 flex-shrink-0" aria-label="Ontology browser" data-i18n-aria-label="ui.ontology_browser">
+        <div id="ontology-sidebar-panel" aria-label="Ontology browser" data-i18n-aria-label="ui.ontology_browser" class="sticky top-20 h-[calc(100vh-6rem)] rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 overflow-hidden flex flex-col">
           <div class="flex lg:hidden items-center justify-between p-3 border-b border-slate-200/60 dark:border-dark-600/60">
             <span class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="ui.ontology_browser">Ontology Browser</span>
             <button data-close-drawer aria-label="Close ontology browser" data-i18n-aria-label="ui.close_ontology_browser" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-dark-700">
@@ -92,8 +92,8 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
     const close = (restoreFocus = true) => {
       if (!shell || !isOpen()) return
       shell.classList.remove('is-open')
-      shell.removeAttribute('role')
-      shell.removeAttribute('aria-modal')
+      panel?.removeAttribute('role')
+      panel?.removeAttribute('aria-modal')
       backdrop?.classList.add('hidden')
       toggle?.setAttribute('aria-expanded', 'false')
       if (restoreFocus) {
@@ -107,8 +107,8 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
       if (!shell || !panel) return
       previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
       shell.classList.add('is-open')
-      shell.setAttribute('role', 'dialog')
-      shell.setAttribute('aria-modal', 'true')
+      panel.setAttribute('role', 'dialog')
+      panel.setAttribute('aria-modal', 'true')
       backdrop?.classList.remove('hidden')
       toggle?.setAttribute('aria-expanded', 'true')
       requestAnimationFrame(() => {

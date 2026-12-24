@@ -16,7 +16,7 @@ const locale = localeFromPath(Astro.url.pathname)
 const propertyCount = definedEntities.filter(e => e.type === 'objectProperty' || e.type === 'datatypeProperty' || e.type === 'annotationProperty').length
 ---
 
-<DefaultLayout titleKey="page.ontology.browser_title" description="Visual RDF class hierarchy and relationship diagrams of the ISO & IEC 80000 and SMART Core ontologies.">
+<DefaultLayout titleKey="page.ontology.browser_title" description="Visual RDF class hierarchy and relationship diagrams of the ISO & IEC 80000 and SMART Core ontologies." descriptionKey="ui.page_meta_ontology_diagram">
   <div>
     <section class="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950">
       <div class="absolute inset-0 hero-pattern"></div>

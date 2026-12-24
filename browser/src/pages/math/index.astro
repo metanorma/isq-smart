@@ -10,7 +10,7 @@ const parts = getPartsByDomain(domainKey)
 const totalEntries = parts.reduce((sum, p) => sum + getPartEntryCount(p.partKey), 0)
 ---
 
-<DefaultLayout titleKey="page.math.browser_title" description="Browse mathematical notation defined in ISO 80000-2.">
+<DefaultLayout titleKey="page.math.browser_title" description="Browse mathematical notation defined in ISO 80000-2." descriptionKey="ui.page_meta_math_description">
   <div>
     <!-- Domain hero -->
     <PageHero

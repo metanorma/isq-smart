@@ -28,4 +28,14 @@ describe('MermaidDiagram', () => {
     const wrapper = mount(MermaidDiagram, { props: { chart: 'classDiagram' } })
     expect(wrapper.attributes('data-i18n-aria-label')).toBe('ui.diagram')
   })
+
+  it('shows an error fallback when Mermaid rendering fails', async () => {
+    render.mockRejectedValueOnce(new Error('bad chart'))
+    const wrapper = mount(MermaidDiagram, { props: { chart: 'broken' } })
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    await nextTick()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Could not render this diagram.')
+  })
 })

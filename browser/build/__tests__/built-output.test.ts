@@ -68,7 +68,19 @@ describe.skipIf(!hasDist)('built output', () => {
     expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
     expect(sitemap).toContain('hreflang="en"')
     expect(sitemap).toContain('hreflang="fr"')
+    expect(sitemap).toContain('hreflang="x-default"')
     expect((sitemap.match(/xhtml:link/g) ?? []).length).toBeGreaterThan(100)
+  })
+
+  it('serves the entry browser index from a lightweight static endpoint', () => {
+    const quantities = JSON.parse(readFileSync(join(dist, 'datasets/entries-quantities.json'), 'utf-8')) as { i: string; tf: string }[]
+    const math = JSON.parse(readFileSync(join(dist, 'datasets/entries-math.json'), 'utf-8')) as { i: string }[]
+    expect(quantities.length).toBe(723)
+    expect(math.length).toBe(238)
+    expect(quantities[0]!.tf).toBeTruthy()
+    const page = readFileSync(join(dist, 'quantities/index.html'), 'utf-8')
+    expect(page).toContain('data-index-url="/isq-smart/datasets/entries-quantities.json"')
+    expect(page).not.toContain('data-entry-index')
   })
 
   it('forwards Open Graph metadata and completes the web manifest', () => {
@@ -112,6 +124,13 @@ describe.skipIf(!hasDist)('built output', () => {
       'Concepts without a scheme', 'No SKOS concepts', 'Object Properties',
       'Datatype Properties', 'Annotation Properties', 'Named Individuals',
       'SHACL Shapes', 'Entity details', 'Inherited Properties', 'Alternative Label',
+      'Filter quantities', 'Vocabulary preview', 'Community contribution',
+      'Download full ontology as Turtle RDF', 'Entity counts, type distributions',
+      'Named individuals of the', 'Visual RDF class hierarchy', 'SKOS concepts and concept schemes',
+      'Object, datatype, and annotation', 'Browse mathematical notation defined',
+      'Five ways to browse', 'Follow one measurement through', 'The ISQ Browser measurement intake',
+      'Academic references for', 'The Pendrill (2024) concept hierarchy: four',
+      'Glossary of metrology terms used', 'Ontology: ',
     ]
     const leaks: { page: string; needle: string }[] = []
     for (const file of walk(join(dist, 'fr'))) {
@@ -121,7 +140,10 @@ describe.skipIf(!hasDist)('built output', () => {
       let text = raw.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ')
       text = text.replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
       text = text.replace(/<([a-zA-Z0-9]+)[^>]*\blang="en"[^>]*>[\s\S]*?<\/\1>/g, ' ')
-      text = text.replace(/<[^>]+>/g, ' ')
+      const title = /<title[^>]*>([\s\S]*?)<\/title>/.exec(raw)?.[1] ?? ''
+      const description = /<meta name="description" content="([^"]*)"/.exec(raw)?.[1] ?? ''
+      const ariaLabels = [...raw.matchAll(/\b(?:aria-label|title|placeholder)="([^"]*)"/g)].map(m => m[1]).join(' ')
+      text = `${text} ${title} ${description} ${ariaLabels}`.replace(/<[^>]+>/g, ' ')
       for (const needle of leakNeedles) {
         if (new RegExp(`(?<![A-Za-z])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`).test(text)) {
           leaks.push({ page: file.slice(dist.length + 1), needle })
@@ -132,7 +154,18 @@ describe.skipIf(!hasDist)('built output', () => {
     expect(leaks.slice(0, 10)).toEqual([])
     const frOntology = readFileSync(join(dist, 'fr/ontology/isq-Quantity/index.html'), 'utf-8')
     expect(frOntology).toContain('lang="en"')
-  })
+    expect(frOntology).toContain('Entité d’ontologie')
+    const frUnit = readFileSync(join(dist, 'fr/units/metre/index.html'), 'utf-8')
+    expect(frUnit).toContain('placeholder="Filtrer les grandeurs…"')
+    expect(frUnit).toContain('aria-label="Filtrer les grandeurs"')
+    const frOntologyIndex = readFileSync(join(dist, 'fr/ontology/index.html'), 'utf-8')
+    expect(frOntologyIndex).toContain('aria-label="Navigateur d’ontologie"')
+    expect(frOntologyIndex).toContain('title="Télécharger l’ontologie complète en RDF Turtle"')
+    const frStatistics = readFileSync(join(dist, 'fr/ontology/statistics/index.html'), 'utf-8')
+    expect(frStatistics).toContain('Comptages d’entités')
+    const frMeasurements = readFileSync(join(dist, 'fr/ontology/measurements/index.html'), 'utf-8')
+    expect(frMeasurements).toContain('<title data-i18n="ui.page_meta_ontology_measurements_title">Mesures — Navigateur ISQ</title>')
+  }, 20_000)
 
   it('keeps listing pages static and within island payload and asset budgets', () => {
     const budgets: Record<string, number> = {

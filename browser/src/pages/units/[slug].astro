@@ -9,7 +9,7 @@ import { getPartMeta, partUrl, entryUrl } from '../../data/PartRegistry'
 import { comparePartKeys } from '../../data/partKey'
 import { symbolCache } from '../../data/generated/symbol-cache'
 import { unitUrns } from '../../data/urn'
-import { localeFromPath } from '../../i18n/locale'
+import { localeFromPath, stripBasePath } from '../../i18n/locale'
 import StructuredData from '../../components/StructuredData.astro'
 import { definedTerm, breadcrumbList, siteUrl } from '../../lib/structuredData'
 
@@ -47,7 +47,7 @@ const structuredData = unit ? [
   definedTerm({
     name: unitLabel,
     description: metaDescription,
-    path: Astro.url.pathname.replace(/^\/isq-smart/, ''),
+    path: stripBasePath(Astro.url.pathname),
     termCode: unit.unitsmlId,
     locale,
     set: { name: isFr ? 'Unités ISO 80000 & CEI 80000' : 'ISO 80000 & IEC 80000 units', path: '/units' },
@@ -56,7 +56,7 @@ const structuredData = unit ? [
   breadcrumbList([
     { name: isFr ? 'Accueil' : 'Home', path: '/' },
     { name: isFr ? 'Unités' : 'Units', path: '/units' },
-    { name: unitLabel, path: Astro.url.pathname.replace(/^\/isq-smart/, '') },
+    { name: unitLabel, path: stripBasePath(Astro.url.pathname) },
   ]),
 ] : null
 
@@ -144,7 +144,7 @@ const partGroups: PartGroup[] = unit ? (() => {
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <div class="relative flex-1 min-w-[200px] max-w-sm">
               <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input id="unit-filter" type="text" aria-label="Filter quantities" autocomplete="off" spellcheck="false" placeholder="Filter quantities…" class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 transition-all shadow-sm" />
+              <input id="unit-filter" type="text" aria-label="Filter quantities" data-i18n-aria-label="ui.filter_quantities" autocomplete="off" spellcheck="false" placeholder="Filter quantities…" data-i18n-placeholder="ui.filter_quantities_placeholder" class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 transition-all shadow-sm" />
             </div>
           </div>
         </div>

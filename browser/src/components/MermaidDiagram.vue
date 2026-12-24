@@ -9,6 +9,7 @@ const props = defineProps<{
 
 const container = ref<HTMLDivElement>()
 const rendered = ref(false)
+const failed = ref(false)
 const { isDark } = useTheme()
 
 const svgCache = new Map<string, string>()
@@ -29,6 +30,7 @@ async function renderChart() {
     return
   }
   rendered.value = false
+  failed.value = false
 
   const { default: mermaid } = await import('mermaid')
 
@@ -53,6 +55,7 @@ async function renderChart() {
     }
     rendered.value = true
   } catch (e) {
+    failed.value = true
     console.error('Mermaid render error:', e)
   }
 }
@@ -69,7 +72,10 @@ watch(isDark, async () => {
 
 <template>
   <div class="mermaid-container w-full overflow-x-auto" role="img" :aria-label="label || 'Diagram'" :data-i18n-aria-label="label ? undefined : 'ui.diagram'">
-    <div v-if="!rendered" class="flex items-center justify-center py-12">
+    <div v-if="failed" class="flex items-center justify-center py-12" role="alert">
+      <p class="text-sm text-rose-600 dark:text-rose-400" data-i18n="ui.diagram_render_error">{{ $t('ui.diagram_render_error') }}</p>
+    </div>
+    <div v-else-if="!rendered" class="flex items-center justify-center py-12">
       <div class="animate-pulse text-sm text-slate-400" data-i18n="ui.rendering_diagram">{{ $t('ui.rendering_diagram') }}</div>
     </div>
     <div ref="container" class="mermaid-output flex justify-center" v-show="rendered"></div>

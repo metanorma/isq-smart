@@ -33,7 +33,7 @@ jobs:
         with:
           repository: unitsml/unitsdb
           path: unitsdb
-          ref: c230eabca975ac36f79aac07b87b5914f4105601
+          ref: 2b460e97dba8690cc65964599e1f68c01bbdd3b1
           persist-credentials: false
 
       - name: Checkout SmartSDU reference docs
@@ -74,6 +74,9 @@ jobs:
 
       - name: Test
         run: cd browser && npm test
+
+      - name: Validate bilingual dataset coverage
+        run: cd browser && npm run validate:bilingual
 
       - name: Install Playwright Chromium
         run: cd browser && npx playwright install --with-deps chromium

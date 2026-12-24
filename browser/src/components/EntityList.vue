@@ -35,7 +35,7 @@ const links = computed<EntityLink[]>(() => {
         v-for="link in links"
         :key="link.entity.id"
         class="inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-100/60 dark:border-rose-800/40"
-        :title="link.kind ? `Kind: ${link.kind.prefLabel.en}` : undefined"
+        :title="link.kind ? `${$t('label.kind_of_quantity')}: ${link.kind.prefLabel.en}` : undefined"
       >
         <span class="text-xs">●</span>
         {{ link.entity.prefLabel.en }}

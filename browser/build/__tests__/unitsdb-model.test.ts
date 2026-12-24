@@ -19,6 +19,39 @@ describe('UnitsDbModel', () => {
     }
   })
 
+  it('validates and requires a consistent UnitsDB schema_version', () => {
+    const dir = mkdtempSync(resolve(tmpdir(), 'isq-unitsdb-schema-'))
+    try {
+      const write = (name: string, data: Record<string, unknown>) =>
+        writeFileSync(resolve(dir, name), JSON.stringify(data))
+      write('units.yaml', { units: [] })
+      write('quantities.yaml', { schema_version: '2.2.0', quantities: [] })
+      write('dimensions.yaml', { schema_version: '2.2.0', dimensions: [] })
+      write('prefixes.yaml', { schema_version: '2.2.0', prefixes: [] })
+      expect(() => UnitsDbModel.load(dir)).toThrow(/Missing schema_version in units\.yaml/)
+      write('units.yaml', { schema_version: '2.2.0', units: [] })
+      write('prefixes.yaml', { schema_version: '2.3.0', prefixes: [] })
+      expect(() => UnitsDbModel.load(dir)).toThrow(/Inconsistent schema_version/)
+      write('prefixes.yaml', { schema_version: '1.0.0', prefixes: [] })
+      expect(() => UnitsDbModel.load(dir)).toThrow(/Unsupported schema_version/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('prefers current units over historic realizations for shared symbols', () => {
+    const synthetic = new UnitsDbModel({
+      units: [
+        { short: 'old', names: [{ value: 'old', lang: 'en' }], symbols: [{ ascii: 'x' }], status: 'historic' },
+        { short: 'current', names: [{ value: 'current', lang: 'en' }], symbols: [{ ascii: 'x' }] },
+      ],
+      quantities: [],
+      dimensions: [],
+      prefixes: [],
+    })
+    expect(synthetic.findUnit(undefined, ['x'])?.shortName).toBe('current')
+  })
+
   it('resolves base and derived unit expressions', () => {
     const cases: [string, string, string][] = [
       ['metre', 'm', 'L'],

@@ -25,8 +25,10 @@ export async function getStaticPaths() {
 const { kind } = Astro.props
 const locale = localeFromPath(Astro.url.pathname)
 const isFr = locale === 'fr'
+const hasFrKindLabel = Boolean(kind.prefLabel.fr)
 const kindLabel = isFr ? (kind.prefLabel.fr || kind.prefLabel.en) : kind.prefLabel.en
 const secondaryKindLabel = isFr ? kind.prefLabel.en : kind.prefLabel.fr
+const metaKindTitle = isFr && !hasFrKindLabel ? 'Genre de grandeur' : kindLabel
 
 const allParts = getAllParts()
 const entriesByPart = new Map<string, { entry: Entry; partKey: string }[]>()
@@ -60,7 +62,7 @@ const structuredData = [
 ]
 ---
 
-<DefaultLayout title={isFr ? `${kindLabel} — Genre de grandeur — Navigateur ISQ` : `${kindLabel} — Kind of Quantity — ISQ Browser`} description={isFr ? `${totalEntries} grandeurs de dimension ${kind.dimensionSymbol}.` : `${totalEntries} quantities of dimension ${kind.dimensionSymbol}.`}>
+<DefaultLayout title={isFr ? `${metaKindTitle} — Navigateur ISQ` : `${kindLabel} — Kind of Quantity — ISQ Browser`} description={isFr ? `${totalEntries} grandeurs de dimension ${kind.dimensionSymbol}.` : `${totalEntries} quantities of dimension ${kind.dimensionSymbol}.`}>
   <div>
     <section class="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-950">
       <div class="absolute inset-0 hero-pattern"></div>
@@ -73,7 +75,7 @@ const structuredData = [
             <span class="font-mono text-2xl sm:text-3xl font-bold text-indigo-300">{kind.dimensionSymbol}</span>
             <span class="text-xs font-bold uppercase tracking-wider px-2 py-1 rounded bg-indigo-500/20 text-indigo-200">{isFr ? 'Niveau 0 · Genre de grandeur' : 'Level 0 · Kind of Quantity'}</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight heading-serif">{kindLabel}</h1>
+          <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight heading-serif" lang={isFr && !hasFrKindLabel ? 'en' : undefined}>{kindLabel}</h1>
           {secondaryKindLabel && secondaryKindLabel !== kindLabel && (
             <p class="mt-1 text-sm text-indigo-300/70 italic">{secondaryKindLabel}</p>
           )}

@@ -116,6 +116,8 @@ const searchText = (dim: PhysicalDimension) =>
 </div>
 
 <script>
+  import { readFilterQuery, writeFilterQuery } from '../lib/filterQuery'
+
   const root = document.querySelector<HTMLElement>('[data-dimension-browser]')
   if (root) {
     const input = root.querySelector<HTMLInputElement>('[data-dimension-search]')
@@ -131,7 +133,9 @@ const searchText = (dim: PhysicalDimension) =>
       }
       if (empty) empty.hidden = visible > 0
     }
-    input?.addEventListener('input', apply)
+    const initialQuery = readFilterQuery()
+    if (input && initialQuery) input.value = initialQuery
+    input?.addEventListener('input', () => { writeFilterQuery(input.value); apply() })
     apply()
   }
 </script>

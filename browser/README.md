@@ -65,6 +65,7 @@ To update the data inputs, update these three `ref:` values in all three workflo
 | `npm run check` | Type-check only (`astro sync` + `tsc --noEmit --runExternalCode`) |
 | `npm run lint` | Biome lint |
 | `npm run preview` | Serve the production build locally |
+| `npm run validate:bilingual` | Validate EN/FR symmetry in the YAML dataset |
 | `npm test` | Run Vitest unit tests |
 | `npm run test:e2e` | Run Playwright E2E + axe accessibility + visual snapshot tests against `dist/` (build first; install Chromium once with `npx playwright install chromium`) |
 
