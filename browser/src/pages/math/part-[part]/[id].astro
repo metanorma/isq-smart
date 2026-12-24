@@ -2,19 +2,19 @@
 import DefaultLayout from '../../../layouts/DefaultLayout.astro'
 import { asset } from '../../../lib/asset'
 import MathHtml from '../../../components/MathHtml.astro'
-import LanguageToggle from '../../../components/LanguageToggle.vue'
 import ReferenceBadge from '../../../components/ReferenceBadge.vue'
 import JsonLdActions from '../../../components/JsonLdActions.vue'
 import CitationBuilder from '../../../components/CitationBuilder.vue'
 import PartIcon from '../../../components/PartIcon.vue'
 import EntryOntologyPanel from '../../../components/EntryOntologyPanel.vue'
 import EntryDefinition from '../../../components/entry/EntryDefinition.astro'
+import EntryViewTracker from '../../../components/entry/EntryViewTracker.astro'
 import EntryNotes from '../../../components/entry/EntryNotes.astro'
 import EntryReferencedBy from '../../../components/entry/EntryReferencedBy.astro'
 import EntryKeyboardShortcuts from '../../../components/entry/EntryKeyboardShortcuts.astro'
 import {
   getPartsByDomain, getPartMeta, getPartEntryCount, isBilingual, getPartEditions,
-  partUrl, EntryModel,
+  partUrl, entryUrl, EntryModel,
 } from '../../../data/index'
 import { DataLoader } from '../../../data/DataLoader'
 import { resolveEntryDetailView, renderDesignationText } from '../../../data/entryViewModel'
@@ -106,7 +106,7 @@ const view = resolveEntryDetailView(
             <span>
               <span class="font-semibold text-slate-700 dark:text-slate-300 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{view.partLabel}: {meta.title}</span>
               <span class="text-slate-400 dark:text-slate-500 mx-1">&middot;</span>
-              <span class="tabular-nums">{getPartEntryCount(partKey)} entries</span>
+              <span class="tabular-nums">{getPartEntryCount(partKey)}</span> <span data-i18n="label.entries">entries</span>
             </span>
           </a>
         </div>
@@ -121,7 +121,6 @@ const view = resolveEntryDetailView(
 
       <!-- Top bar -->
       <div class="flex items-center gap-3 mb-8">
-        {view.bilingual && <LanguageToggle client:only="vue" />}
         <span class="text-xs text-slate-400 dark:text-slate-500 ml-auto font-mono tabular-nums">{view.siblings.idx} / {view.siblings.total}</span>
       </div>
 
@@ -129,8 +128,8 @@ const view = resolveEntryDetailView(
       {view.sectionEntries.length > 1 && (
         <div class="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
           <div class="flex items-center gap-2 mb-2">
-            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.12em]">Section {view.sectionLabel}</span>
-            <span class="text-xs text-slate-300 dark:text-slate-600 tabular-nums">{view.sectionEntries.length} entries</span>
+            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-[0.12em]"><span data-i18n="label.section">Section</span> {view.sectionLabel}</span>
+            <span class="text-xs text-slate-300 dark:text-slate-600 tabular-nums">{view.sectionEntries.length} <span data-i18n="label.entries">entries</span></span>
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {view.sectionEntries.map((se) => (
@@ -162,7 +161,7 @@ const view = resolveEntryDetailView(
           <ReferenceBadge client:idle part={partKey} edition={view.edition} entryNum={entry.num} bilingual={view.bilingual} />
           {view.jsonLd && <JsonLdActions client:idle data={view.jsonLd} filename={`iso80000-${entry.id}.jsonld`} />}
           <div class="flex items-center gap-2 ml-auto text-xs">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Download RDF</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider" data-i18n="ui.download_rdf">Download RDF</span>
             <a href={asset(`/math/part-${partKey}/${entry.id}.jsonld`)} class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 transition-all">.jsonld</a>
             <a href={asset(`/math/part-${partKey}/${entry.id}.ttl`)} class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-dark-800/50 border border-slate-200/60 dark:border-dark-600/60 hover:bg-slate-100 dark:hover:bg-dark-700 hover:text-slate-700 dark:hover:text-slate-300 transition-all">.ttl</a>
           </div>
@@ -176,7 +175,7 @@ const view = resolveEntryDetailView(
         <!-- ISQ URNs -->
         {view.dualUrn && (
           <div class="mt-4 rounded-lg border border-slate-200/60 dark:border-dark-600/60 bg-slate-50/50 dark:bg-dark-800/50 p-3">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">ISQ Identifiers</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2" data-i18n="ui.isq_identifiers">ISQ Identifiers</div>
             <div class="grid sm:grid-cols-2 gap-2">
               <div>
                 <div class="text-xs font-semibold text-brand-600 dark:text-brand-400 mb-0.5">ISO</div>
@@ -190,11 +189,10 @@ const view = resolveEntryDetailView(
           </div>
         )}
 
-        <!-- Designations -->
-        {(entry.designations.length > 1 || view.bilingual) && (
+                {(entry.designations.length > 1 || view.bilingual) && (
           <div class="mt-6">
             <div class="flex items-center gap-3 mb-3">
-              <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]">Designations</span>
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]" data-i18n="ui.designations">Designations</span>
               <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60" />
             </div>
             <div class="flex flex-wrap gap-2">
@@ -222,7 +220,7 @@ const view = resolveEntryDetailView(
         {entry.symbols?.length && (
           <div class="mt-8">
             <div class="flex items-center gap-3 mb-4">
-              <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]">Symbol</span>
+              <span class="text-xs font-semibold text-slate-400 uppercase tracking-[0.15em]" data-i18n="ui.symbol_heading">Symbol</span>
               <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60" />
             </div>
             <div class="relative rounded-2xl border border-slate-200/50 dark:border-dark-600/50 overflow-hidden group/symbol">
@@ -308,6 +306,9 @@ const view = resolveEntryDetailView(
         </div>
       </nav>
     </section>
+
+    <!-- Recent entry tracking -->
+    <EntryViewTracker entry={entry} partKey={partKey} href={entryUrl(partKey, entry.id)} locale={locale} />
 
     <!-- JSON-LD structured data -->
     <script type="application/ld+json" set:html={serializeJsonLd(view.jsonLd)} />

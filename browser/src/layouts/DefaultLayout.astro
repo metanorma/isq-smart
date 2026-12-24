@@ -18,8 +18,8 @@ const navLinks = getNavLinks(locale)
 const isActivePath = (path: string) => isActive(pathname, path)
 ---
 
-<BaseLayout title={Astro.props.title} titleKey={Astro.props.titleKey} description={Astro.props.description} descriptionKey={Astro.props.descriptionKey} isErrorPage={Astro.props.isErrorPage}>
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium">Skip to content</a>
+<BaseLayout title={Astro.props.title} titleKey={Astro.props.titleKey} description={Astro.props.description} descriptionKey={Astro.props.descriptionKey} isErrorPage={Astro.props.isErrorPage} ogTitle={Astro.props.ogTitle} ogImage={Astro.props.ogImage} ogType={Astro.props.ogType}>
+  <a href="#main-content" data-i18n="ui.skip_to_content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium">Skip to content</a>
   <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-dark-950 transition-colors">
     <DisclaimerNotice />
     <header class="sticky top-0 z-40 border-b bg-white dark:bg-dark-900 border-slate-200/60 dark:border-dark-600/60">
@@ -49,17 +49,19 @@ const isActivePath = (path: string) => isActive(pathname, path)
             <nav class="hidden lg:flex items-center gap-1" aria-label="Secondary" data-i18n-aria-label="nav.secondary">
               {secondaryEntries.map((entry: NavEntry) => (
                 isNavGroup(entry) ? (
-                  <div class="relative group">
+                  <div class="nav-group relative group" data-nav-group>
                     <button
                       type="button"
+                      data-nav-group-toggle
                       data-i18n={entry.i18nKey}
                       aria-haspopup="true"
+                      aria-expanded="false"
                       class={`flex items-center gap-1 px-2.5 py-1.5 whitespace-nowrap rounded-lg text-xs transition-colors font-medium ${entry.items.some(i => isActivePath(i.to)) ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50' : 'text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-dark-700'} focus:text-brand-600 dark:focus:text-brand-400 focus:bg-slate-50 dark:focus:bg-dark-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40`}
                     >
                       {entry.label}
                       <svg class="w-3 h-3 opacity-60 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
-                    <div class="absolute right-0 top-full pt-1 hidden group-hover:block group-focus-within:block z-50">
+                    <div class="nav-menu absolute right-0 top-full pt-1 hidden z-50">
                       {entry.sections ? (
                         <div class="flex rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-900 shadow-lg shadow-slate-900/5 dark:shadow-black/30 p-3">
                           {entry.sections.map((section) => (
@@ -135,6 +137,57 @@ const isActivePath = (path: string) => isActive(pathname, path)
       if (commandK || (event.key === '/' && !event.metaKey && !event.ctrlKey)) {
         event.preventDefault()
         openSearchFromTrigger()
+      }
+    })
+  </script>
+  <style>
+    .nav-group:hover .nav-menu,
+    .nav-group:focus-within .nav-menu,
+    .nav-group.is-open .nav-menu { display: block; }
+  </style>
+  <script>
+    const navGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-group]'))
+    const setExpanded = (group: HTMLElement, expanded: boolean) => {
+      group.querySelector<HTMLButtonElement>('[data-nav-group-toggle]')?.setAttribute('aria-expanded', String(expanded))
+    }
+    const closeGroup = (group: HTMLElement, returnFocus = false) => {
+      group.classList.remove('is-open')
+      setExpanded(group, false)
+      if (returnFocus) group.querySelector<HTMLButtonElement>('[data-nav-group-toggle]')?.focus()
+    }
+    for (const group of navGroups) {
+      const toggle = group.querySelector<HTMLButtonElement>('[data-nav-group-toggle]')
+      toggle?.addEventListener('click', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const open = !group.classList.contains('is-open')
+        for (const other of navGroups) if (other !== group) closeGroup(other)
+        group.classList.toggle('is-open', open)
+        setExpanded(group, open)
+      })
+      group.addEventListener('mouseenter', () => setExpanded(group, true))
+      group.addEventListener('mouseleave', () => {
+        if (!group.classList.contains('is-open')) setExpanded(group, group.matches(':focus-within'))
+      })
+      group.addEventListener('focusin', () => setExpanded(group, true))
+      group.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Node | null
+        if (!next || !group.contains(next)) {
+          if (!group.classList.contains('is-open')) setExpanded(group, false)
+        }
+      })
+      group.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          closeGroup(group, true)
+        }
+      })
+      group.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeGroup(group)))
+    }
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null
+      for (const group of navGroups) {
+        if (!target || !group.contains(target)) closeGroup(group)
       }
     })
   </script>

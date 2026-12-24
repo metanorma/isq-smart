@@ -10,6 +10,8 @@ import { symbolCache } from '../../data/generated/symbol-cache'
 import { dimensionUrns } from '../../data/urn'
 import { asset } from '../../lib/asset'
 import { localeFromPath } from '../../i18n/locale'
+import StructuredData from '../../components/StructuredData.astro'
+import { definedTerm, breadcrumbList } from '../../lib/structuredData'
 
 
 export function getStaticPaths() {
@@ -29,6 +31,24 @@ const dim = physicalDimensions.find(d => d.slug === part)
 const dimName = dim ? (isFr ? (dim.nameFr || dim.name) : dim.name) : part
 const urns = dim ? dimensionUrns(dim.unitsmlId) : null
 const kindLink = dim ? dimensionToKind[dim.slug] : null
+const pagePath = Astro.url.pathname.replace(/^\/isq-smart/, '')
+const structuredData = dim ? [
+  definedTerm({
+    name: dimName,
+    description: isFr ? `Dimension ${dimName} — vecteur, grandeurs et unités associées.` : `Dimension ${dimName} — vector, quantities and units.`,
+    path: pagePath,
+    termCode: dim.unitsmlId,
+    locale,
+    set: { name: isFr ? 'Dimensions ISO 80000 & CEI 80000' : 'ISO 80000 & IEC 80000 dimensions', path: '/dimensions' },
+    propertyName: 'Dimension vector',
+    propertyValue: dim.vectorNotation,
+  }),
+  breadcrumbList([
+    { name: isFr ? 'Accueil' : 'Home', path: '/' },
+    { name: isFr ? 'Dimensions' : 'Dimensions', path: '/dimensions' },
+    { name: dimName, path: pagePath },
+  ]),
+] : null
 
 const BASE_DIM_META: Record<string, { name: string; color: string }> = {
   L: { name: 'Length', color: 'sky' },
@@ -287,4 +307,5 @@ const isoEntries = dim ? dim.isoEntries.map(e => {
       </a>
     </div>
   )}
+  {structuredData && <StructuredData data={structuredData} />}
 </DefaultLayout>

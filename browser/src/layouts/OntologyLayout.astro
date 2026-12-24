@@ -1,6 +1,6 @@
 ---
 import DefaultLayout from './DefaultLayout.astro'
-import OntologySidebar from '../components/OntologySidebar.vue'
+import OntologySidebar from '../components/OntologySidebar.astro'
 import { ontologyEntities } from '../data/generated/ontology'
 import { buildOntologyTree, toSidebarTree } from '../data/ontology/OntologyTree'
 
@@ -20,7 +20,7 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
       <div id="ontology-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/30 lg:hidden" data-close-drawer></div>
 
       <!-- Sidebar (desktop) / mobile drawer -->
-      <aside id="ontology-sidebar-shell" class="hidden lg:block w-72 flex-shrink-0">
+      <aside id="ontology-sidebar-shell" class="hidden lg:block w-72 flex-shrink-0" aria-label="Ontology browser">
         <div id="ontology-sidebar-panel" class="sticky top-20 h-[calc(100vh-6rem)] rounded-xl border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 overflow-hidden flex flex-col">
           <div class="flex lg:hidden items-center justify-between p-3 border-b border-slate-200/60 dark:border-dark-600/60">
             <span class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="ui.ontology_browser">Ontology Browser</span>
@@ -29,7 +29,7 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
             </button>
           </div>
           <div class="flex-1 min-h-0">
-            <OntologySidebar client:load tree={sidebarTree} />
+            <OntologySidebar tree={sidebarTree} />
           </div>
         </div>
       </aside>
@@ -38,6 +38,9 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
       <div class="lg:hidden mb-4">
         <button
           id="ontology-sidebar-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="ontology-sidebar-shell"
           class="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200/60 dark:border-dark-600/60 bg-white dark:bg-dark-800 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
@@ -78,17 +81,69 @@ const sidebarTree = toSidebarTree(buildOntologyTree(ontologyEntities as any))
     const toggle = document.getElementById('ontology-sidebar-toggle')
     const shell = document.getElementById('ontology-sidebar-shell')
     const backdrop = document.getElementById('ontology-sidebar-backdrop')
-    const close = () => {
-      shell?.classList.remove('is-open')
+    const panel = document.getElementById('ontology-sidebar-panel')
+    let previouslyFocused: HTMLElement | null = null
+
+    const isOpen = () => !!shell?.classList.contains('is-open')
+    const focusables = () => Array.from(
+      panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter(el => !el.hasAttribute('hidden'))
+
+    const close = (restoreFocus = true) => {
+      if (!shell || !isOpen()) return
+      shell.classList.remove('is-open')
+      shell.removeAttribute('role')
+      shell.removeAttribute('aria-modal')
       backdrop?.classList.add('hidden')
+      toggle?.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) {
+        if (previouslyFocused?.isConnected) previouslyFocused.focus()
+        else toggle?.focus()
+      }
+      previouslyFocused = null
     }
-    toggle?.addEventListener('click', () => {
-      shell?.classList.add('is-open')
+
+    const open = () => {
+      if (!shell || !panel) return
+      previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      shell.classList.add('is-open')
+      shell.setAttribute('role', 'dialog')
+      shell.setAttribute('aria-modal', 'true')
       backdrop?.classList.remove('hidden')
+      toggle?.setAttribute('aria-expanded', 'true')
+      requestAnimationFrame(() => {
+        const first = panel.querySelector<HTMLElement>('[data-close-drawer]') ?? focusables()[0]
+        first?.focus()
+      })
+    }
+
+    toggle?.addEventListener('click', () => {
+      if (isOpen()) close()
+      else open()
     })
-    backdrop?.addEventListener('click', close)
+    backdrop?.addEventListener('click', () => close())
     shell?.querySelectorAll('[data-close-drawer]').forEach(el => {
-      el.addEventListener('click', close)
+      el.addEventListener('click', () => close())
+    })
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen()) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        close()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) return
+      const first = items[0]!
+      const last = items[items.length - 1]!
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     })
   </script>
 </DefaultLayout>

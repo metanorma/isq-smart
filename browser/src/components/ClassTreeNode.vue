@@ -100,11 +100,15 @@ onMounted(() => {
   rootEl = document.getElementById('class-tree-root')
   rootEl?.addEventListener('expand-all', handleExpandAll)
   rootEl?.addEventListener('collapse-all', handleCollapseAll)
+  window.addEventListener('class-tree:expand-all', handleExpandAll)
+  window.addEventListener('class-tree:collapse-all', handleCollapseAll)
 })
 
 onBeforeUnmount(() => {
   rootEl?.removeEventListener('expand-all', handleExpandAll)
   rootEl?.removeEventListener('collapse-all', handleCollapseAll)
+  window.removeEventListener('class-tree:expand-all', handleExpandAll)
+  window.removeEventListener('class-tree:collapse-all', handleCollapseAll)
 })
 </script>
 
@@ -121,30 +125,36 @@ onBeforeUnmount(() => {
 
       <!-- The actual node -->
       <div
-        class="flex-1 min-w-0 rounded-lg border-2 px-3 py-2 transition-all duration-150 cursor-pointer group"
-        :class="[accentClasses.box, accentClasses.hoverBorder, hasChildren ? '' : 'cursor-default']"
-        @click="hasChildren && toggle()"
+        class="flex-1 min-w-0 rounded-lg border-2 px-3 py-2 transition-all duration-150 group"
+        :class="[accentClasses.box, accentClasses.hoverBorder]"
       >
         <div class="flex items-center gap-2">
           <!-- Expand/collapse chevron -->
-          <svg
+          <button
             v-if="hasChildren"
-            class="w-4 h-4 flex-shrink-0 transition-transform duration-200"
-            :class="[accentClasses.text, isExpanded ? 'rotate-90' : '']"
-            fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"
+            type="button"
+            class="inline-flex items-center justify-center w-5 h-5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
+            :aria-expanded="isExpanded"
+            :aria-label="`${isExpanded ? 'Collapse' : 'Expand'} ${entity.label}`"
+            @click="toggle"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-          <span v-else class="w-4 h-4 flex items-center justify-center flex-shrink-0">
+            <svg
+              class="w-4 h-4 flex-shrink-0 transition-transform duration-200"
+              :class="[accentClasses.text, isExpanded ? 'rotate-90' : '']"
+              fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <span v-else class="w-5 h-5 flex items-center justify-center flex-shrink-0" aria-hidden="true">
             <span class="w-2 h-2 rounded-full" :class="accentClasses.badge"></span>
           </span>
 
           <!-- Label link -->
           <a
             :href="asset(`/ontology/${entity.slug}`)"
-            class="text-sm font-semibold hover:underline truncate"
+            class="text-sm font-semibold hover:underline truncate rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
             :class="accentClasses.text"
-            @click.stop
           >{{ entity.label }}</a>
 
           <!-- QName badge -->
@@ -157,14 +167,14 @@ onBeforeUnmount(() => {
           <span
             v-if="isRoot"
             class="text-xs font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 dark:bg-dark-700 dark:text-slate-400 flex-shrink-0"
-          >ROOT</span>
+          >{{ $t('ui.root') }}</span>
 
           <!-- Subclass count -->
           <span
             v-if="descendantCount > 0"
             class="text-xs font-semibold ml-auto flex-shrink-0 tabular-nums whitespace-nowrap px-1.5 py-0.5 rounded-full"
             :class="accentClasses.badge"
-          >{{ children.length }} direct<span v-if="descendantCount > children.length" class="opacity-60"> / {{ descendantCount }} total</span></span>
+          >{{ children.length }} {{ $t('ui.direct') }}<span v-if="descendantCount > children.length" class="opacity-60"> / {{ descendantCount }} {{ $t('ui.total') }}</span></span>
         </div>
 
         <!-- Description (compact) -->

@@ -30,10 +30,12 @@ const treeExpanded = ref(new Set<string>())
 
 function expandAll() {
   treeExpanded.value = new Set([...allExpandable.value])
+  window.dispatchEvent(new Event('class-tree:expand-all'))
 }
 
 function collapseAll() {
   treeExpanded.value = new Set()
+  window.dispatchEvent(new Event('class-tree:collapse-all'))
 }
 
 // Re-render the tree when expanded set changes

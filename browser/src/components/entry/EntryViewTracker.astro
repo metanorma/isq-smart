@@ -1,0 +1,48 @@
+---
+import type { Entry } from '../../data/types'
+import type { Locale } from '../../i18n/locale'
+
+interface Props {
+  entry: Entry
+  partKey: string
+  href: string
+  locale: Locale
+}
+
+const { entry, partKey, href, locale } = Astro.props
+const lang = locale === 'fr' ? 'fr' : 'en'
+const name = entry.designations[0]?.designation[lang]?.text
+  ?? entry.designations[0]?.designation.en?.text
+  ?? entry.id
+---
+
+<div
+  hidden
+  data-entry-tracker
+  data-id={entry.id}
+  data-num={entry.num}
+  data-name={name}
+  data-part={partKey}
+  data-href={href}
+></div>
+
+<script>
+  import { RECENT_ENTRIES_KEY, createRecentEntry, recordRecentEntry } from '../../lib/recentEntries'
+
+  const el = document.querySelector<HTMLElement>('[data-entry-tracker]')
+  if (el) {
+    try {
+      const item = createRecentEntry({
+        id: el.dataset.id!,
+        num: el.dataset.num!,
+        name: el.dataset.name!,
+        partKey: el.dataset.part!,
+        href: el.dataset.href!,
+      })
+      recordRecentEntry(localStorage, item)
+      window.dispatchEvent(new CustomEvent('recent-entries-updated', { detail: { key: RECENT_ENTRIES_KEY } }))
+    } catch {
+      // localStorage may be unavailable; tracking is best-effort.
+    }
+  }
+</script>

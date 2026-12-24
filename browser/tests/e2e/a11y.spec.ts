@@ -14,7 +14,8 @@ const PAGES = [
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`accessibility — ${theme}`, () => {
     for (const path of PAGES) {
-      test(`axe violations on /${path || ''}`, async ({ page }) => {
+      test(`axe violations on /${path || ''}`, async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'chromium', 'axe runs on desktop chromium')
         await page.addInitScript((value) => localStorage.setItem('theme', value), theme)
         await page.goto(path)
         await expect(page.locator('h1').first()).toBeVisible()

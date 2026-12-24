@@ -1,0 +1,179 @@
+---
+import MathHtml from './MathHtml.astro'
+import ReferenceBadge from './ReferenceBadge.vue'
+import { entryUrl } from '../data/PartRegistry'
+import { EntryNameResolver } from '../data/EntryNameResolver'
+import { EntryClassification } from '../data/EntryClassification'
+import { EntryUnitResolver } from '../data/EntryUnitResolver'
+import { shortDefinition } from '../data/EntryShortDef'
+import { stripStem } from '../lib/text'
+import { t } from '../i18n/index'
+import type { Locale } from '../i18n/locale'
+import type { Entry } from '../data/types'
+
+interface Props {
+  entries: Entry[]
+  partKey: string
+  mathCache: Record<string, string>
+  bilingual: boolean
+  metaTitle?: string
+  sectionAccentStyle: string
+  locale?: Locale
+}
+
+const { entries, partKey, mathCache, bilingual, sectionAccentStyle, locale = 'en' } = Astro.props
+const displayLang = locale === 'fr' ? 'fr' : 'en'
+const labels = {
+  filter: t('ui.filter_entries', locale),
+  search: t('ui.search_entries', locale),
+  noMatch: t('ui.no_entries_match_filter', locale),
+  of: t('label.of', locale),
+  entries: t('label.entries', locale),
+}
+const searchText = (entry: Entry) => [
+  EntryNameResolver.resolve(entry, displayLang),
+  EntryNameResolver.resolve(entry, 'both'),
+  ...(entry.symbols ?? []),
+  entry.def?.en ?? '',
+  entry.def?.fr ?? '',
+  entry.num,
+].join(' ').toLowerCase()
+
+interface SectionGroup { prefix: string; entries: Entry[] }
+const groups: SectionGroup[] = []
+for (const entry of entries) {
+  const prefix = EntryClassification.sectionGroup(entry)
+  const last = groups[groups.length - 1]
+  if (last && last.prefix === prefix) last.entries.push(entry)
+  else groups.push({ prefix, entries: [entry] })
+}
+const hasSections = groups.some(group => group.entries.length > 1)
+---
+
+<div data-part-entry-list>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[200px] max-w-sm">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input
+        type="text"
+        data-entry-filter
+        placeholder={labels.filter}
+        data-i18n-placeholder="ui.filter_entries"
+        aria-label={labels.search}
+        data-i18n-aria-label="ui.search_entries"
+        class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 transition-all"
+      />
+    </div>
+    <ReferenceBadge client:idle part={partKey} bilingual={bilingual} />
+  </div>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="py-16 text-center" data-entry-filter-empty hidden>
+      <p class="text-slate-500 dark:text-slate-400 text-sm" data-i18n="ui.no_entries_match_filter">{labels.noMatch}</p>
+    </div>
+
+    <div data-entry-filter-content>
+      {groups.map((group, si) => (
+        <div data-entry-section>
+          {hasSections && (
+            <div class:list={['flex items-center gap-3 mt-6 mb-2', si === 0 && 'mt-0']}>
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md text-white shadow-sm" style={sectionAccentStyle}>{group.prefix}</span>
+              <span class="text-xs text-slate-400 dark:text-slate-500 truncate">{EntryNameResolver.plain(group.entries[0], displayLang)}</span>
+              <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60" />
+              <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums font-medium" data-section-count>{group.entries.length}</span>
+            </div>
+          )}
+          <div class="space-y-px">
+            {group.entries.map((entry) => (
+              <a
+                href={entryUrl(partKey, entry.id)}
+                data-part-entry
+                data-search={searchText(entry)}
+                class="group block rounded-lg border border-transparent dark:border-transparent bg-white dark:bg-dark-800/50 px-4 py-2.5 sm:px-5 sm:py-3 hover:bg-white dark:hover:bg-dark-800"
+              >
+                <div class="flex items-center gap-3 sm:gap-4">
+                  <div class="flex-shrink-0 w-16 sm:w-20">
+                    <span class="font-mono text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40 px-2 py-0.5 rounded">{entry.num}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-medium text-slate-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">{EntryNameResolver.plain(entry, displayLang)}</span>
+                      {entry.symbols?.length ? (
+                        <span class="inline-flex items-center gap-1 text-sm text-slate-500">
+                          {entry.symbols.map((sym, i) => (
+                            <>
+                              <MathHtml expression={sym} html={mathCache[sym]} />
+                              {i < entry.symbols!.length - 1 && <span class="text-slate-300 mr-1">,</span>}
+                            </>
+                          ))}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400 flex-wrap">
+                      {entry._tag === 'quantity' && EntryUnitResolver.symbols(entry).length > 0 && (
+                        <>
+                          {EntryUnitResolver.symbols(entry).map((unitSymbol, usi) => (
+                            <>
+                              <MathHtml expression={stripStem(unitSymbol)} html={mathCache[stripStem(unitSymbol)]} />
+                              {usi < EntryUnitResolver.symbols(entry).length - 1 && <span class="text-slate-300">,</span>}
+                            </>
+                          ))}
+                          {EntryUnitResolver.name(entry, displayLang) && (
+                            <>
+                              <span class="text-slate-300 dark:text-slate-600">&middot;</span>
+                              <span class="truncate">{EntryUnitResolver.name(entry, displayLang)}</span>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {shortDefinition(entry, 140, displayLang) && (
+                      <div class="mt-0.5 text-xs text-slate-400 dark:text-slate-500 truncate">{shortDefinition(entry, 140, displayLang)}</div>
+                    )}
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-brand-500 dark:group-hover:text-brand-400 group-hover:translate-x-0.5 transition-all flex-shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+      <span data-entry-filter-count>{entries.length}</span> <span data-i18n="label.of">{labels.of}</span> <span data-entry-total>{entries.length}</span> <span data-i18n="label.entries">{labels.entries}</span>
+    </div>
+  </section>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-part-entry-list]')
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-entry-filter]')
+    const entries = Array.from(root.querySelectorAll<HTMLElement>('[data-part-entry]'))
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-entry-section]'))
+    const empty = root.querySelector<HTMLElement>('[data-entry-filter-empty]')
+    const content = root.querySelector<HTMLElement>('[data-entry-filter-content]')
+    const count = root.querySelector<HTMLElement>('[data-entry-filter-count]')
+    const apply = () => {
+      const query = (input?.value ?? '').trim().toLowerCase()
+      let visible = 0
+      for (const entry of entries) {
+        const match = !query || (entry.dataset.search ?? '').includes(query)
+        entry.hidden = !match
+        if (match) visible++
+      }
+      for (const section of sections) {
+        const sectionEntries = Array.from(section.querySelectorAll<HTMLElement>('[data-part-entry]'))
+        const sectionVisible = sectionEntries.filter(entry => !entry.hidden).length
+        section.hidden = sectionVisible === 0
+        const sectionCount = section.querySelector<HTMLElement>('[data-section-count]')
+        if (sectionCount) sectionCount.textContent = String(sectionVisible)
+      }
+      if (count) count.textContent = String(visible)
+      if (empty) empty.hidden = visible > 0
+      if (content) content.hidden = visible === 0 && entries.length > 0
+    }
+    input?.addEventListener('input', apply)
+  }
+</script>

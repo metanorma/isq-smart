@@ -4,6 +4,8 @@ const PAGES = [
   { name: 'home', path: '' },
   { name: 'quantities', path: 'quantities/' },
   { name: 'entry-fr', path: 'fr/quantities/part-4/t4-1/' },
+  { name: 'units', path: 'units/' },
+  { name: 'dimensions', path: 'dimensions/' },
 ]
 
 for (const { name, path } of PAGES) {
@@ -19,8 +21,8 @@ for (const { name, path } of PAGES) {
     await expect(page).toHaveScreenshot(`${name}.png`, {
       animations: 'disabled',
       caret: 'hide',
-      maxDiffPixelRatio: 0.06,
-      threshold: 0.25,
+      maxDiffPixelRatio: 0.03,
+      threshold: 0.2,
     })
   })
 }

@@ -17,5 +17,10 @@
   ],
   "theme_color": "#E30613",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "standalone",
+  "start_url": "/isq-smart/",
+  "scope": "/isq-smart/",
+  "description": "Browse ISO 80000 & IEC 80000 quantities, units, mathematical notation, and linked data.",
+  "lang": "en",
+  "dir": "ltr"
 }

@@ -12,7 +12,7 @@
   owl:imports <https://w3id.org/standards/isq/ontologies/core/> ;
   dcterms:title "ISO 80000 & IEC 80000 Worked Examples"@en ;
   dcterms:description "The Pendrill (2024) Table 1.1 worked example — the length of a rod traversed across all levels of the quantity, entity, and measurement axes. Reference data only; not part of the normative ontology."@en ;
-  dcterms:publisher <https://www.iso.org> , <https://www.iec.ch> ;
+  dcterms:publisher "ISQ Browser community contributors" ;
   rdfs:label "ISO 80000 & IEC 80000 Worked Examples"@en ;
   owl:versionInfo "1.0.0" .
 

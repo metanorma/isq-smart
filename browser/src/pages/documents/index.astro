@@ -6,6 +6,8 @@ import { getAllParts, getPartMeta, getPartDocument, getPartEditions, publisherOf
 import { partEntryCount, basePartKey, isSubSection } from '../../data/index'
 import { asset } from '../../lib/asset'
 import { localeFromPath } from '../../i18n/locale'
+import StructuredData from '../../components/StructuredData.astro'
+import { collectionPage } from '../../lib/structuredData'
 
 
 const locale = localeFromPath(Astro.url.pathname)
@@ -89,6 +91,13 @@ const docs = [...topDocs.values()].sort((a, b) => {
 })
 
 const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
+const structuredData = collectionPage({
+  name: isFr ? 'Publications' : 'Publications',
+  description: isFr ? 'Parcourir les documents de publication ISO 80000 & CEI 80000.' : 'Browse ISO 80000 & IEC 80000 publication documents.',
+  path: '/documents',
+  locale,
+  items: docs.map((doc) => ({ name: `${doc.publisher} 80000-${doc.partKey}: ${doc.title}`, path: doc.link })),
+})
 ---
 
 <DefaultLayout titleKey="page.documents.browser_title" descriptionKey="page.documents.description" description="Browse ISO 80000 & IEC 80000 publication documents.">
@@ -164,4 +173,5 @@ const totalTerms = docs.reduce((s, d) => s + d.termCount, 0)
       </div>
     </section>
   </div>
+  <StructuredData data={structuredData} />
 </DefaultLayout>

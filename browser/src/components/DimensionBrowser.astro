@@ -1,0 +1,137 @@
+---
+import { asset } from '../lib/asset'
+import { localeFromPath } from '../i18n/locale'
+
+interface DimVector { base: string; power: number }
+interface IsoEntry { id: string; num: string; name: string; part: string }
+interface PhysicalDimension {
+  nistId: string
+  unitsmlId: string
+  slug: string
+  name: string
+  nameFr?: string
+  shortName: string
+  dimensionless: boolean
+  vector: DimVector[]
+  vectorNotation: string
+  isoEntries: IsoEntry[]
+  isoUnitSlugs: string[]
+}
+
+interface Props {
+  dimensions: PhysicalDimension[]
+}
+
+const { dimensions } = Astro.props
+const isFr = localeFromPath(Astro.url.pathname) === 'fr'
+const dimName = (dim: PhysicalDimension) => isFr ? (dim.nameFr || dim.name) : dim.name
+const searchText = (dim: PhysicalDimension) =>
+  [dim.name, dim.nameFr, dim.slug, dim.vectorNotation, dim.unitsmlId].filter(Boolean).join(' ').toLowerCase()
+---
+
+<div data-dimension-browser>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 relative z-20 mb-6">
+    <div class="relative max-w-sm">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input
+        type="text"
+        data-dimension-search
+        aria-label={isFr ? 'Rechercher des dimensions' : 'Search dimensions'}
+        data-i18n-aria-label="ui.search_dimensions"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={isFr ? 'Rechercher des dimensions…' : 'Search dimensions…'}
+        data-i18n-placeholder="ui.search_dimensions_placeholder"
+        class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all shadow-sm"
+      />
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="py-16 text-center" data-dimension-empty hidden>
+      <p class="text-slate-500 dark:text-slate-400 text-sm" data-i18n="ui.no_dimensions_match">No dimensions match your search</p>
+    </div>
+
+    <div class="grid gap-2" data-dimension-list>
+      {dimensions.map((dim) => (
+        <a
+          href={asset(`/dimensions/${dim.slug}`)}
+          data-dimension-item
+          data-search={searchText(dim)}
+          class="group flex items-center gap-4 px-5 py-3.5 rounded-xl bg-white dark:bg-dark-900 border border-slate-200/70 dark:border-dark-600/60 hover:border-indigo-200 dark:hover:border-indigo-800 hover:shadow-sm transition-all"
+        >
+          <div class="flex-shrink-0 w-28 text-center">
+            <span class="font-mono text-sm font-semibold text-indigo-700 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/40 px-3 py-1.5 rounded-lg whitespace-nowrap">
+              {dim.dimensionless ? (
+                <span class="text-indigo-500/60">{isFr ? 'sans dimension' : 'dimless'}</span>
+              ) : (
+                dim.vectorNotation
+              )}
+            </span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{dimName(dim)}</span>
+              {dim.dimensionless && (
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1.5 py-px rounded leading-none" data-i18n="ui.dimensionless">dimensionless</span>
+              )}
+            </div>
+            <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+              <span class="font-mono">{dim.unitsmlId}</span>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 flex-shrink-0 text-xs">
+            {dim.isoEntries.length > 0 && (
+              <span class="text-indigo-600 dark:text-indigo-400 font-medium">
+                {dim.isoEntries.length} {isFr ? (dim.isoEntries.length === 1 ? 'grandeur ISQ' : 'grandeurs ISQ') : (dim.isoEntries.length === 1 ? 'ISQ quantity' : 'ISQ quantities')}
+              </span>
+            )}
+            {dim.isoUnitSlugs.length > 0 && (
+              <span class="text-slate-500 dark:text-slate-400">
+                {dim.isoUnitSlugs.length} {isFr ? (dim.isoUnitSlugs.length === 1 ? 'unité' : 'unités') : (dim.isoUnitSlugs.length === 1 ? 'unit' : 'units')}
+              </span>
+            )}
+          </div>
+
+          {!dim.dimensionless && dim.vector.length > 0 && (
+            <div class="hidden lg:flex items-center gap-1.5 flex-shrink-0">
+              {dim.vector.map((comp) => (
+                <span
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold font-mono"
+                  class:list={[comp.power !== 0 ? 'bg-slate-100 dark:bg-dark-700 text-slate-700 dark:text-slate-300' : 'bg-slate-50 dark:bg-dark-800 text-slate-400 dark:text-slate-600']}
+                >
+                  {comp.base}<sup class="text-xs -mt-1">{comp.power !== 1 ? comp.power : ''}</sup>
+                </span>
+              ))}
+            </div>
+          )}
+
+          <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dimension-browser]')
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-dimension-search]')
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-dimension-item]'))
+    const empty = root.querySelector<HTMLElement>('[data-dimension-empty]')
+    const apply = () => {
+      const query = (input?.value ?? '').trim().toLowerCase()
+      let visible = 0
+      for (const item of items) {
+        const match = !query || (item.dataset.search ?? '').includes(query)
+        item.hidden = !match
+        if (match) visible++
+      }
+      if (empty) empty.hidden = visible > 0
+    }
+    input?.addEventListener('input', apply)
+    apply()
+  }
+</script>
