@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
-import { getPartDocument, getAllDocuments, publisherOf, getPartMeta, getSectionsForDocument, isBilingual } from '../../data/PartRegistry'
+import { getPartDocument, getAllDocuments, publisherOf, getPartMeta, getSectionsForDocument, isBilingual, getPartEditions } from '../../data/PartRegistry'
 import { partUrl, partEntryCount } from '../../data/index'
 import type { PartMeta } from '../../data/types'
 import { asset } from '../../lib/asset'
@@ -43,6 +43,7 @@ const browseUrl = (() => {
 })()
 
 const publisher = publisherOf(part)
+const edition = getPartEditions(part).join(', ') || doc?.edition || ''
 
 const publisherBadge = publisher === 'IEC'
   ? { bg: 'bg-red-50 dark:bg-red-950/30', text: 'text-red-600 dark:text-red-400' }
@@ -82,7 +83,7 @@ const allDocs = getAllDocuments()
                     <span class={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded ${publisherBadge.bg} ${publisherBadge.text}`}>
                       {publisher}
                     </span>
-                    <span class="text-xs text-brand-300/50">{doc.edition}</span>
+                    <span class="text-xs text-brand-300/50">{edition}</span>
                   </div>
                   <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif leading-tight">
                     Part {doc.partKey}: {doc.title}
@@ -140,7 +141,7 @@ const allDocs = getAllDocuments()
                   <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 heading-serif mb-1">Obtain the Standard</h2>
                   <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                     Published by {publisher === 'IEC' ? 'the International Electrotechnical Commission (IEC)' : 'the International Organization for Standardization (ISO)'}.
-                    Edition {doc.edition}.
+                    Edition {edition}.
                     Developed by {publisher === 'IEC' ? 'IEC/TC 25' : 'ISO/TC 12'} — Quantities and units.
                   </p>
                   <div class="mt-4 flex flex-wrap gap-3">

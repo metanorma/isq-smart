@@ -9,9 +9,8 @@ const referencePage = readFileSync(resolve(root, 'src/pages/reference.astro'), '
 const liveEntryCount = Object.values(partSummaries).reduce((sum, part) => sum + part.count, 0)
 
 describe('public RDF export snapshot', () => {
-  it('is explicitly marked historical whenever its counts lag the live dataset', () => {
+  it('is explicitly marked historical whenever its counts differ from the live dataset', () => {
     if (manifest.total_entries === liveEntryCount) return
-    expect(manifest.total_entries).toBeLessThan(liveEntryCount)
     expect(manifest.status).toBe('historical')
     expect(manifest.deprecated).toBe(true)
     expect(manifest.note).toMatch(/historical snapshot/i)

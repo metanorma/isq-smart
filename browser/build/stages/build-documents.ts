@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import type { RawEntry, PublicationDocumentData } from '../types'
 import type { BuildContext } from '../buildContext'
 import { PART_TITLES } from '../shared'
+import { publisherOf } from '../../src/data/partMetadata'
 import type { Designation, Definition, Remark, ISO80000Unit, DocumentClauseData, DocumentSection } from '../../src/data/types'
 
 function generateIso80000Data(rawEntries: RawEntry[]): {
@@ -57,7 +58,7 @@ function generateIso80000Data(rawEntries: RawEntry[]): {
     title: PART_TITLES[pk] || `Part ${pk}`,
     edition: Array.from(info.editions).join(', '),
     publicationType: 'internationalStandard',
-    publisher: pk === '13' || pk === '6' ? 'IEC' : 'ISO',
+    publisher: publisherOf(pk),
     clauseCount: clausesByPart.get(pk)?.length ?? 0,
     termCount: info.count,
   }))

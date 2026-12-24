@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { asset } from '../lib/asset'
+import { stripAsciiDocMarkup } from '../lib/text'
 import { computed } from 'vue'
 import { useClassHierarchy, findByQname, linkTo } from '../composables/useOntology'
 import type { PropertyRow } from '../composables/useOntology'
@@ -55,7 +56,7 @@ const propertyTable = computed(() => {
   const prefLabel = props.entry.designations[0]?.designation?.en?.text
   if (prefLabel) {
     addRow(ONTOLOGY_PROPERTIES.prefLabel, [
-      { label: `"${prefLabel}"@en`, link: '', type: 'literal' },
+      { label: `"${stripInlineMarkup(prefLabel)}"@en`, link: '', type: 'literal' },
     ])
   }
 
@@ -63,7 +64,7 @@ const propertyTable = computed(() => {
   const altLabels: PropertyRow['values'] = []
   for (let i = 1; i < props.entry.designations.length; i++) {
     const text = props.entry.designations[i].designation?.en?.text
-    if (text) altLabels.push({ label: `"${text}"@en`, link: '', type: 'literal' })
+    if (text) altLabels.push({ label: `"${stripInlineMarkup(text)}"@en`, link: '', type: 'literal' })
   }
   for (const sym of props.entry.symbols ?? []) {
     altLabels.push({ label: `"${sym}"@en`, link: '', type: 'literal' })
@@ -74,7 +75,7 @@ const propertyTable = computed(() => {
 
   // skos:definition
   if (props.entry.def?.en) {
-    const def = props.entry.def.en
+    const def = stripAsciiDocMarkup(props.entry.def.en)
     addRow(ONTOLOGY_PROPERTIES.definition, [
       { label: def.slice(0, 120) + (def.length > 120 ? '…' : ''), link: '', type: 'literal' },
     ])
@@ -82,7 +83,7 @@ const propertyTable = computed(() => {
 
   // skos:note
   if (props.entry.remarks?.en) {
-    const rem = props.entry.remarks.en
+    const rem = stripAsciiDocMarkup(props.entry.remarks.en)
     addRow(ONTOLOGY_PROPERTIES.note, [
       { label: rem.slice(0, 120) + (rem.length > 120 ? '…' : ''), link: '', type: 'literal' },
     ])

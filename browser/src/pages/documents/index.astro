@@ -2,7 +2,7 @@
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import { publicationDocuments } from '../../data/generated/iso80000'
-import { getAllParts, getPartMeta, getPartDocument, publisherOf } from '../../data/PartRegistry'
+import { getAllParts, getPartMeta, getPartDocument, getPartEditions, publisherOf } from '../../data/PartRegistry'
 import { partEntryCount, basePartKey, isSubSection } from '../../data/index'
 import { asset } from '../../lib/asset'
 
@@ -48,7 +48,7 @@ for (const part of getAllParts()) {
       termCount: partEntryCount(part.partKey),
       id: `iso80000-${part.partKey}`,
       link: `/documents/part-${part.partKey}`,
-      edition: doc?.edition,
+      edition: getPartEditions(part.partKey).join(', ') || doc?.edition,
     })
   }
 }
@@ -63,18 +63,17 @@ for (const pk of parentParts) {
   const partMeta = getPartMeta(pk)
   const subParts = getAllParts().filter(p => p.parentPart === pk || p.partKey.startsWith(pk + '-'))
   const totalTerms = subParts.reduce((s, p) => s + partEntryCount(p.partKey), 0)
-  const knownTitles: Record<string, string> = { '2': 'Mathematical Notation', '11': 'Characteristic Numbers' }
   const doc = getPartDocument(pk)
   topDocs.set(pk, {
     partKey: pk,
-    title: partMeta?.title || knownTitles[pk] || `Part ${pk}`,
+    title: partMeta?.title || doc?.title || `Part ${pk}`,
     publisher: publisherOf(pk),
     publicationType: 'internationalStandard',
     clauseCount: subParts.length,
     termCount: totalTerms,
     id: `iso80000-${pk}`,
     link: `/documents/part-${pk}`,
-    edition: doc?.edition,
+    edition: getPartEditions(pk).join(', ') || doc?.edition,
   })
 }
 

@@ -14,18 +14,4 @@
  *
  * Part 6 and Part 13 are IEC-published; the rest are ISO-published.
  */
-export const PART_TITLES: Readonly<Record<string, string>> = {
-  '1': 'General',
-  '2': 'Mathematics',
-  '3': 'Space and time',
-  '4': 'Mechanics',
-  '5': 'Thermodynamics',
-  '6': 'Electromagnetism',
-  '7': 'Light',
-  '8': 'Acoustics',
-  '9': 'Physical chemistry and molecular physics',
-  '10': 'Atomic and nuclear physics',
-  '11': 'Characteristic numbers',
-  '12': 'Condensed matter physics',
-  '13': 'Information science',
-} as const
+export { PART_TITLES } from '../src/data/partMetadata'

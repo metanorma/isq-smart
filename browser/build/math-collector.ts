@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import type { RawEntry } from './types'
 
 export const MATH_CACHE_SCHEMA_VERSION = 2
-export const MATH_RENDERER_VERSION = 3
+export const MATH_RENDERER_VERSION = 4
 
 const ASCIIMATH_BLOCK = /\[stem(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g
 const LATEX_BLOCK = /\[latexmath(?:%unnumbered)?\]\n\+{4}\n([\s\S]*?)\n\+{4}/g

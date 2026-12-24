@@ -1,10 +1,10 @@
-import { writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { load as yamlLoad, dump as yamlDump } from 'js-yaml'
 import { comparePartKeys } from '../../src/data/partKey'
 import type { RawEntry } from '../types'
 import type { BuildContext } from '../buildContext'
-import type { IsoUnit, UnitsmlYaml, UnitsmlUnit } from './types'
+import type { IsoUnit } from './types'
+import { UnitsDbModel } from '../model/UnitsDbModel'
 
 function unitSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
@@ -12,10 +12,11 @@ function unitSlug(name: string): string {
 
 export function buildUnits(
   qData: RawEntry[],
-  unitsdbDir: string,
+  unitsdb: string | UnitsDbModel,
   ctx: BuildContext,
   generatedDir: string,
 ): IsoUnit[] {
+  const model = typeof unitsdb === 'string' ? UnitsDbModel.load(unitsdb) : unitsdb
   // Key by slug, not raw name: the same unit can appear under name variants
   // that differ only in line breaks, which must map to a single route.
   const unitsBySlug = new Map<string, { name: string; symbols: Set<string>; quantities: { id: string; num: string; name: string; part: string }[]; parts: Set<string> }>()
@@ -51,18 +52,10 @@ export function buildUnits(
 
   for (const u of isoUnits) ctx.routes.add(`/units/${u.slug}`)
 
-  const unitsmlUnitsPath = resolve(unitsdbDir, 'units.yaml')
-  if (existsSync(unitsmlUnitsPath)) {
-    const unitsmlData = yamlLoad(readFileSync(unitsmlUnitsPath, 'utf-8')) as UnitsmlYaml
-    const rawUnitsmlUnits = unitsmlData.units
-    const unitsByNameKey = new Map<string, UnitsmlUnit>()
-    for (const u of rawUnitsmlUnits) {
-      const enName = u.names?.find(n => n.lang === 'en')?.value
-      if (enName) unitsByNameKey.set(enName.toLowerCase(), u)
-    }
-    for (const u of isoUnits) {
-      const uml = unitsByNameKey.get(u.name.toLowerCase())
-      if (!uml) continue
+  for (const u of isoUnits) {
+    const matched = model.findUnit(u.name, u.symbols)
+    if (matched) {
+      const uml = matched.raw
       const nistId = uml.identifiers?.find(i => i.type === 'nist')?.id
       const unitsmlId = uml.identifiers?.find(i => i.type === 'unitsml')?.id
       const refs: { authority: string; uri: string; type: string }[] = []
@@ -74,6 +67,12 @@ export function buildUnits(
       const root = !!uml.root
       const quantityRefs = (uml.quantity_references ?? []).map(r => r.id)
       Object.assign(u, { nistId, unitsmlId, refs, unitSystems, scaleRef, root, quantityRefs })
+    }
+    const vector = model.resolveUnitDimension({ en: u.name, symbol: u.symbols })
+    if (vector) {
+      const dim = model.dimensionRefForVector(vector)
+      if (dim.ref && !u.dimensionRef) u.dimensionRef = dim.ref
+      if (dim.slug && !u.dimensionSlug) u.dimensionSlug = dim.slug
     }
   }
 

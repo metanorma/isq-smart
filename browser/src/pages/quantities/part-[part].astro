@@ -26,11 +26,8 @@ export async function getStaticPaths() {
   const paths = []
   for (const p of parts) {
     const data = await DataLoader.loadPart(p.partKey)
-    // Deduplicate by entry ID — keep last (latest edition) when multiple editions exist
-    const byId = new Map<string, Entry>()
-    for (const entry of data.entries) byId.set(entry.id, entry)
     const symbols = new Set<string>()
-    for (const entry of byId.values()) {
+    for (const entry of data.entries) {
       entry.symbols?.forEach(s => symbols.add(stripStem(s)))
       if (entry._tag === 'quantity') {
         entry.units?.forEach(u => u.symbol?.forEach(s => symbols.add(stripStem(s))))
@@ -40,7 +37,7 @@ export async function getStaticPaths() {
       params: { part: p.partKey },
       props: {
         partKey: p.partKey,
-        entries: toEntryListSummary([...byId.values()]),
+        entries: toEntryListSummary(data.entries),
         mathCache: pickMathExpressions(data.mathCache, symbols),
       },
     })

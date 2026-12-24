@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watch, nextTick, ref, onMounted, onUnmounted } from 'vue'
-import { searchOpen, searchQuery, searchDomain, searchResults, performSearch, closeSearch, matchLabel, openSearch } from '../composables/useSearch'
+import { searchOpen, searchQuery, searchDomain, searchResults, searchLoading, performSearch, closeSearch, matchLabel, openSearch } from '../composables/useSearch'
 import type { CombinedSearchResult } from '../composables/useSearch'
 import { applyLanguage, getStoredLang } from '../i18n/client'
 import { entryUrl } from '../data/PartRegistry'
@@ -80,10 +80,11 @@ function onKey(e: KeyboardEvent) {
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
     activeIndex.value = Math.max(activeIndex.value - 1, -1)
-  } else if (e.key === 'Enter' && activeIndex.value >= 0 && searchResults.value[activeIndex.value]) {
+  } else if (e.key === 'Enter' && searchResults.value.length > 0) {
+    const target = searchResults.value[activeIndex.value >= 0 ? activeIndex.value : 0]
+    if (!target) return
     e.preventDefault()
-    const r = searchResults.value[activeIndex.value]
-    window.location.href = resultHref(r)
+    window.location.href = resultHref(target)
     closeSearch()
   }
 }
@@ -126,7 +127,11 @@ function getEntryName(r: CombinedSearchResult): string {
               :class="['px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200', searchDomain === d.key ? 'bg-white dark:bg-dark-700 text-slate-800 dark:text-slate-200 shadow-sm border border-slate-200/80 dark:border-dark-500' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300']"
             >{{ d.label }}</button>
           </div>
-          <div v-if="searchQuery && searchResults.length === 0" role="status" class="px-5 py-12 text-center text-slate-400 dark:text-slate-500 text-sm">
+          <div v-if="searchQuery && searchLoading && searchResults.length === 0" role="status" aria-busy="true" class="px-5 py-12 text-center text-slate-400 dark:text-slate-500 text-sm">
+            <svg class="w-5 h-5 mx-auto mb-2 animate-spin text-brand-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
+            <p data-i18n="action.search_loading">Searching…</p>
+          </div>
+          <div v-if="searchQuery && !searchLoading && searchResults.length === 0" role="status" class="px-5 py-12 text-center text-slate-400 dark:text-slate-500 text-sm">
             <p><span data-i18n="action.search_no_results">No results found</span> for “{{ searchQuery }}”</p>
             <p class="mt-1 text-xs text-slate-300 dark:text-slate-600" data-i18n="action.search_try">Try searching for a quantity name, symbol, or unit</p>
           </div>

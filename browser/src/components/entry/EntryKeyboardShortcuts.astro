@@ -1,0 +1,49 @@
+---
+interface Props {
+  prevHref?: string
+  nextHref?: string
+  backHref: string
+}
+
+const { prevHref, nextHref, backHref } = Astro.props
+---
+
+<div
+  class="hidden sm:flex items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-4"
+  data-entry-shortcuts
+  data-prev={prevHref ?? ''}
+  data-next={nextHref ?? ''}
+  data-back={backHref}
+>
+  <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-700 px-1.5 py-0.5 rounded font-mono border border-slate-200 dark:border-dark-600">k</kbd> <span data-i18n="action.previous">Previous</span></span>
+  <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-700 px-1.5 py-0.5 rounded font-mono border border-slate-200 dark:border-dark-600">j</kbd> <span data-i18n="action.next">Next</span></span>
+  <span class="flex items-center gap-1"><kbd class="bg-slate-100 dark:bg-dark-700 px-1.5 py-0.5 rounded font-mono border border-slate-200 dark:border-dark-600">esc</kbd> <span data-i18n="action.back_to_part">Back to part</span></span>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-entry-shortcuts]')
+  if (bar) {
+    const prev = bar.dataset.prev ?? ''
+    const next = bar.dataset.next ?? ''
+    const back = bar.dataset.back ?? ''
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) return
+      }
+      if (document.querySelector('[role="dialog"]')) return
+      const key = event.key.toLowerCase()
+      if (key === 'j' && next) {
+        event.preventDefault()
+        window.location.assign(next)
+      } else if (key === 'k' && prev) {
+        event.preventDefault()
+        window.location.assign(prev)
+      } else if (key === 'escape' && back) {
+        event.preventDefault()
+        window.location.assign(back)
+      }
+    })
+  }
+</script>

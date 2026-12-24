@@ -53,6 +53,25 @@ describe.skipIf(!hasDist)('built output', () => {
     }
   })
 
+  it('does not leak visible AsciiDoc markers into rendered HTML', () => {
+    const pages = [
+      'quantities/part-4/t4-1/index.html',
+      'quantities/part-12/t12-19/index.html',
+      'quantities/part-9/t9-47/index.html',
+      'math/part-2-7/t2-7.8/index.html',
+      'quantities/part-10/t10-2/index.html',
+    ]
+    for (const page of pages) {
+      const path = join(dist, page)
+      if (!existsSync(path)) continue
+      const html = readFileSync(path, 'utf-8')
+        .replace(/<script[\s\S]*?<\/script>/g, '')
+        .replace(/<style[\s\S]*?<\/style>/g, '')
+        .replace(/<astro-island[^>]*>/g, '')
+      expect(html, page).not.toMatch(/stem:\[|latexmath:\[|\[example\]|\[stem(?:%unnumbered)?\]/)
+    }
+  })
+
   it('gives entry pages unique descriptive metadata', () => {
     const html = readFileSync(join(dist, 'quantities/part-4/t4-1/index.html'), 'utf-8')
     expect(html).toMatch(/<title[^>]*>[^<]*mass[^<]*ISO 80000-4/i)

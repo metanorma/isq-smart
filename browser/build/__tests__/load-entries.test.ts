@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { load as yamlLoad, dump as yamlDump } from 'js-yaml'
-import { loadEntries, filterEntries } from '../stages/load-entries'
+import { loadEntries, filterEntries, selectLatestEditions } from '../stages/load-entries'
 import type { RawEntry } from '../types'
 import type { BuildContext } from '../buildContext'
 
@@ -44,6 +44,20 @@ describe('loadEntries', () => {
     expect(result.quantities[0].id).toBe('length')
     expect(result.math).toHaveLength(1)
     expect(result.math[0].id).toBe('math-1')
+  })
+
+  it('keeps the latest edition when the dataset contains multiple editions of an entry', () => {
+    const entries: RawEntry[] = [
+      { part: 2, edition: '2019', id: 't2-5.1', num: '2-5.1', designations: [{ designation: { en: { text: 'old variable' } } }], def: { en: 'old' } },
+      { part: 2, edition: '2026', id: 't2-5.2', num: '2-5.2', designations: [{ designation: { en: { text: 'variable' } } }], def: { en: 'new' } },
+      { part: 2, edition: '2026', id: 't2-5.1', num: '2-5.1', designations: [{ designation: { en: { text: 'new variable' } } }], def: { en: 'new' } },
+    ]
+
+    const latest = selectLatestEditions(entries)
+    expect(latest).toHaveLength(2)
+    expect(latest.map(e => e.id)).toEqual(['t2-5.1', 't2-5.2'])
+    expect(latest[0].def.en).toBe('new')
+    expect(latest[0].edition).toBe('2026')
   })
 
   it('rejects duplicate mapping keys instead of silently taking the last value', () => {

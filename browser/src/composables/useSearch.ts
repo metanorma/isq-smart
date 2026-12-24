@@ -64,6 +64,7 @@ export const searchOpen = ref(false)
 export const searchQuery = ref('')
 export const searchDomain = ref<SearchDomain>('all')
 export const searchResults = shallowRef<CombinedSearchResult[]>([])
+export const searchLoading = ref(false)
 
 let previouslyFocused: HTMLElement | null = null
 let searchRequestId = 0
@@ -72,8 +73,10 @@ export async function performSearch(query: string) {
   const requestId = ++searchRequestId
   if (!query.trim()) {
     searchResults.value = []
+    searchLoading.value = false
     return
   }
+  searchLoading.value = true
   const domain = searchDomain.value
   const engine = await loadEngine()
   if (requestId !== searchRequestId) return
@@ -88,6 +91,7 @@ export async function performSearch(query: string) {
         : []
   if (requestId !== searchRequestId) return
   searchResults.value = [...entries, ...ontology].slice(0, 30)
+  searchLoading.value = false
 }
 
 export function matchLabel(field: string): string {
@@ -103,11 +107,13 @@ export function openSearch() {
   searchOpen.value = true
   searchQuery.value = ''
   searchResults.value = []
+  searchLoading.value = false
 }
 
 export function closeSearch() {
   searchRequestId++
   searchOpen.value = false
+  searchLoading.value = false
   if (previouslyFocused?.isConnected) previouslyFocused.focus()
   previouslyFocused = null
 }

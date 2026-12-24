@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { searchQuery, searchDomain, searchResults, performSearch, openSearch, closeSearch, matchLabel } from '../useSearch'
+import { searchQuery, searchDomain, searchResults, searchLoading, performSearch, openSearch, closeSearch, matchLabel } from '../useSearch'
 
 beforeEach(() => {
   openSearch()
@@ -14,6 +14,7 @@ describe('performSearch', () => {
   it('returns results for "length"', async () => {
     await performSearch('length')
     expect(searchResults.value.length).toBeGreaterThan(0)
+    expect(searchLoading.value).toBe(false)
   })
 
   it('limits results to 30', async () => {

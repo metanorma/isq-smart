@@ -59,3 +59,26 @@ test('unit filter narrows the quantity list', async ({ page }) => {
   await page.locator('#unit-filter').fill('wavelength')
   await expect.poll(async () => items.evaluateAll(list => list.filter(el => (el as HTMLElement).style.display !== 'none').length)).toBeLessThan(initial)
 })
+
+test('entry keyboard shortcuts navigate previous, next and back to part', async ({ page }) => {
+  await page.goto('quantities/part-4/t4-1/')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.keyboard.press('j')
+  await page.waitForURL(/\/quantities\/part-4\/t4-2\/?$/)
+  await page.keyboard.press('k')
+  await page.waitForURL(/\/quantities\/part-4\/t4-1\/?$/)
+  await page.keyboard.press('Escape')
+  await page.waitForURL(/\/quantities\/part-4\/?$/)
+})
+
+test('search command shortcut opens the dialog and Enter opens the first result', async ({ page }) => {
+  await page.goto('')
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  const input = dialog.getByRole('combobox')
+  await input.fill('mass')
+  await expect(dialog.getByRole('option').first()).toBeVisible()
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/(quantities|math)\/part-/)
+})
