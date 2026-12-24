@@ -29,10 +29,13 @@ import { kindOfQuantities, quantityToKind } from '../../../data/generated/kinds'
 import { conceptHierarchy } from '../../../data/generated/hierarchy'
 import { entities as allEntities, entityKinds, quantityEntities } from '../../../data/generated/entities'
 
+interface EntryLookup { partKey: string; label: string }
+
 interface Props {
   partKey: string
   entryId: string
   entries: Entry[]
+  entryLookup: Record<string, EntryLookup>
   mathCache: Record<string, string>
   mathBlockCache: Record<string, string>
   latexCache: Record<string, string>
@@ -40,16 +43,26 @@ interface Props {
 
 export async function getStaticPaths() {
   const parts = getPartsByDomain('quantities')
+  const loaded = await Promise.all(parts.map(async p => ({
+    partKey: p.partKey,
+    data: await DataLoader.loadPart(p.partKey),
+  })))
+  const entryLookup: Record<string, EntryLookup> = {}
+  for (const { partKey, data } of loaded) {
+    for (const entry of data.entries) {
+      entryLookup[entry.id] = { partKey, label: EntryModel.plainName(entry, 'en') }
+    }
+  }
   const paths = []
-  for (const p of parts) {
-    const data = await DataLoader.loadPart(p.partKey)
+  for (const { partKey, data } of loaded) {
     for (const entry of data.entries) {
       paths.push({
-        params: { part: p.partKey, id: entry.id },
+        params: { part: partKey, id: entry.id },
         props: {
-          partKey: p.partKey,
+          partKey,
           entryId: entry.id,
           entries: data.entries,
+          entryLookup,
           mathCache: data.mathCache,
           mathBlockCache: data.mathBlockCache,
           latexCache: data.latexCache,
@@ -60,7 +73,7 @@ export async function getStaticPaths() {
   return paths
 }
 
-const { partKey, entryId, entries, mathCache, mathBlockCache, latexCache } = Astro.props
+const { partKey, entryId, entries, entryLookup, mathCache, mathBlockCache, latexCache } = Astro.props
 const meta = getPartMeta(partKey)!
 
 const entry = entries.find(e => e.id === entryId)!
@@ -327,7 +340,7 @@ const view = resolveEntryDetailView(
         const resolveLabel = (id: string) => {
           if (id.startsWith('kind-')) return kindOfQuantities.find(k => k.id === id)?.prefLabel.en
           const found = entries.find(e => e.id === id)
-          return found ? EntryModel.plainName(found, 'en') : id
+          return found ? EntryModel.plainName(found, 'en') : entryLookup[id]?.label ?? id
         }
         const toLinked = (ids: readonly string[] | undefined) => (ids ?? [])
           .filter(id => id !== entry.id)
@@ -340,7 +353,7 @@ const view = resolveEntryDetailView(
               isKind,
               href: isKind
                 ? asset(`/kinds/${id.replace(/^kind-/, '')}`)
-                : entryUrl(found?.partKey ?? partKey, id),
+                : entryUrl(entryLookup[id]?.partKey ?? found?.partKey ?? partKey, id),
             }
           })
         return (kind || entIds.length > 0 || hierarchyNode) ? (
