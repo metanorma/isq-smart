@@ -118,7 +118,7 @@ describe.skipIf(!hasDist)('built output', () => {
       if (!file.endsWith('.html')) continue
       const raw = readFileSync(file, 'utf-8')
       if (!leakNeedles.some(needle => raw.includes(needle))) continue
-      let text = raw.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+      let text = raw.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ')
       text = text.replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
       text = text.replace(/<([a-zA-Z0-9]+)[^>]*\blang="en"[^>]*>[\s\S]*?<\/\1>/g, ' ')
       text = text.replace(/<[^>]+>/g, ' ')
@@ -144,8 +144,9 @@ describe.skipIf(!hasDist)('built output', () => {
     for (const [page, budget] of Object.entries(budgets)) {
       const path = join(dist, page)
       if (!existsSync(path)) continue
-      expect(statSync(path).size, page).toBeLessThan(budget)
-      const html = readFileSync(path, 'utf-8')
+      const buffer = readFileSync(path)
+      expect(buffer.byteLength, page).toBeLessThan(budget)
+      const html = buffer.toString('utf-8')
       for (const match of html.matchAll(/props="([^"]*)"/g)) {
         expect(match[1]!.length, `${page} island props`).toBeLessThan(8 * 1024)
       }
