@@ -8,6 +8,7 @@
 import type { Entry, PartMeta, Domain } from './types'
 import { EntryModel } from './EntryModel'
 import { generateEntryJsonLd } from './serialization'
+import { entryJsonLdOptions } from './entrySemantics'
 import { entryDualUrn } from './urn'
 import { sectionLabel as formatSectionLabel, basePartKey } from './partKey'
 import { publisherOf } from './PartCatalog'
@@ -102,7 +103,7 @@ export function resolveEntryDetailView(
     })
     .filter(Boolean) as ReferencedBy[]
 
-  const jsonLd = generateEntryJsonLd(entry, meta, edition)
+  const jsonLd = generateEntryJsonLd(entry, meta, edition, entryJsonLdOptions(entry.id))
   const dualUrn = entryDualUrn(entry, partKey, edition)
 
   const renderer = new EntryContentRenderer(caches)

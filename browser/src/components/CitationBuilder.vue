@@ -19,6 +19,7 @@ const props = defineProps<{
   entry: Entry
   meta: PartMeta
   edition: string
+  jsonLd?: Record<string, unknown>
 }>()
 
 const activeTab = ref<'url' | 'bibtex' | 'chicago' | 'ris' | 'turtle'>('url')
@@ -31,7 +32,7 @@ const bibtex = computed(() => generateBibTeX(props.entry, props.meta, props.edit
 const chicago = computed(() => generateChicago(props.entry, props.meta, props.edition))
 const ris = computed(() => generateRis(props.entry, props.meta, props.edition))
 
-const jsonLd = computed(() => generateEntryJsonLd(props.entry, props.meta, props.edition))
+const jsonLd = computed(() => props.jsonLd ?? generateEntryJsonLd(props.entry, props.meta, props.edition))
 const turtle = computed(() => jsonLdToTurtle(jsonLd.value))
 
 const activeContent = computed(() => {

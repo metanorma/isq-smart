@@ -1,5 +1,5 @@
 import { ontologyPrefixes } from '../data/generated/ontology'
-import { escapeTurtle, declareStandardPrefixes } from './turtle-writer'
+import { escapeTurtle, declarePrefixes } from './turtle-writer'
 
 interface Entity {
   uri: string
@@ -30,84 +30,81 @@ interface Entity {
   literals?: { predicate: string; value: string; datatype?: string }[]
 }
 
-function prefixFor(qname: string): string {
-  return qname.split(':')[0]
+function allPrefixMap(): Map<string, string> {
+  const map = new Map<string, string>()
+  for (const p of ontologyPrefixes as readonly { prefix: string; uri: string }[]) {
+    if (p.prefix) map.set(p.prefix, p.uri)
+  }
+  const standards: [string, string][] = [
+    ['rdf', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'],
+    ['rdfs', 'http://www.w3.org/2000/01/rdf-schema#'],
+    ['owl', 'http://www.w3.org/2002/07/owl#'],
+    ['skos', 'http://www.w3.org/2004/02/skos/core#'],
+    ['skosxl', 'http://www.w3.org/2008/05/skos-xl#'],
+    ['sh', 'http://www.w3.org/ns/shacl#'],
+    ['dcterms', 'http://purl.org/dc/terms/'],
+    ['xsd', 'http://www.w3.org/2001/XMLSchema#'],
+  ]
+  for (const [prefix, uri] of standards) if (!map.has(prefix)) map.set(prefix, uri)
+  return map
 }
 
-function nsUri(prefix: string): string {
-  return ontologyPrefixes.find((p: { prefix: string }) => p.prefix === prefix)?.uri || ''
+function prefixHeader(): string {
+  return declarePrefixes(
+    [...allPrefixMap().entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([prefix, uri]) => ({ prefix, uri })),
+  )
 }
 
-export function toTurtle(entity: Entity): string {
-  const lines: string[] = []
-  const usedPrefixes = new Set<string>()
+function ttlRef(value: string): string {
+  if (/^https?:\/\//.test(value) || /^urn:/.test(value)) return `<${value}>`
+  return value
+}
 
-  usedPrefixes.add(prefixFor(entity.qname))
+function entitySubject(entity: Entity): string {
+  return entity.qname.endsWith(':') ? `<${entity.uri}>` : entity.qname
+}
 
-  const collectRefs = (...values: (string | string[] | undefined)[]) => {
-    for (const v of values) {
-      if (!v) continue
-      if (typeof v === 'string' && v.includes(':')) usedPrefixes.add(prefixFor(v))
-      if (Array.isArray(v)) v.forEach(x => { if (x.includes(':')) usedPrefixes.add(prefixFor(x)) })
-    }
-  }
-
-  collectRefs(entity.parent, entity.domain, entity.range, entity.targetClass, entity.targetSubjectsOf, entity.targetObjectsOf, entity.scheme, entity.instanceOf, entity.isPartOf)
-  if (entity.assertions) {
-    for (const a of entity.assertions) collectRefs(a.predicate, a.objects)
-  }
-  if (entity.constraints) {
-    for (const c of entity.constraints) {
-      collectRefs(c.path, c.datatype, c.classValue, c.nodeKind, c.hasValue)
-    }
-  }
-
-  for (const pfx of usedPrefixes) {
-    const uri = nsUri(pfx)
-    if (uri) lines.push(`@prefix ${pfx}: <${uri}> .`)
-  }
-  lines.push(declareStandardPrefixes())
-  lines.push('')
-
-  const subjects: string[] = [`${entity.qname} a`]
-
+function entityBody(entity: Entity): string {
+  const types: string[] = []
   switch (entity.type) {
     case 'class':
-      subjects.push('owl:Class')
+      types.push('owl:Class')
       break
     case 'objectProperty':
-      subjects.push('owl:ObjectProperty')
+      types.push('owl:ObjectProperty')
       break
     case 'datatypeProperty':
-      subjects.push('owl:DatatypeProperty')
+      types.push('owl:DatatypeProperty')
       break
     case 'annotationProperty':
-      subjects.push('owl:AnnotationProperty')
+      types.push('owl:AnnotationProperty')
       break
     case 'shape':
-      subjects.push('sh:NodeShape')
+      types.push('sh:NodeShape')
       break
     case 'concept':
-      subjects.push('skos:Concept')
+      types.push('skos:Concept')
       break
     case 'conceptScheme':
-      subjects.push('skos:ConceptScheme')
+      types.push('skos:ConceptScheme')
       break
     case 'ontology':
-      subjects.push('owl:Ontology')
+      types.push('owl:Ontology')
       break
     case 'individual':
-      if (entity.instanceOf?.length) {
-        subjects.push(...entity.instanceOf)
-      }
+      types.push(...(entity.instanceOf?.length ? entity.instanceOf : ['owl:NamedIndividual']))
       break
     default:
-      subjects.push('rdf:Resource')
+      types.push('rdf:Resource')
   }
 
   if (entity.instanceOf?.length && entity.type !== 'individual') {
-    subjects.push(...entity.instanceOf)
+    types.push(...entity.instanceOf)
   }
+  if (!types.length) types.push('owl:NamedIndividual')
+  const uniqueTypes = [...new Set(types)]
 
   const predicates: string[] = []
   predicates.push(`  rdfs:label "${escapeTurtle(entity.label)}"`)
@@ -115,101 +112,74 @@ export function toTurtle(entity: Entity): string {
   if (entity.description) {
     predicates.push(`  skos:definition "${escapeTurtle(entity.description)}"`)
   }
-
   if (entity.parent) {
-    predicates.push(`  rdfs:subClassOf ${entity.parent}`)
+    predicates.push(`  rdfs:subClassOf ${ttlRef(entity.parent)}`)
   }
-
   if (entity.domain?.length) {
-    if (entity.domain.length === 1) {
-      predicates.push(`  rdfs:domain ${entity.domain[0]}`)
-    } else {
-      predicates.push(`  rdfs:domain [ owl:unionOf ( ${entity.domain.join(' ')} ) ]`)
-    }
+    predicates.push(entity.domain.length === 1
+      ? `  rdfs:domain ${ttlRef(entity.domain[0])}`
+      : `  rdfs:domain [ owl:unionOf ( ${entity.domain.map(ttlRef).join(' ')} ) ]`)
   }
-
   if (entity.range?.length) {
-    if (entity.range.length === 1) {
-      predicates.push(`  rdfs:range ${entity.range[0]}`)
-    } else {
-      predicates.push(`  rdfs:range [ owl:unionOf ( ${entity.range.join(' ')} ) ]`)
-    }
+    predicates.push(entity.range.length === 1
+      ? `  rdfs:range ${ttlRef(entity.range[0])}`
+      : `  rdfs:range [ owl:unionOf ( ${entity.range.map(ttlRef).join(' ')} ) ]`)
   }
-
-  if (entity.functional) {
-    predicates.push('  a owl:FunctionalProperty')
-  }
-
-  if (entity.targetClass) {
-    predicates.push(`  sh:targetClass ${entity.targetClass}`)
-  }
-
-  if (entity.scheme) {
-    predicates.push(`  skos:inScheme ${entity.scheme}`)
-  }
-
-  if (entity.scopeNote) {
-    predicates.push(`  skos:scopeNote "${escapeTurtle(entity.scopeNote)}"`)
-  }
-
-  if (entity.version) {
-    predicates.push(`  owl:versionInfo "${entity.version}"`)
-  }
-
+  if (entity.functional) predicates.push('  a owl:FunctionalProperty')
+  if (entity.targetClass) predicates.push(`  sh:targetClass ${ttlRef(entity.targetClass)}`)
+  if (entity.scheme) predicates.push(`  skos:inScheme ${ttlRef(entity.scheme)}`)
+  if (entity.scopeNote) predicates.push(`  skos:scopeNote "${escapeTurtle(entity.scopeNote)}"`)
+  if (entity.version) predicates.push(`  owl:versionInfo "${escapeTurtle(entity.version)}"`)
   if (entity.imports?.length) {
-    for (const imp of entity.imports) {
-      predicates.push(`  owl:imports ${imp}`)
-    }
+    for (const imp of entity.imports) predicates.push(`  owl:imports ${ttlRef(imp)}`)
   }
-
-  if (entity.identifier) {
-    predicates.push(`  dcterms:identifier "${escapeTurtle(entity.identifier)}"`)
-  }
-
+  if (entity.identifier) predicates.push(`  dcterms:identifier "${escapeTurtle(entity.identifier)}"`)
   if (entity.isPartOf?.length) {
-    for (const p of entity.isPartOf) {
-      predicates.push(`  dcterms:isPartOf ${p}`)
-    }
+    for (const part of entity.isPartOf) predicates.push(`  dcterms:isPartOf ${ttlRef(part)}`)
   }
-
   if (entity.assertions?.length) {
-    for (const a of entity.assertions) {
-      predicates.push(`  ${a.predicate} ${a.objects.join(',\n    ')}`)
+    for (const assertion of entity.assertions) {
+      predicates.push(`  ${assertion.predicate} ${assertion.objects.map(ttlRef).join(',\n    ')}`)
     }
   }
-
   if (entity.literals?.length) {
-    for (const l of entity.literals) {
-      const numeric = /^-?\d+(\.\d+)?$/.test(l.value)
-      const value = l.datatype && /^xsd:(decimal|integer|double|float)$/.test(l.datatype) && numeric
-        ? l.value
-        : `"${escapeTurtle(l.value)}"${l.datatype ? `^^${l.datatype}` : ''}`
-      predicates.push(`  ${l.predicate} ${value}`)
+    for (const literal of entity.literals) {
+      const numeric = /^-?\d+(\.\d+)?$/.test(literal.value)
+      const lexical = literal.datatype && /^xsd:(decimal|integer|double|float)$/.test(literal.datatype) && numeric
+        ? literal.value
+        : `"${escapeTurtle(literal.value)}"${literal.datatype ? `^^${literal.datatype}` : ''}`
+      predicates.push(`  ${literal.predicate} ${lexical}`)
     }
   }
-
   if (entity.constraints?.length) {
-    for (const c of entity.constraints) {
-      const parts = [`sh:path ${c.path}`]
-      if (c.minCount !== undefined) parts.push(`sh:minCount ${c.minCount}`)
-      if (c.maxCount !== undefined) parts.push(`sh:maxCount ${c.maxCount}`)
-      if (c.datatype) parts.push(`sh:datatype ${c.datatype}`)
-      if (c.classValue) parts.push(`sh:class ${c.classValue}`)
-      if (c.nodeKind) parts.push(`sh:nodeKind ${c.nodeKind}`)
-      if (c.hasValue) parts.push(`sh:hasValue ${c.hasValue}`)
+    for (const constraint of entity.constraints) {
+      const pathTerm = constraint.path.includes(' / ')
+        ? `( ${constraint.path.split(' / ').map(ttlRef).join(' ')} )`
+        : ttlRef(constraint.path)
+      const parts = [`sh:path ${pathTerm}`]
+      if (constraint.minCount !== undefined) parts.push(`sh:minCount ${constraint.minCount}`)
+      if (constraint.maxCount !== undefined) parts.push(`sh:maxCount ${constraint.maxCount}`)
+      if (constraint.datatype) parts.push(`sh:datatype ${ttlRef(constraint.datatype)}`)
+      if (constraint.classValue) parts.push(`sh:class ${ttlRef(constraint.classValue)}`)
+      if (constraint.nodeKind) parts.push(`sh:nodeKind ${ttlRef(constraint.nodeKind)}`)
+      if (constraint.hasValue) parts.push(`sh:hasValue ${ttlRef(constraint.hasValue)}`)
       predicates.push(`  sh:property [\n    ${parts.join(' ;\n    ')} ;\n  ]`)
     }
   }
 
-  const subjectLine = subjects.length === 1 ? subjects[0] : subjects.join(',\n    ')
-  const predBlock = predicates.join(' ;\n')
+  const clauses = [
+    `${entitySubject(entity)} a ${uniqueTypes.join(',\n    ')}`,
+    ...predicates,
+  ]
+  return `${clauses.join(' ;\n')} .`
+}
 
-  lines.push(`${subjectLine} ;`)
-  lines.push(predBlock)
-  lines.push(' .')
-  lines.push('')
+export function toTurtle(entity: Entity): string {
+  return `${prefixHeader()}\n\n${entityBody(entity)}\n`
+}
 
-  return lines.join('\n')
+export function toTurtleDocument(entities: readonly Entity[]): string {
+  return `${prefixHeader()}\n\n${entities.map(entityBody).join('\n\n')}\n`
 }
 
 export function toJsonLd(entity: Entity): string {

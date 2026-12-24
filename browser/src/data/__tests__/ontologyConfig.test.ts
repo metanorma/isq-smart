@@ -13,8 +13,9 @@ describe('NS (namespace definitions)', () => {
     expect(NS.core.uri).toBe('https://w3id.org/standards/isq/ontologies/core/')
   })
 
-  it('smart prefix is smart', () => {
+  it('smart prefix is smart and uses the published w3id namespace', () => {
     expect(NS.smart.prefix).toBe('smart')
+    expect(NS.smart.uri).toBe('https://w3id.org/standards/smart/ontologies/core/')
   })
 })
 

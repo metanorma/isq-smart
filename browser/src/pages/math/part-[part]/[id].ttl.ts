@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { DataLoader } from '../../../data/DataLoader'
 import { getPartMeta, getPartsByDomain } from '../../../data/PartRegistry'
+import { entryJsonLdOptions } from '../../../data/entrySemantics'
 import { generateEntryJsonLd, jsonLdToTurtle } from '../../../data/serialization'
 import type { Entry } from '../../../data/types'
 
@@ -25,7 +26,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = ({ props }) => {
   const { entry, partKey } = props as { entry: Entry; partKey: string }
   const meta = getPartMeta(partKey)!
-  const jsonLd = generateEntryJsonLd(entry, meta, entry.edition)
+  const jsonLd = generateEntryJsonLd(entry, meta, entry.edition, entryJsonLdOptions(entry.id))
   const turtle = jsonLdToTurtle(jsonLd)
   return new Response(turtle, {
     headers: { 'Content-Type': 'text/turtle' },
