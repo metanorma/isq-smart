@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
 
 const dist = resolve(process.cwd(), 'dist')
@@ -64,11 +65,11 @@ describe.skipIf(!hasDist)('built output', () => {
     for (const page of pages) {
       const path = join(dist, page)
       if (!existsSync(path)) continue
-      const html = readFileSync(path, 'utf-8')
-        .replace(/<script[\s\S]*?<\/script>/g, '')
-        .replace(/<style[\s\S]*?<\/style>/g, '')
-        .replace(/<astro-island[^>]*>/g, '')
-      expect(html, page).not.toMatch(/stem:\[|latexmath:\[|\[example\]|\[stem(?:%unnumbered)?\]/)
+      const window = new Window({ settings: { handleDisabledFileLoadingAsSuccess: true } })
+      const doc = new window.DOMParser().parseFromString(readFileSync(path, 'utf-8'), 'text/html')
+      for (const el of doc.querySelectorAll('script, style, astro-island')) el.remove()
+      expect(doc.body.innerHTML, page).not.toMatch(/stem:\[|latexmath:\[|\[example\]|\[stem(?:%unnumbered)?\]/)
+      window.close()
     }
   })
 
