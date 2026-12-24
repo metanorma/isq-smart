@@ -62,6 +62,102 @@ describe.skipIf(!hasDist)('built output', () => {
     expect(new Parser().parse(turtle).length).toBeGreaterThan(1000)
   })
 
+
+  it('sitemap includes xhtml hreflang alternates for localized routes', () => {
+    const sitemap = readFileSync(join(dist, 'sitemap-0.xml'), 'utf-8')
+    expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
+    expect(sitemap).toContain('hreflang="en"')
+    expect(sitemap).toContain('hreflang="fr"')
+    expect((sitemap.match(/xhtml:link/g) ?? []).length).toBeGreaterThan(100)
+  })
+
+  it('forwards Open Graph metadata and completes the web manifest', () => {
+    const entry = readFileSync(join(dist, 'fr/quantities/part-4/t4-1/index.html'), 'utf-8')
+    expect(entry).toMatch(/<meta property="og:title" content="[^"]*[Mm]asse[^"]*"/)
+    expect(entry).toMatch(/<meta property="og:image" content="https:\/\/metanorma\.github\.io\/isq-smart\/[^"]+"/)
+    expect(entry).toContain('<meta property="og:type" content="website"')
+    const manifest = JSON.parse(readFileSync(join(dist, 'site.webmanifest'), 'utf-8'))
+    expect(manifest.start_url).toBe('/isq-smart/')
+    expect(manifest.scope).toBe('/isq-smart/')
+    expect(manifest.description).toBeTruthy()
+  })
+
+  it('embeds schema.org JSON-LD on data routes', () => {
+    const pages = [
+      'units/metre/index.html',
+      'dimensions/mass/index.html',
+      'kinds/length/index.html',
+      'documents/part-4/index.html',
+      'ontology/index.html',
+      'ontology/isq-Quantity/index.html',
+    ]
+    for (const page of pages) {
+      const path = join(dist, page)
+      if (!existsSync(path)) continue
+      const html = readFileSync(path, 'utf-8')
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+      expect(blocks.length, page).toBeGreaterThan(0)
+      const types = blocks.map(m => JSON.parse(m[1]!) as Record<string, unknown>).flatMap(node =>
+        Array.isArray(node) ? node : [node],
+      ).flatMap(node => node['@type'])
+      expect(types.length, page).toBeGreaterThan(0)
+    }
+  })
+
+  it('contains no visible English UI leaks on French pages and marks ontology data as English', () => {
+    const leakNeedles = [
+      'Skip to content', 'Designations', 'View related quantities', 'Qualified Name',
+      'RDF Source', 'Ontology Browser', 'Type Breakdown', 'All Namespaces',
+      'Ontology sections', 'View ontology definition', 'Summary by Namespace',
+      'Concepts without a scheme', 'No SKOS concepts', 'Object Properties',
+      'Datatype Properties', 'Annotation Properties', 'Named Individuals',
+      'SHACL Shapes', 'Entity details', 'Inherited Properties', 'Alternative Label',
+    ]
+    const leaks: { page: string; needle: string }[] = []
+    for (const file of walk(join(dist, 'fr'))) {
+      if (!file.endsWith('.html')) continue
+      const raw = readFileSync(file, 'utf-8')
+      if (!leakNeedles.some(needle => raw.includes(needle))) continue
+      let text = raw.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+      text = text.replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+      text = text.replace(/<([a-zA-Z0-9]+)[^>]*\blang="en"[^>]*>[\s\S]*?<\/\1>/g, ' ')
+      text = text.replace(/<[^>]+>/g, ' ')
+      for (const needle of leakNeedles) {
+        if (new RegExp(`(?<![A-Za-z])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`).test(text)) {
+          leaks.push({ page: file.slice(dist.length + 1), needle })
+          break
+        }
+      }
+    }
+    expect(leaks.slice(0, 10)).toEqual([])
+    const frOntology = readFileSync(join(dist, 'fr/ontology/isq-Quantity/index.html'), 'utf-8')
+    expect(frOntology).toContain('lang="en"')
+  })
+
+  it('keeps listing pages static and within island payload and asset budgets', () => {
+    const budgets: Record<string, number> = {
+      'quantities/part-10/index.html': 450 * 1024,
+      'quantities/index.html': 320 * 1024,
+      'dimensions/index.html': 300 * 1024,
+      'units/index.html': 650 * 1024,
+    }
+    for (const [page, budget] of Object.entries(budgets)) {
+      const path = join(dist, page)
+      if (!existsSync(path)) continue
+      expect(statSync(path).size, page).toBeLessThan(budget)
+      const html = readFileSync(path, 'utf-8')
+      for (const match of html.matchAll(/props="([^"]*)"/g)) {
+        expect(match[1]!.length, `${page} island props`).toBeLessThan(8 * 1024)
+      }
+    }
+    const units = readFileSync(join(dist, 'units/index.html'), 'utf-8')
+    expect(units).not.toMatch(/component-url="[^"]*UnitBrowser/)
+    const files = walk(dist)
+    expect(files.filter(f => f.endsWith('.woff2'))).toHaveLength(5)
+    const css = files.find(f => f.endsWith('.css'))
+    if (css) expect(statSync(css).size).toBeLessThan(250 * 1024)
+  })
+
   it('renders definitions without math fallbacks on sampled pages', () => {
     const pages = [
       'index.html',

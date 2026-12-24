@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, shallowRef } from 'vue'
+import { ref, onMounted, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { useTheme } from '../composables/useTheme'
 
 const props = defineProps<{
   typeLabels: string[]
@@ -12,22 +13,35 @@ const props = defineProps<{
 
 const typeCanvas = ref<HTMLCanvasElement>()
 const ontoCanvas = ref<HTMLCanvasElement>()
-const charts = shallowRef<unknown[]>([])
+const charts = shallowRef<{ destroy?: () => void }[]>([])
+const { isDark } = useTheme()
 
-onMounted(async () => {
+let chartModule: typeof import('chart.js') | null = null
+let registered = false
+
+function destroyCharts() {
+  for (const chart of charts.value) chart.destroy?.()
+  charts.value = []
+}
+
+async function renderCharts() {
   if (!typeCanvas.value || !ontoCanvas.value) return
-  const { Chart, registerables } = await import('chart.js')
-  Chart.register(...registerables)
-  const isDark = document.documentElement.classList.contains('dark')
-
-  const typeChart = new Chart(typeCanvas.value, {
+  const mod = chartModule ?? (chartModule = await import('chart.js'))
+  if (!registered) {
+    mod.Chart.register(...mod.registerables)
+    registered = true
+  }
+  destroyCharts()
+  const dark = isDark.value
+  const tickColor = dark ? '#a89ea6' : '#64748b'
+  const typeChart = new mod.Chart(typeCanvas.value, {
     type: 'bar',
     data: {
       labels: props.typeLabels,
       datasets: [{
         data: props.typeCounts,
-        backgroundColor: props.typeColors.map(c => c + (isDark ? '66' : '33')),
-        borderColor: props.typeColors.map(c => isDark ? c + 'cc' : c),
+        backgroundColor: props.typeColors.map(c => c + (dark ? '66' : '33')),
+        borderColor: props.typeColors.map(c => dark ? c + 'cc' : c),
         borderWidth: 1.5,
         borderRadius: 6,
       }],
@@ -37,20 +51,19 @@ onMounted(async () => {
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: true, ticks: { stepSize: 5, color: isDark ? '#a89ea6' : '#64748b' } },
-        x: { ticks: { font: { size: 10 }, color: isDark ? '#a89ea6' : '#64748b' } },
+        y: { beginAtZero: true, ticks: { stepSize: 5, color: tickColor } },
+        x: { ticks: { font: { size: 10 }, color: tickColor } },
       },
     },
   })
-
-  const ontoChart = new Chart(ontoCanvas.value, {
+  const ontoChart = new mod.Chart(ontoCanvas.value, {
     type: 'doughnut',
     data: {
       labels: props.ontoLabels,
       datasets: [{
         data: props.ontoCounts,
-        backgroundColor: props.ontoColors.map(c => c + (isDark ? 'bb' : '99')),
-        borderColor: isDark ? '#1e0f18' : '#fff',
+        backgroundColor: props.ontoColors.map(c => c + (dark ? 'bb' : '99')),
+        borderColor: dark ? '#1e0f18' : '#fff',
         borderWidth: 2,
       }],
     },
@@ -58,36 +71,56 @@ onMounted(async () => {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 16, color: isDark ? '#a89ea6' : '#374151' } },
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 16, color: dark ? '#a89ea6' : '#374151' } },
       },
     },
   })
-
   charts.value = [typeChart, ontoChart]
-})
+}
 
-onBeforeUnmount(() => {
-  for (const c of charts.value) {
-    // Chart.js instances have a destroy() method
-    ;(c as { destroy?: () => void }).destroy?.()
-  }
-})
+onMounted(renderCharts)
+watch(isDark, renderCharts)
+onBeforeUnmount(destroyCharts)
 </script>
 
 <template>
-  <!-- Entity type bar chart -->
-  <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.entity_distribution">{{ $t('ui.entity_distribution') }}</h3>
-    <div class="h-64">
-      <canvas ref="typeCanvas"></canvas>
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
+      <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.entity_distribution">{{ $t('ui.entity_distribution') }}</h3>
+      <div class="h-64" role="img" :aria-label="$t('ui.entity_distribution')">
+        <canvas ref="typeCanvas" aria-hidden="true"></canvas>
+      </div>
+      <table class="sr-only">
+        <caption>{{ $t('ui.entity_distribution') }}</caption>
+        <thead>
+          <tr><th scope="col">{{ $t('ui.class') }}</th><th scope="col">{{ $t('ui.value') }}</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(label, i) in typeLabels" :key="label">
+            <th scope="row">{{ label }}</th>
+            <td>{{ typeCounts[i] }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  </div>
 
-  <!-- Ontology breakdown doughnut -->
-  <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-    <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.ontology_breakdown">{{ $t('ui.ontology_breakdown') }}</h3>
-    <div class="h-56">
-      <canvas ref="ontoCanvas"></canvas>
+    <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
+      <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.ontology_breakdown">{{ $t('ui.ontology_breakdown') }}</h3>
+      <div class="h-56" role="img" :aria-label="$t('ui.ontology_breakdown')">
+        <canvas ref="ontoCanvas" aria-hidden="true"></canvas>
+      </div>
+      <table class="sr-only">
+        <caption>{{ $t('ui.ontology_breakdown') }}</caption>
+        <thead>
+          <tr><th scope="col">{{ $t('ui.ontology') }}</th><th scope="col">{{ $t('ui.value') }}</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(label, i) in ontoLabels" :key="label">
+            <th scope="row">{{ label }}</th>
+            <td>{{ ontoCounts[i] }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>

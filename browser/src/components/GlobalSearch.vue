@@ -2,7 +2,7 @@
 import { watch, nextTick, ref, onMounted, onUnmounted } from 'vue'
 import { searchOpen, searchQuery, searchDomain, searchResults, searchLoading, performSearch, closeSearch, openSearch } from '../composables/useSearch'
 import type { CombinedSearchResult } from '../composables/useSearch'
-import { applyLanguage, getPageLang } from '../i18n/client'
+import { getPageLang } from '../i18n/client'
 import { entryUrl } from '../data/PartRegistry'
 import { asset } from '../lib/asset'
 import { highlightText } from '../lib/text'
@@ -42,7 +42,6 @@ watch(searchOpen, async (v) => {
     activeIndex.value = -1
     searchDomain.value = 'all'
     await nextTick()
-    applyLanguage(getPageLang())
     input.value?.focus()
   }
 })
@@ -89,7 +88,11 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
-function go() { closeSearch() }
+function openResult(r: CombinedSearchResult) {
+  closeSearch()
+  window.location.href = resultHref(r)
+}
+
 
 function highlight(text: string, query: string): string {
   return highlightText(text, query)
@@ -110,7 +113,7 @@ function getEntryName(r: CombinedSearchResult): string {
       <div class="search-modal relative max-w-2xl mx-auto bg-white dark:bg-dark-900 rounded-2xl shadow-2xl shadow-brand-950/20 overflow-hidden border border-slate-200/50 dark:border-dark-600/50 sm:mt-[10vh] sm:mx-4 fixed sm:relative inset-0 sm:inset-auto rounded-none sm:rounded-2xl" role="dialog" aria-modal="true" :aria-label="$t('action.search_short')" data-i18n-aria-label="action.search_short">
         <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-dark-600">
           <svg class="w-5 h-5 text-brand-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" :aria-label="$t('action.search_short')" data-i18n-aria-label="action.search_short" data-i18n-placeholder="action.search_placeholder" :placeholder="$t('action.search_placeholder')" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
+          <input ref="input" v-model="searchQuery" type="text" role="combobox" :aria-expanded="searchOpen" aria-haspopup="listbox" aria-autocomplete="list" aria-controls="search-listbox" :aria-activedescendant="activeIndex >= 0 ? 'search-opt-' + activeIndex : undefined" :aria-label="$t('action.search_short')" data-i18n-aria-label="action.search_short" data-i18n-placeholder="action.search_placeholder" :placeholder="$t('action.search_placeholder')" autocomplete="off" autocapitalize="off" spellcheck="false" class="flex-1 text-sm bg-transparent outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-800 dark:text-slate-200" />
           <kbd class="text-xs bg-slate-100 dark:bg-dark-800 px-1.5 py-0.5 rounded-md text-slate-400 dark:text-slate-500 font-mono border border-slate-200 dark:border-dark-600 flex-shrink-0 hidden sm:inline">ESC</kbd>
           <button @click="closeSearch" :aria-label="$t('action.search_close')" data-i18n-aria-label="action.search_close" class="sm:hidden p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -147,7 +150,7 @@ function getEntryName(r: CombinedSearchResult): string {
           </div>
           <div id="search-listbox" role="listbox" :aria-label="$t('ui.search_results')" data-i18n-aria-label="ui.search_results">
             <div v-for="(r, idx) in searchResults" :key="r.kind === 'ontology' ? r.slug : r.id" class="entry-link" :class="{ 'bg-brand-50/70 dark:bg-brand-950/30': idx === activeIndex }">
-            <a :href="resultHref(r)" role="option" :id="'search-opt-' + idx" :aria-selected="idx === activeIndex ? 'true' : 'false'" @click="go" class="flex items-start gap-3.5 px-5 py-3.5 transition-colors">
+            <div tabindex="-1" role="option" :id="'search-opt-' + idx" :aria-selected="idx === activeIndex ? 'true' : 'false'" @click="openResult(r)" @mousedown.prevent class="flex items-start gap-3.5 px-5 py-3.5 transition-colors cursor-pointer">
               <span v-if="r.kind === 'ontology'" class="flex-shrink-0 mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-mono font-semibold border transition-colors" :class="idx === activeIndex ? 'bg-brand-600 text-white border-brand-500' : 'bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border-cyan-100 dark:border-cyan-800'">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h10M7 19h10M5 7v10M19 7v10"/></svg>
               </span>
@@ -174,10 +177,10 @@ function getEntryName(r: CombinedSearchResult): string {
                   </template>
                 </div>
               </div>
-            </a>
+            </div>
           </div>
           </div>
-          <p class="sr-only" aria-live="polite" role="status">{{ searchResults.length }} {{ searchResults.length === 1 ? 'result' : 'results' }}</p>
+          <p class="sr-only" aria-live="polite" role="status">{{ searchResults.length }} {{ searchResults.length === 1 ? $t('ui.result') : $t('ui.results') }}</p>
         </div>
       </div>
     </div>

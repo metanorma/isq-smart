@@ -1,0 +1,301 @@
+---
+import { asset } from '../lib/asset'
+import { localeFromPath } from '../i18n/locale'
+import { t } from '../i18n/index'
+import { entryUrl } from '../data/PartRegistry'
+import { sectionLabel } from '../data/partKey'
+import { quantitiesIndex, mathIndex } from '../data/generated/domain-index'
+import { symbolCache as fullSymbolCache } from '../data/generated/symbol-cache'
+import { pickMathExpressions } from '../data/mathCache'
+import MathHtml from './MathHtml.astro'
+import type { PartMeta, DomainEntry } from '../data/types'
+
+interface Props {
+  domainKey: 'quantities' | 'math'
+  parts: PartMeta[]
+}
+
+const { domainKey, parts } = Astro.props
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
+const isMath = domainKey === 'math'
+const localePrefix = isFr ? '/fr' : ''
+const domainBase = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${localePrefix}${isMath ? '/math' : '/quantities'}`
+const allEntries = (isMath ? mathIndex : quantitiesIndex) as unknown as DomainEntry[]
+const symbolCache = pickMathExpressions(fullSymbolCache, allEntries.flatMap(entry => [...entry.s, ...entry.u]))
+const displayName = (item: DomainEntry) => isFr ? (item.fn || item.t) : item.t
+const sectionFor = (partKey: string) => isMath ? sectionLabel(partKey) : partKey
+const searchText = (item: DomainEntry) =>
+  [item.t, item.fn, item.n, item.i, ...item.s, ...item.u].filter(Boolean).join(' ').toLowerCase()
+const initialVisible = 60
+const compactIndex = allEntries.map(item => ({
+  i: item.i, n: item.n, t: displayName(item), s: item.s, u: item.u, p: item.p, f: sectionFor(item.p),
+}))
+const labels = {
+  all: t('ui.all', locale),
+  entries: t('label.entries', locale),
+  allEntries: t('ui.all_entries', locale),
+  noMatch: t('ui.no_entries_match', locale),
+  tryQuantity: t('ui.try_quantity', locale),
+  showMore: t('ui.show_more', locale),
+  remaining: t('ui.remaining', locale),
+  clearFilters: t('ui.clear_filters', locale),
+}
+---
+
+<div
+  data-entry-browser
+  data-domain-base={domainBase}
+  data-initial-visible={initialVisible}
+>
+  <section class="sticky top-14 z-20 bg-white/95 dark:bg-dark-900/95 backdrop-blur-xl border-b border-slate-200/60 dark:border-dark-600/60 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 py-3 flex-wrap">
+        <div class="relative flex-1 min-w-[180px] max-w-md">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input
+            type="text"
+            data-entry-search
+            aria-label={t('ui.search_entries', locale)}
+            data-i18n-aria-label="ui.search_entries"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={t('ui.search_by_name_symbol_unit', locale)}
+            data-i18n-placeholder="ui.search_by_name_symbol_unit"
+            class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-dark-600 bg-slate-50/50 dark:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400 focus:bg-white dark:focus:bg-dark-700 transition-all"
+          />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-shrink-0 max-sm:w-full max-sm:overflow-x-scroll max-sm:-mx-4 max-sm:px-4" role="group">
+          <button
+            type="button"
+            data-part-filter=""
+            aria-pressed="true"
+            class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all bg-brand-600 text-white border-brand-500"
+            data-i18n="ui.all"
+          >{labels.all}</button>
+          {parts.map((part) => (
+            <button
+              type="button"
+              data-part-filter={part.partKey}
+              aria-pressed="false"
+              class="px-2.5 py-1 text-xs font-medium rounded-lg border transition-all bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-dark-600 hover:border-brand-200 dark:hover:border-brand-700"
+            >{part.parentPart ? sectionLabel(part.partKey) : part.partKey}</button>
+          ))}
+        </div>
+        <button
+          type="button"
+          data-entry-clear
+          title={labels.clearFilters}
+          data-i18n-title="ui.clear_filters"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:bg-dark-700 transition-colors"
+          hidden
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <span class="text-xs text-slate-400 tabular-nums ml-auto hidden sm:block">
+          <span data-entry-count>{allEntries.length}</span> <span data-i18n="label.entries">{labels.entries}</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex items-center gap-2 mb-3" data-entry-default-heading>
+      <h2 class="text-xs font-bold text-slate-900 dark:text-slate-100 heading-serif" data-i18n="ui.all_entries">{labels.allEntries}</h2>
+      <div class="flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60"></div>
+      <span class="text-xs text-slate-400 dark:text-slate-500 tabular-nums" data-entry-heading-count>{allEntries.length}</span>
+    </div>
+
+    <div class="py-16 text-center" data-entry-empty hidden>
+      <p class="text-slate-500 text-sm font-medium">
+        <span data-i18n="ui.no_entries_match">{labels.noMatch}</span>
+        <span data-entry-query></span>
+      </p>
+      <p class="text-slate-400 text-xs mt-1" data-i18n="ui.try_quantity">{labels.tryQuantity}</p>
+    </div>
+
+    <div class="space-y-px" data-entry-list>
+      {allEntries.slice(0, initialVisible).map((item) => (
+        <a
+          href={entryUrl(item.p, item.i)}
+          data-entry-item
+          data-search={searchText(item)}
+          class="group flex items-center gap-3 px-4 py-2.5 rounded-lg border border-transparent dark:border-transparent hover:bg-white dark:hover:bg-dark-800/80 transition-colors"
+        >
+          <div class="flex-shrink-0 w-16">
+            <span class="font-mono text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40 px-2 py-0.5 rounded">{item.n}</span>
+          </div>
+          <div class="flex-1 min-w-0 flex items-center gap-3">
+            <span class="font-medium text-slate-800 dark:text-slate-200 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">{displayName(item)}</span>
+            {item.s.length > 0 && (
+              <span class="text-slate-200 hidden sm:inline">|</span>
+            )}
+            {item.s.length > 0 && (
+              <span class="hidden sm:inline-flex items-center gap-1 text-sm text-slate-500">
+                {item.s.map((sym, i) => (
+                  <>
+                    <MathHtml expression={sym} html={symbolCache[sym]} />
+                    {i < item.s.length - 1 && <span class="text-slate-300 mr-0.5">,</span>}
+                  </>
+                ))}
+              </span>
+            )}
+          </div>
+          <div class="flex-shrink-0 hidden sm:flex items-center gap-2 text-xs text-slate-400">
+            {item.u.length > 0 && (
+              <>
+                <span class="font-mono text-brand-600 font-medium inline-flex items-center gap-1">
+                  {item.u.map((usym, ui) => (
+                    <>
+                      {symbolCache[usym] ? <MathHtml expression={usym} html={symbolCache[usym]} /> : usym}
+                      {ui < item.u.length - 1 && <span class="text-slate-300">, </span>}
+                    </>
+                  ))}
+                </span>
+                <span class="text-slate-200">·</span>
+              </>
+            )}
+            <span class:list={['text-xs uppercase tracking-wider font-medium', isMath ? 'text-violet-500/70' : 'text-brand-500/70']}>{sectionFor(item.p)}</span>
+          </div>
+          <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-6 text-center" data-entry-more-wrap hidden>
+      <button type="button" data-entry-more class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:border-brand-200 dark:hover:border-brand-700 hover:text-brand-600 dark:hover:text-brand-400 transition-all">
+        <span data-i18n="ui.show_more">{labels.showMore}</span>
+        <span class="text-xs text-slate-400">(<span data-entry-remaining></span> <span data-i18n="ui.remaining">{labels.remaining}</span>)</span>
+      </button>
+    </div>
+  </section>
+
+  <script type="application/json" data-entry-index set:html={JSON.stringify(compactIndex)} />
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-entry-browser]')
+  const indexEl = root?.querySelector<HTMLScriptElement>('[data-entry-index]')
+  if (root && indexEl) {
+    interface EntryItem { i: string; n: string; t: string; s: string[]; u: string[]; p: string; f: string }
+    const all: EntryItem[] = JSON.parse(indexEl.textContent || '[]')
+    const input = root.querySelector<HTMLInputElement>('[data-entry-search]')
+    const list = root.querySelector<HTMLElement>('[data-entry-list]')
+    const empty = root.querySelector<HTMLElement>('[data-entry-empty]')
+    const emptyQuery = root.querySelector<HTMLElement>('[data-entry-query]')
+    const count = root.querySelector<HTMLElement>('[data-entry-count]')
+    const headingCount = root.querySelector<HTMLElement>('[data-entry-heading-count]')
+    const heading = root.querySelector<HTMLElement>('[data-entry-default-heading]')
+    const moreWrap = root.querySelector<HTMLElement>('[data-entry-more-wrap]')
+    const moreButton = root.querySelector<HTMLButtonElement>('[data-entry-more]')
+    const remainingEl = root.querySelector<HTMLElement>('[data-entry-remaining]')
+    const clearButton = root.querySelector<HTMLButtonElement>('[data-entry-clear]')
+    const partButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-part-filter]'))
+    const domainBase = root.dataset.domainBase ?? ''
+    const pageSize = Number(root.dataset.initialVisible ?? '60')
+
+    let selectedPart = ''
+    let limit = pageSize
+    const searchCache = new Map<string, string>()
+    const searchText = (item: EntryItem) => {
+      let value = searchCache.get(item.i)
+      if (value === undefined) {
+        value = [item.t, item.n, item.i, ...item.s, ...item.u].join(' ').toLowerCase()
+        searchCache.set(item.i, value)
+      }
+      return value
+    }
+
+    const makeEntry = (item: EntryItem) => {
+      const anchor = document.createElement('a')
+      anchor.href = `${domainBase}/part-${item.p}/${item.i}`
+      anchor.className = 'group flex items-center gap-3 px-4 py-2.5 rounded-lg border border-transparent dark:border-transparent hover:bg-white dark:hover:bg-dark-800/80 transition-colors'
+      const numWrap = document.createElement('div')
+      numWrap.className = 'flex-shrink-0 w-16'
+      const num = document.createElement('span')
+      num.className = 'font-mono text-xs font-semibold text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40 px-2 py-0.5 rounded'
+      num.textContent = item.n
+      numWrap.appendChild(num)
+      const main = document.createElement('div')
+      main.className = 'flex-1 min-w-0 flex items-center gap-3'
+      const name = document.createElement('span')
+      name.className = 'font-medium text-slate-800 dark:text-slate-200 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate'
+      name.textContent = item.t
+      main.appendChild(name)
+      if (item.s.length) {
+        const sep = document.createElement('span')
+        sep.className = 'text-slate-200 hidden sm:inline'
+        sep.textContent = '|'
+        main.appendChild(sep)
+        const symbols = document.createElement('span')
+        symbols.className = 'hidden sm:inline-flex items-center gap-1 text-sm text-slate-500'
+        symbols.textContent = item.s.join(', ')
+        main.appendChild(symbols)
+      }
+      const meta = document.createElement('div')
+      meta.className = 'flex-shrink-0 hidden sm:flex items-center gap-2 text-xs text-slate-400'
+      if (item.u.length) {
+        const units = document.createElement('span')
+        units.className = 'font-mono text-brand-600 font-medium'
+        units.textContent = item.u.join(', ')
+        const dot = document.createElement('span')
+        dot.className = 'text-slate-200'
+        dot.textContent = '·'
+        meta.append(units, dot)
+      }
+      const kind = document.createElement('span')
+      kind.className = 'text-xs uppercase tracking-wider font-medium text-brand-500/70'
+      kind.textContent = item.f
+      meta.appendChild(kind)
+      const arrow = document.createElement('span')
+      arrow.className = 'w-3.5 h-3.5 text-slate-300 group-hover:text-brand-500 flex-shrink-0'
+      arrow.setAttribute('aria-hidden', 'true')
+      arrow.textContent = '→'
+      anchor.append(numWrap, main, meta, arrow)
+      return anchor
+    }
+
+    const render = () => {
+      const query = (input?.value ?? '').trim().toLowerCase()
+      const filtered = all.filter(item =>
+        (!selectedPart || item.p === selectedPart)
+        && (!query || searchText(item).includes(query)),
+      )
+      if (list) {
+        list.replaceChildren(...filtered.slice(0, limit).map(makeEntry))
+      }
+      if (count) count.textContent = String(filtered.length)
+      if (headingCount) headingCount.textContent = String(filtered.length)
+      if (heading) heading.hidden = Boolean(query || selectedPart)
+      if (empty) empty.hidden = filtered.length > 0 || (!query && !selectedPart)
+      if (emptyQuery) emptyQuery.textContent = query ? `“${query}”` : ''
+      if (clearButton) clearButton.hidden = !query && !selectedPart
+      const remaining = Math.max(filtered.length - limit, 0)
+      if (moreWrap) moreWrap.hidden = remaining === 0
+      if (remainingEl) remainingEl.textContent = String(remaining)
+      for (const button of partButtons) {
+        const active = (button.dataset.partFilter ?? '') === selectedPart
+        button.setAttribute('aria-pressed', String(active))
+        button.classList.toggle('bg-brand-600', active)
+        button.classList.toggle('text-white', active)
+        button.classList.toggle('border-brand-500', active)
+      }
+    }
+
+    const resetLimitAndRender = () => { limit = pageSize; render() }
+
+    input?.addEventListener('input', resetLimitAndRender)
+    clearButton?.addEventListener('click', () => {
+      if (input) input.value = ''
+      selectedPart = ''
+      resetLimitAndRender()
+    })
+    for (const button of partButtons) {
+      button.addEventListener('click', () => {
+        selectedPart = button.dataset.partFilter ?? ''
+        resetLimitAndRender()
+      })
+    }
+    moreButton?.addEventListener('click', () => { limit += pageSize; render() })
+  }
+</script>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
-import { applyLanguage, getPageLang } from '../i18n/client'
+import { ref } from 'vue'
 
 const props = defineProps<{
   links: readonly { to: string; label: string; i18nKey?: string }[]
@@ -8,12 +7,6 @@ const props = defineProps<{
 }>()
 
 const open = ref(false)
-
-watch(open, async (value) => {
-  if (!value) return
-  await nextTick()
-  applyLanguage(getPageLang())
-})
 
 function isActive(path: string): boolean {
   return props.activePath === path || props.activePath.startsWith(path + '/')

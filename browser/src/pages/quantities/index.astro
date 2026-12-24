@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
-import EntryBrowser from '../../components/EntryBrowser.vue'
+import EntryBrowser from '../../components/EntryBrowser.astro'
 import PageHero from '../../components/PageHero.astro'
 import { getDomain, getPartsByDomain, getPartEntryCount, isBilingual, partUrl, sectionLabel } from '../../data/index'
 import { kindOfQuantities } from '../../data/generated/kinds'
@@ -68,6 +68,6 @@ const totalEntries = parts.reduce((sum, p) => sum + getPartEntryCount(p.partKey)
     </section>
 
     <!-- Interactive entry browser (search, filter, list) -->
-    <EntryBrowser client:idle domainKey={domainKey} parts={parts} />
+    <EntryBrowser domainKey={domainKey} parts={parts} />
   </div>
 </DefaultLayout>

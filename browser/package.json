@@ -12,9 +12,11 @@
     "prebuild": "node scripts/generate-messages.mjs && node scripts/render-math.mjs && node scripts/render-asciidoc.mjs",
     "build": "astro build",
     "check": "astro sync && tsc --noEmit --runExternalCode",
+    "precheck": "node scripts/ensure-generated.mjs",
     "build:check": "astro build && tsc --noEmit --runExternalCode",
     "preview": "astro preview",
     "test": "vitest run",
+    "pretest": "node scripts/ensure-generated.mjs",
     "lint": "biome lint . --diagnostic-level=error",
     "lint:fix": "biome lint --write . --diagnostic-level=error",
     "test:e2e": "playwright test"

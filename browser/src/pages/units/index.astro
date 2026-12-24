@@ -1,7 +1,7 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
-import UnitBrowser from '../../components/UnitBrowser.vue'
+import UnitBrowser from '../../components/UnitBrowser.astro'
 import { units } from '../../data/generated/unitsdb'
 
 ---
@@ -43,6 +43,6 @@ import { units } from '../../data/generated/unitsdb'
     </section>
 
     <!-- Interactive unit browser (search, group-by-part, list) -->
-    <UnitBrowser client:idle />
+    <UnitBrowser />
   </div>
 </DefaultLayout>

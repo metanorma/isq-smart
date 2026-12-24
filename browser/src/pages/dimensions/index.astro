@@ -1,6 +1,6 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
-import DimensionBrowser from '../../components/DimensionBrowser.vue'
+import DimensionBrowser from '../../components/DimensionBrowser.astro'
 import { physicalDimensions } from '../../data/generated/physical-dimensions'
 import { asset } from '../../lib/asset'
 import { localeFromPath } from '../../i18n/locale'
@@ -60,6 +60,6 @@ const isFr = localeFromPath(Astro.url.pathname) === 'fr'
     </section>
 
     <!-- Interactive dimension browser (search, list) -->
-    <DimensionBrowser client:idle dimensions={physicalDimensions} />
+    <DimensionBrowser dimensions={physicalDimensions} />
   </div>
 </DefaultLayout>

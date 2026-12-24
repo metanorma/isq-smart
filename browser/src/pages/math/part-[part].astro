@@ -2,7 +2,7 @@
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import PartIcon from '../../components/PartIcon.vue'
-import PartEntryList from '../../components/PartEntryList.vue'
+import PartEntryList from '../../components/PartEntryList.astro'
 import {
   getPartsByDomain, getPartMeta, getPartEntryCount, isBilingual, getPartEditions,
   basePartKey, sectionLabel,
@@ -109,7 +109,7 @@ const partLabel = meta.parentPart ? `${partWord} ${meta.parentPart} ${sectionLab
     </section>
 
     <!-- Interactive filter + entry list (island) -->
-    <PartEntryList client:idle
+    <PartEntryList
       entries={entries}
       partKey={partKey}
       mathCache={mathCache}

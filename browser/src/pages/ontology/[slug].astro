@@ -1,10 +1,13 @@
 ---
 import OntologyLayout from '../../layouts/OntologyLayout.astro'
+import { localeFromPath } from '../../i18n/locale'
 import { asset } from '../../lib/asset'
 import OntologyLink from '../../components/OntologyLink.astro'
 import { ontologyEntities, ontologyTypeMeta, ontologyNamespaces } from '../../data/generated/ontology'
 import { resolveOntologyEntityView, type OntologyEntityData } from '../../data/ontologyViewModel'
 import { toTurtle, toJsonLd } from '../../lib/rdf'
+import StructuredData from '../../components/StructuredData.astro'
+import { definedTerm } from '../../lib/structuredData'
 
 type Entity = OntologyEntityData
 
@@ -23,6 +26,7 @@ const { slug } = Astro.props
 
 
 const allEntities = ontologyEntities as readonly Entity[]
+const locale = localeFromPath(Astro.url.pathname)
 const typeMeta = ontologyTypeMeta as Record<string, { label: string; color: string; colorDot: string }>
 
 const entity = allEntities.find(e => e.slug === slug)
@@ -59,6 +63,16 @@ const ontologyNs = ontologyNamespaces.find(n => n.prefix === ontologyPrefix)
 // RDF export (pre-computed)
 const turtleCode = entity ? toTurtle(entity) : ''
 const jsonldCode = entity ? toJsonLd(entity) : ''
+const pagePath = Astro.url.pathname.replace(/^\/isq-smart/, '')
+const structuredData = entity ? definedTerm({
+  name: entity.label,
+  description: entity.description,
+  path: pagePath,
+  termCode: entity.qname,
+  locale,
+  sameAs: entity.uri,
+  set: { name: locale === 'fr' ? 'Ontologie ISQ' : 'ISQ Ontology', path: '/ontology' },
+}) : null
 
 function truncate(s: string, n: number) {
   return s.length > n ? s.slice(0, n) + '…' : s
@@ -69,10 +83,10 @@ function truncate(s: string, n: number) {
   <div>
     {!entity ? (
       <div class="p-8 text-center text-gray-500">
-        <p class="text-xl">Entity not found</p>
-        <p class="mt-2">No entity with slug "{slug}"</p>
+        <p class="text-xl" data-i18n="ui.entity_not_found">Entity not found</p>
+        <p class="mt-2">{locale === 'fr' ? `Aucune entité avec le slug « ${slug} »` : `No entity with slug "${slug}"`}</p>
         <a href={asset("/ontology")} class="text-blue-600 hover:underline mt-4 inline-block">
-          Back to Ontology
+          <span data-i18n="ui.back_to_ontology">Back to Ontology</span>
         </a>
       </div>
     ) : (
@@ -109,7 +123,7 @@ function truncate(s: string, n: number) {
         </div>
 
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">{entity.label}</h1>
+          <h1 class="text-2xl font-bold text-gray-900" lang={locale === 'fr' ? 'en' : undefined}>{entity.label}</h1>
           <div class="flex items-center gap-2 mt-1">
             <span class={`inline-block px-2 py-0.5 rounded text-xs font-medium ${typeMeta[entity.type]?.color || 'bg-gray-100 text-gray-800'}`}>
               {typeMeta[entity.type]?.label || entity.type}
@@ -124,7 +138,7 @@ function truncate(s: string, n: number) {
         </div>
 
         <!-- Tab bar -->
-        <h2 class="sr-only">Entity details</h2>
+        <h2 class="sr-only" data-i18n="ui.entity_details">Entity details</h2>
         <div class="flex gap-1 p-1 rounded-lg bg-slate-100/80 dark:bg-dark-700/80 border border-slate-200/60 dark:border-dark-600/60 w-fit">
           <button data-detail-tab="overview" class="px-3 py-1.5 rounded-md text-xs font-medium transition-all bg-white dark:bg-dark-800 text-slate-800 dark:text-slate-100 shadow-sm">
             Overview
@@ -139,46 +153,46 @@ function truncate(s: string, n: number) {
         <!-- ═══════════════════════════════════════════════════════════════ -->
         <div data-detail-section="overview" class="space-y-6">
           <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">URI</h3>
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.uri">URI</h3>
             <code class="text-sm break-all">{entity.uri}</code>
           </div>
 
           <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Qualified Name</h3>
+            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.qualified_name">Qualified Name</h3>
             <code class="text-sm">{entity.qname}</code>
           </div>
 
           {entity.description && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Definition</h3>
-              <p class="text-gray-700 whitespace-pre-line">{entity.description}</p>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="label.definition">Definition</h3>
+              <p class="text-gray-700 whitespace-pre-line" lang={locale === 'fr' ? 'en' : undefined}>{entity.description}</p>
             </div>
           )}
 
           {entity.scopeNote && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Scope Note</h3>
-              <p class="text-gray-700 whitespace-pre-line">{entity.scopeNote}</p>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="label.scope">Scope Note</h3>
+              <p class="text-gray-700 whitespace-pre-line" lang={locale === 'fr' ? 'en' : undefined}>{entity.scopeNote}</p>
             </div>
           )}
 
           {entity.example && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Example</h3>
-              <p class="text-gray-700">{entity.example}</p>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.example">Example</h3>
+              <p class="text-gray-700" lang={locale === 'fr' ? 'en' : undefined}>{entity.example}</p>
             </div>
           )}
 
           {entity.altLabel && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Alternative Label</h3>
-              <p class="text-gray-700">{entity.altLabel}</p>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.alternative_label">Alternative Label</h3>
+              <p class="text-gray-700" lang={locale === 'fr' ? 'en' : undefined}>{entity.altLabel}</p>
             </div>
           )}
 
           {entity.seeAlso?.length ? (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">See Also</h3>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.see_also">See Also</h3>
               <ul class="space-y-1">
                 {entity.seeAlso.map((link) => (
                   <li>
@@ -194,7 +208,7 @@ function truncate(s: string, n: number) {
             <Fragment>
               {/* Tree diagram */}
               <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Hierarchy</h3>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3" data-i18n="ui.hierarchy">Hierarchy</h3>
                 <div class="font-mono text-xs space-y-0.5">
                   {/* Ancestors (reversed, root first) */}
                   {[...ancestors].reverse().map((a, i) => (
@@ -222,9 +236,9 @@ function truncate(s: string, n: number) {
               {inferredProperties.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                    Inherited Properties ({inferredProperties.length})
+                    <span data-i18n="ui.inherited_properties">Inherited Properties</span> ({inferredProperties.length})
                   </h3>
-                  <p class="text-xs text-slate-400 mb-3">Properties inherited from ancestor classes.</p>
+                  <p class="text-xs text-slate-400 mb-3" data-i18n="ui.properties_inherited_desc">Properties inherited from ancestor classes.</p>
                   <div class="flex flex-wrap gap-1.5">
                     {inferredProperties.map((p) => (
                       <a href={ontLink(p.slug)} class="text-xs font-medium px-2 py-1 rounded-lg border border-slate-200/60 dark:border-dark-600/60 bg-slate-50/50 dark:bg-dark-700/50 text-slate-600 dark:text-slate-400 hover:border-brand-200 hover:text-brand-600 transition-colors inline-flex items-center gap-1">
@@ -246,7 +260,7 @@ function truncate(s: string, n: number) {
                     {groupedUsage.map((group) => (
                       <div>
                         <div class="flex items-center gap-2 mb-2">
-                          <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">From</span>
+                          <span class="text-xs font-semibold text-slate-700 dark:text-slate-300" data-i18n="ui.from">From</span>
                           <a href={ontLink(group.source.slug)} class="text-xs font-mono text-blue-600 hover:underline">{group.source.qname}</a>
                           <span class="text-xs text-slate-400">({group.props.length})</span>
                         </div>
@@ -254,10 +268,10 @@ function truncate(s: string, n: number) {
                           <table class="w-full text-xs">
                             <thead>
                               <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Property</th>
-                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Description</th>
-                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Range</th>
-                                <th class="text-center px-3 py-1.5 font-semibold text-slate-500">Type</th>
+                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.property">Property</th>
+                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.range">Range</th>
+                                <th class="text-center px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.type">Type</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -292,7 +306,7 @@ function truncate(s: string, n: number) {
               {/* Direct subclasses */}
               {subclasses.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Direct Subclasses ({subclasses.length})</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><span data-i18n="ui.direct_subclasses">Direct Subclasses</span> ({subclasses.length})</h3>
                   <ul class="space-y-1">
                     {subclasses.map((sc) => (
                       <li>
@@ -307,7 +321,7 @@ function truncate(s: string, n: number) {
               {/* All descendants */}
               {allDescendants.length > subclasses.length && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">All Descendants ({allDescendants.length})</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><span data-i18n="ui.all_descendants">All Descendants</span> ({allDescendants.length})</h3>
                   <ul class="space-y-1">
                     {allDescendants.map((d) => (
                       <li>
@@ -328,7 +342,7 @@ function truncate(s: string, n: number) {
                   {targetingShapes.map((s) => (
                     <div class="mb-4 last:mb-0">
                       <div class="flex items-center gap-2 mb-2">
-                        <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600">Shape</span>
+                        <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-purple-600" data-i18n="ui.shape">Shape</span>
                         <a href={ontLink(s.slug)} class="text-sm font-bold text-brand-600 hover:underline">{s.qname}</a>
                       </div>
                       {s.constraints?.length ? (
@@ -336,7 +350,7 @@ function truncate(s: string, n: number) {
                           <table class="w-full text-xs">
                             <thead>
                               <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Property</th>
+                                <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.property">Property</th>
                                 <th class="text-center px-3 py-1.5 font-semibold text-slate-500">Min</th>
                                 <th class="text-center px-3 py-1.5 font-semibold text-slate-500">Max</th>
                                 <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Type / Class</th>
@@ -372,7 +386,7 @@ function truncate(s: string, n: number) {
               {/* Range usage */}
               {relatedProperties.range.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">In Range Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.in_range_of">In Range Of</h3>
                   <ul class="space-y-1">
                     {relatedProperties.range.map((p) => (
                       <li>
@@ -386,7 +400,7 @@ function truncate(s: string, n: number) {
               {/* Instances */}
               {instances.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Instances ({instances.length})</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><span data-i18n="ui.instances">Instances</span> ({instances.length})</h3>
                   <div class="flex flex-wrap gap-1.5">
                     {instances.map((inst) => (
                       <a href={ontLink(inst.slug)} class="text-xs font-medium px-2 py-1 rounded-lg border border-slate-200/60 dark:border-dark-600/60 bg-slate-50/50 dark:bg-dark-700/50 text-slate-600 dark:text-slate-400 hover:border-brand-200 hover:text-brand-600 transition-colors inline-flex items-center gap-1">
@@ -403,11 +417,11 @@ function truncate(s: string, n: number) {
           {/* ─── Property-specific ─────────────────────────────────────── */}
           {(entity.type === 'objectProperty' || entity.type === 'datatypeProperty') && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Property Characteristics</h3>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.property_characteristics">Property Characteristics</h3>
               <table class="w-full text-sm">
                 {entity.domain?.length ? (
                   <tr>
-                    <td class="py-1 pr-4 font-medium text-gray-600 align-top w-32">Domain</td>
+                    <td class="py-1 pr-4 font-medium text-gray-600 align-top w-32" data-i18n="ui.domain">Domain</td>
                     <td>
                       {entity.domain.map((d, i) => (
                         <Fragment>
@@ -420,7 +434,7 @@ function truncate(s: string, n: number) {
                 ) : null}
                 {entity.range?.length ? (
                   <tr>
-                    <td class="py-1 pr-4 font-medium text-gray-600 align-top w-32">Range</td>
+                    <td class="py-1 pr-4 font-medium text-gray-600 align-top w-32" data-i18n="ui.range">Range</td>
                     <td>
                       {entity.range.map((r, i) => (
                         <Fragment>
@@ -433,7 +447,7 @@ function truncate(s: string, n: number) {
                 ) : null}
                 {entity.type === 'objectProperty' && (
                   <tr>
-                    <td class="py-1 pr-4 font-medium text-gray-600 w-32">Functional</td>
+                    <td class="py-1 pr-4 font-medium text-gray-600 w-32" data-i18n="ui.functional">Functional</td>
                     <td>{entity.functional ? 'Yes' : 'No'}</td>
                   </tr>
                 )}
@@ -446,21 +460,21 @@ function truncate(s: string, n: number) {
             <Fragment>
               {entity.targetClass && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Target Class</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.target_class">Target Class</h3>
                   <OntologyLink qname={entity.targetClass} spanClass="text-gray-700" />
                 </div>
               )}
 
               {entity.targetSubjectsOf && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Target Subjects Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.target_subjects_of">Target Subjects Of</h3>
                   <OntologyLink qname={entity.targetSubjectsOf} spanClass="text-gray-700" />
                 </div>
               )}
 
               {entity.targetObjectsOf && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Target Objects Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.target_objects_of">Target Objects Of</h3>
                   <OntologyLink qname={entity.targetObjectsOf} spanClass="text-gray-700" />
                 </div>
               )}
@@ -468,17 +482,17 @@ function truncate(s: string, n: number) {
               {entity.constraints?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                    Shape Properties ({entity.constraints.length})
+                    <span data-i18n="ui.shape_properties">Shape Properties</span> ({entity.constraints.length})
                   </h3>
                   <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse">
                       <thead>
                         <tr class="border-b bg-gray-50">
-                          <th class="text-left py-2 px-3 font-semibold text-gray-600">Property</th>
-                          <th class="text-center py-2 px-3 font-semibold text-gray-600">Min</th>
-                          <th class="text-center py-2 px-3 font-semibold text-gray-600">Max</th>
-                          <th class="text-left py-2 px-3 font-semibold text-gray-600">Type / Class</th>
-                          <th class="text-left py-2 px-3 font-semibold text-gray-600">Node Kind</th>
+                          <th class="text-left py-2 px-3 font-semibold text-gray-600" data-i18n="ui.property">Property</th>
+                          <th class="text-center py-2 px-3 font-semibold text-gray-600" data-i18n="ui.min">Min</th>
+                          <th class="text-center py-2 px-3 font-semibold text-gray-600" data-i18n="ui.max">Max</th>
+                          <th class="text-left py-2 px-3 font-semibold text-gray-600" data-i18n="ui.type_class">Type / Class</th>
+                          <th class="text-left py-2 px-3 font-semibold text-gray-600" data-i18n="ui.node_kind">Node Kind</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -511,13 +525,13 @@ function truncate(s: string, n: number) {
             <Fragment>
               {entity.scheme && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Concept Scheme</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.concept_scheme">Concept Scheme</h3>
                   <OntologyLink qname={entity.scheme} />
                 </div>
               )}
               {entity.instanceOf?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Instance Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.instance_of">Instance Of</h3>
                   <ul class="space-y-1">
                     {entity.instanceOf.map((t) => (
                       <li>
@@ -529,7 +543,7 @@ function truncate(s: string, n: number) {
               ) : null}
               {conceptShapes.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Related Shapes</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.related_shapes">Related Shapes</h3>
                   <ul class="space-y-1">
                     {conceptShapes.map((s) => (
                       <li>
@@ -547,7 +561,7 @@ function truncate(s: string, n: number) {
             <Fragment>
               {schemeConcepts.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Concepts ({schemeConcepts.length})</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><span data-i18n="ui.concepts">Concepts</span> ({schemeConcepts.length})</h3>
                   <ul class="space-y-1">
                     {schemeConcepts.map((c) => (
                       <li>
@@ -566,7 +580,7 @@ function truncate(s: string, n: number) {
             <Fragment>
               {entity.instanceOf?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Instance Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.instance_of">Instance Of</h3>
                   <ul class="space-y-1">
                     {entity.instanceOf.map((t) => (
                       <li>
@@ -578,13 +592,13 @@ function truncate(s: string, n: number) {
               ) : null}
               {entity.identifier && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Identifier</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.identifier">Identifier</h3>
                   <code class="text-sm">{entity.identifier}</code>
                 </div>
               )}
               {entity.isPartOf?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Part Of</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.part_of">Part Of</h3>
                   <ul class="space-y-1">
                     {entity.isPartOf.map((parent) => (
                       <li>
@@ -596,7 +610,7 @@ function truncate(s: string, n: number) {
               ) : null}
               {entity.assertions?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Assertions</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.assertions">Assertions</h3>
                   <ul class="space-y-1">
                     {entity.assertions.map((a) => (
                       <li>
@@ -613,7 +627,7 @@ function truncate(s: string, n: number) {
               ) : null}
               {entity.literals?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Values</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.values">Values</h3>
                   <ul class="space-y-1">
                     {entity.literals.map((l) => (
                       <li>
@@ -633,13 +647,13 @@ function truncate(s: string, n: number) {
             <Fragment>
               {entity.version && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Version</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.version">Version</h3>
                   <p class="text-gray-700">{entity.version}</p>
                 </div>
               )}
               {entity.imports?.length ? (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Imports</h3>
+                  <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.imports">Imports</h3>
                   <ul class="space-y-1">
                     {entity.imports.map((imp) => (
                       <li>
@@ -652,29 +666,29 @@ function truncate(s: string, n: number) {
 
               {/* Namespace URI */}
               <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Namespace URI</h3>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2" data-i18n="ui.namespace_uri">Namespace URI</h3>
                 <code class="text-sm break-all">{ontologyNs?.uri || entity.uri}</code>
               </div>
 
               {/* Metrics */}
               <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Entity Summary</h3>
+                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3" data-i18n="ui.entity_summary">Entity Summary</h3>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div class="px-3 py-2 rounded-lg bg-blue-50/50 border border-blue-200/40 text-center">
                     <div class="text-xl font-bold text-blue-700">{ontologyClasses.length}</div>
-                    <div class="text-xs font-semibold text-blue-500 uppercase tracking-wider">Classes</div>
+                    <div class="text-xs font-semibold text-blue-500 uppercase tracking-wider" data-i18n="ui.classes">Classes</div>
                   </div>
                   <div class="px-3 py-2 rounded-lg bg-green-50/50 border border-green-200/40 text-center">
                     <div class="text-xl font-bold text-green-700">{ontologyObjProps.length + ontologyDtProps.length}</div>
-                    <div class="text-xs font-semibold text-green-500 uppercase tracking-wider">Properties</div>
+                    <div class="text-xs font-semibold text-green-500 uppercase tracking-wider" data-i18n="ui.properties">Properties</div>
                   </div>
                   <div class="px-3 py-2 rounded-lg bg-purple-50/50 border border-purple-200/40 text-center">
                     <div class="text-xl font-bold text-purple-700">{ontologyShapes.length}</div>
-                    <div class="text-xs font-semibold text-purple-500 uppercase tracking-wider">Shapes</div>
+                    <div class="text-xs font-semibold text-purple-500 uppercase tracking-wider" data-i18n="ui.shapes_label">Shapes</div>
                   </div>
                   <div class="px-3 py-2 rounded-lg bg-orange-50/50 border border-orange-200/40 text-center">
                     <div class="text-xl font-bold text-orange-700">{ontologyIndividuals.length}</div>
-                    <div class="text-xs font-semibold text-orange-500 uppercase tracking-wider">Individuals</div>
+                    <div class="text-xs font-semibold text-orange-500 uppercase tracking-wider" data-i18n="ui.individuals_label">Individuals</div>
                   </div>
                 </div>
               </div>
@@ -689,9 +703,9 @@ function truncate(s: string, n: number) {
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Class</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Description</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Parent</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.class_label">Class</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.parent">Parent</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -716,16 +730,16 @@ function truncate(s: string, n: number) {
               {ontologyObjProps.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Object Properties ({ontologyObjProps.length})
+                    <span data-i18n="ui.object_properties">Object Properties</span> ({ontologyObjProps.length})
                   </h3>
                   <div class="overflow-x-auto rounded-lg border border-slate-200/60">
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Property</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Description</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Domain</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Range</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.property">Property</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.domain">Domain</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.range">Range</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -763,16 +777,16 @@ function truncate(s: string, n: number) {
               {ontologyDtProps.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Datatype Properties ({ontologyDtProps.length})
+                    <span data-i18n="ui.datatype_properties">Datatype Properties</span> ({ontologyDtProps.length})
                   </h3>
                   <div class="overflow-x-auto rounded-lg border border-slate-200/60">
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Property</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Description</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Domain</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Range</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.property">Property</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.domain">Domain</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.range">Range</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -803,7 +817,7 @@ function truncate(s: string, n: number) {
               {ontologyAnnProps.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Annotation Properties ({ontologyAnnProps.length})
+                    <span data-i18n="ui.annotation_properties">Annotation Properties</span> ({ontologyAnnProps.length})
                   </h3>
                   <div class="flex flex-wrap gap-1.5">
                     {ontologyAnnProps.map((p) => (
@@ -819,15 +833,15 @@ function truncate(s: string, n: number) {
               {ontologyShapes.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    SHACL Shapes ({ontologyShapes.length})
+                    <span data-i18n="ui.shacl_shapes">SHACL Shapes</span> ({ontologyShapes.length})
                   </h3>
                   <div class="overflow-x-auto rounded-lg border border-slate-200/60">
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Shape</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Target</th>
-                          <th class="text-center px-3 py-1.5 font-semibold text-slate-500">Constraints</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.shape">Shape</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.target">Target</th>
+                          <th class="text-center px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.constraints">Constraints</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -852,7 +866,7 @@ function truncate(s: string, n: number) {
               {ontologyConceptSchemes.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Concept Schemes ({ontologyConceptSchemes.length})
+                    <span data-i18n="ui.concept_schemes">Concept Schemes</span> ({ontologyConceptSchemes.length})
                   </h3>
                   <div class="flex flex-wrap gap-1.5">
                     {ontologyConceptSchemes.map((s) => (
@@ -868,15 +882,15 @@ function truncate(s: string, n: number) {
               {ontologyConcepts.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    SKOS Concepts ({ontologyConcepts.length})
+                    <span data-i18n="ontology.concepts">SKOS Concepts</span> ({ontologyConcepts.length})
                   </h3>
                   <div class="overflow-x-auto rounded-lg border border-slate-200/60">
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Concept</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Description</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Instance Of</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.concept">Concept</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.instance_of">Instance Of</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -907,14 +921,14 @@ function truncate(s: string, n: number) {
               {ontologyIndividuals.length > 0 && (
                 <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
                   <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-                    Named Individuals ({ontologyIndividuals.length})
+                    <span data-i18n="ontology.individuals">Named Individuals</span> ({ontologyIndividuals.length})
                   </h3>
                   <div class="overflow-x-auto rounded-lg border border-slate-200/60">
                     <table class="w-full text-xs">
                       <thead>
                         <tr class="bg-slate-50/80 border-b border-slate-200/60">
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Individual</th>
-                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500">Instance Of</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.individual">Individual</th>
+                          <th class="text-left px-3 py-1.5 font-semibold text-slate-500" data-i18n="ui.instance_of">Instance Of</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -945,7 +959,7 @@ function truncate(s: string, n: number) {
           {/* Where Used (all entity types) */}
           {whereUsed.length > 0 && (
             <div class="bg-white dark:bg-dark-800 border border-slate-200/60 dark:border-dark-600/60 rounded-lg p-4">
-              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Where Used ({whereUsed.length})</h3>
+              <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2"><span data-i18n="ui.where_used">Where Used</span> ({whereUsed.length})</h3>
               <ul class="space-y-1">
                 {whereUsed.map((wu) => (
                   <li>
@@ -1047,4 +1061,5 @@ function truncate(s: string, n: number) {
       URL.revokeObjectURL(url)
     })
   </script>
+  {structuredData && <StructuredData data={structuredData} />}
 </OntologyLayout>

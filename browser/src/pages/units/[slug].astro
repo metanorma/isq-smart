@@ -10,6 +10,8 @@ import { comparePartKeys } from '../../data/partKey'
 import { symbolCache } from '../../data/generated/symbol-cache'
 import { unitUrns } from '../../data/urn'
 import { localeFromPath } from '../../i18n/locale'
+import StructuredData from '../../components/StructuredData.astro'
+import { definedTerm, breadcrumbList, siteUrl } from '../../lib/structuredData'
 
 
 export function getStaticPaths() {
@@ -40,6 +42,23 @@ const metaDescription = unit
 const qtyWord = isFr ? 'grandeurs' : 'quantities'
 const partWord = isFr ? 'Partie' : 'Part'
 const quantityDisplayName = (q: { name: string; nameFr?: string }) => isFr ? (q.nameFr || q.name) : q.name
+
+const structuredData = unit ? [
+  definedTerm({
+    name: unitLabel,
+    description: metaDescription,
+    path: Astro.url.pathname.replace(/^\/isq-smart/, ''),
+    termCode: unit.unitsmlId,
+    locale,
+    set: { name: isFr ? 'Unités ISO 80000 & CEI 80000' : 'ISO 80000 & IEC 80000 units', path: '/units' },
+    sameAs: urns?.iso,
+  }),
+  breadcrumbList([
+    { name: isFr ? 'Accueil' : 'Home', path: '/' },
+    { name: isFr ? 'Unités' : 'Units', path: '/units' },
+    { name: unitLabel, path: Astro.url.pathname.replace(/^\/isq-smart/, '') },
+  ]),
+] : null
 
 type UnitDef = (typeof units)[number]
 type UnitQuantity = UnitDef['quantities'][number]
@@ -197,6 +216,7 @@ const partGroups: PartGroup[] = unit ? (() => {
       </a>
     </div>
   )}
+  {structuredData && <StructuredData data={structuredData} />}
 </DefaultLayout>
 
 <script>

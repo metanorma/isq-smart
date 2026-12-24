@@ -1,9 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/dm-sans/wght.css";
-@import "@fontsource-variable/dm-sans/wght-italic.css";
-@import "@fontsource-variable/source-serif-4/wght.css";
-@import "@fontsource-variable/source-serif-4/wght-italic.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

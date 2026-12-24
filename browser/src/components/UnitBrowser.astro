@@ -1,0 +1,249 @@
+---
+import { asset } from '../lib/asset'
+import { localeFromPath } from '../i18n/locale'
+import { t } from '../i18n/index'
+import { partUrl, entryUrl, getPartMeta } from '../data/PartRegistry'
+import { units as allUnits } from '../data/generated/unitsdb'
+import { symbolCache as fullSymbolCache } from '../data/generated/symbol-cache'
+import { pickMathExpressions } from '../data/mathCache'
+import MathHtml from './MathHtml.astro'
+
+interface SampleQuantity {
+  id: string
+  num: string
+  name: string
+  nameFr?: string
+  part: string
+}
+
+interface Unit {
+  slug: string
+  name: string
+  nameFr?: string
+  symbols: string[]
+  quantityCount: number
+  parts: string[]
+  sampleQuantities: SampleQuantity[]
+}
+
+const locale = localeFromPath(Astro.url.pathname)
+const isFr = locale === 'fr'
+const units = allUnits as unknown as Unit[]
+const symbolCache = pickMathExpressions(fullSymbolCache, units.flatMap(unit => unit.symbols))
+const unitName = (unit: Unit) => isFr ? (unit.nameFr || unit.name) : unit.name
+const quantityName = (q: SampleQuantity) => isFr ? (q.nameFr || q.name) : q.name
+const unitSearch = (unit: Unit) =>
+  [unit.name, unit.nameFr, ...unit.symbols, unit.slug].filter(Boolean).join(' ').toLowerCase()
+const partHeading = (partKey: string) => {
+  const meta = getPartMeta(partKey, locale)
+  const label = meta?.title ? `Part ${partKey}: ${meta.title}` : `Part ${partKey}`
+  return isFr ? label.replace(/^Part /, 'Partie ') : label
+}
+const partsLabel = t('ui.parts_label', locale)
+const unitsLower = t('ui.units_lower', locale)
+const quantitiesLower = t('ui.quantities_lower', locale)
+const groupLabel = t('ui.group_by_part', locale)
+const searchPlaceholder = t('ui.search_by_name_symbol', locale)
+const searchAria = t('ui.search_units', locale)
+---
+
+<div data-unit-browser>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 relative z-20 mb-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="relative flex-1 min-w-[200px] max-w-sm">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input
+          type="text"
+          data-unit-search
+          aria-label={searchAria}
+          data-i18n-aria-label="ui.search_units"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={searchPlaceholder}
+          data-i18n-placeholder="ui.search_by_name_symbol"
+          class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 transition-all shadow-sm"
+        />
+      </div>
+      <button
+        type="button"
+        data-unit-group-toggle
+        aria-pressed="false"
+        class="flex items-center gap-1.5 px-3 py-2.5 text-sm rounded-xl border transition-all border-slate-200 dark:border-dark-600 bg-white dark:bg-dark-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-dark-500"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        <span class="hidden sm:inline" data-i18n="ui.group_by_part">{groupLabel}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-4 text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+      <span data-unit-count>{units.length}</span> <span data-i18n="ui.units_lower">{unitsLower}</span>
+    </div>
+
+    <div class="py-16 text-center" data-unit-empty hidden>
+      <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-dark-800 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+      <p class="text-slate-500 dark:text-slate-400 text-sm font-medium" data-i18n="ui.no_units_match">No units match your search</p>
+    </div>
+
+    <div class="grid gap-2" data-unit-flat>
+      {units.map((unit) => (
+        <a
+          href={asset(`/units/${unit.slug}`)}
+          data-unit-item
+          data-search={unitSearch(unit)}
+          data-part={unit.parts[0] ?? ''}
+          data-group-heading={partHeading(unit.parts[0] ?? '')}
+          data-group-href={unit.parts[0] ? partUrl(unit.parts[0]) : ''}
+          class="group block px-5 py-3.5 rounded-xl bg-white dark:bg-dark-900 border border-slate-200/70 dark:border-dark-600/60 hover:border-slate-300 dark:hover:border-dark-500 hover:shadow-sm transition-all"
+        >
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-24 text-center pt-0.5">
+              <span class="font-mono text-base font-medium text-teal-700 dark:text-teal-400 bg-teal-50/60 dark:bg-teal-950/40 px-2.5 py-1 rounded-lg inline-flex items-center justify-center">
+                {symbolCache[unit.symbols[0] ?? ''] ? (
+                  <MathHtml expression={unit.symbols[0]} html={symbolCache[unit.symbols[0]]} />
+                ) : (
+                  unit.symbols[0] || '—'
+                )}
+              </span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-800 dark:text-slate-200 text-sm">{unitName(unit)}</span>
+                {unit.symbols.length > 1 && (
+                  <span class="text-xs text-slate-400 dark:text-slate-500 font-mono inline-flex items-center gap-1">
+                    {unit.symbols.slice(1).map((symbol, si) => (
+                      <>
+                        {symbolCache[symbol] ? <MathHtml expression={symbol} html={symbolCache[symbol]} /> : symbol}
+                        {si < unit.symbols.length - 2 && <span class="text-slate-300">, </span>}
+                      </>
+                    ))}
+                  </span>
+                )}
+              </div>
+              <div class="mt-1 flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+                <span>{unit.quantityCount} <span data-i18n="ui.quantities_lower">{quantitiesLower}</span></span>
+                <span class="text-slate-300 dark:text-slate-600">&middot;</span>
+                <span><span data-i18n="ui.parts_label">{partsLabel}</span> {unit.parts.join(', ')}</span>
+              </div>
+              {unit.sampleQuantities.length > 0 && (
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                  {unit.sampleQuantities.map((sq) => (
+                    <a
+                      href={entryUrl(sq.part, sq.id)}
+                      class="text-xs font-medium text-brand-600 dark:text-brand-400 bg-brand-50/60 dark:bg-brand-950/40 hover:bg-brand-100 dark:hover:bg-brand-950/60 px-1.5 py-0.5 rounded transition-colors"
+                    >{quantityName(sq)}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="grid gap-8" data-unit-grouped hidden></div>
+  </section>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-unit-browser]')
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-unit-search]')
+    const toggle = root.querySelector<HTMLButtonElement>('[data-unit-group-toggle]')
+    const flat = root.querySelector<HTMLElement>('[data-unit-flat]')
+    const grouped = root.querySelector<HTMLElement>('[data-unit-grouped]')
+    const empty = root.querySelector<HTMLElement>('[data-unit-empty]')
+    const countEl = root.querySelector<HTMLElement>('[data-unit-count]')
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-unit-item]'))
+    let groupedState = false
+
+    const updateGroupCounts = () => {
+      if (!grouped) return
+      for (const section of Array.from(grouped.querySelectorAll<HTMLElement>('[data-unit-group]'))) {
+        const sectionItems = Array.from(section.querySelectorAll<HTMLElement>('[data-unit-item]'))
+        const visible = sectionItems.filter(item => !item.hidden).length
+        section.hidden = visible === 0
+        const count = section.querySelector<HTMLElement>('[data-group-count]')
+        if (count) count.textContent = String(visible)
+      }
+    }
+
+    const buildGroups = () => {
+      if (!grouped || !flat) return
+      grouped.innerHTML = ''
+      const sections = new Map<string, HTMLElement>()
+      for (const item of items) {
+        const part = item.dataset.part ?? ''
+        let section = sections.get(part)
+        if (!section) {
+          section = document.createElement('div')
+          section.dataset.unitGroup = part
+          const header = document.createElement('div')
+          header.className = 'flex items-center gap-3 mb-3'
+          const link = document.createElement('a')
+          link.href = item.dataset.groupHref ?? ''
+          link.className = 'flex items-center gap-2 group'
+          const title = document.createElement('span')
+          title.className = 'text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors heading-serif'
+          title.textContent = item.dataset.groupHeading ?? ''
+          link.appendChild(title)
+          const count = document.createElement('span')
+          count.className = 'text-xs text-slate-400 dark:text-slate-500 tabular-nums'
+          count.innerHTML = '<span data-group-count></span>'
+          const line = document.createElement('div')
+          line.className = 'flex-1 h-px bg-slate-200/60 dark:bg-dark-700/60'
+          header.append(link, count, line)
+          const list = document.createElement('div')
+          list.className = 'grid gap-2'
+          section.append(header, list)
+          grouped.appendChild(section)
+          sections.set(part, section)
+        }
+        section.querySelector('.grid')?.appendChild(item)
+      }
+    }
+
+    const setGrouped = (value: boolean) => {
+      if (!flat || !grouped) return
+      groupedState = value
+      toggle?.setAttribute('aria-pressed', String(value))
+      toggle?.classList.toggle('border-teal-300', value)
+      toggle?.classList.toggle('bg-teal-50', value)
+      toggle?.classList.toggle('text-teal-700', value)
+      if (value) {
+        buildGroups()
+        flat.hidden = true
+        grouped.hidden = false
+      } else {
+        for (const item of items) flat.appendChild(item)
+        grouped.hidden = true
+        grouped.innerHTML = ''
+        flat.hidden = false
+      }
+      apply()
+    }
+
+    const apply = () => {
+      const query = (input?.value ?? '').trim().toLowerCase()
+      let visible = 0
+      for (const item of items) {
+        const match = !query || (item.dataset.search ?? '').includes(query)
+        item.hidden = !match
+        if (match) visible++
+      }
+      if (countEl) countEl.textContent = String(visible)
+      if (empty) empty.hidden = visible > 0
+      if (groupedState) updateGroupCounts()
+      else if (flat) flat.hidden = visible === 0
+    }
+
+    input?.addEventListener('input', apply)
+    toggle?.addEventListener('click', () => setGrouped(!groupedState))
+    const initialQuery = new URLSearchParams(window.location.search).get('q')
+    if (initialQuery && input) input.value = initialQuery
+    apply()
+  }
+</script>

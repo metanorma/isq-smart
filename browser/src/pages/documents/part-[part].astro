@@ -6,6 +6,8 @@ import { partUrl, partEntryCount } from '../../data/index'
 import type { PartMeta } from '../../data/types'
 import { asset } from '../../lib/asset'
 import { localeFromPath } from '../../i18n/locale'
+import StructuredData from '../../components/StructuredData.astro'
+import { creativeWork } from '../../lib/structuredData'
 
 export function getStaticPaths() {
   return getAllDocuments().map(doc => ({
@@ -53,6 +55,14 @@ const publisherBadge = publisher === 'IEC'
   : { bg: 'bg-brand-50 dark:bg-brand-950/50', text: 'text-brand-600 dark:text-brand-400' }
 
 const allDocs = getAllDocuments(locale)
+const structuredData = doc ? creativeWork({
+  name: `${isFr ? 'Partie' : 'Part'} ${doc.partKey}: ${doc.title}`,
+  description: doc.scope,
+  path: `/documents/part-${doc.partKey}`,
+  identifier: `${publisher} 80000-${doc.partKey}${edition ? `:${edition}` : ''}`,
+  publisher,
+  locale,
+}) : null
 ---
 
 <DefaultLayout titleKey="page.documents.browser_title">
@@ -204,4 +214,5 @@ const allDocs = getAllDocuments(locale)
       </div>
     )}
   </div>
+  {structuredData && <StructuredData data={structuredData} />}
 </DefaultLayout>

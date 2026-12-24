@@ -1,6 +1,9 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
+import StructuredData from '../../components/StructuredData.astro'
+import { collectionPage } from '../../lib/structuredData'
+import { localeFromPath } from '../../i18n/locale'
 import OntologyCharts from '../../components/OntologyCharts.vue'
 import { ontologyEntities, ontologyTypeMeta, ontologyPrefixes, ontologyNamespaces } from '../../data/generated/ontology'
 
@@ -39,6 +42,9 @@ const ontoLabels = ['isq', 'smart', 'external'].filter(o => allEntities.some(e =
 const ontoCounts = ontoLabels.map(o => allEntities.filter(e => e.ontology === o).length)
 const ontoColors = ontoLabels.map(o => o === 'isq' ? '#3b82f6' : o === 'smart' ? '#10b981' : '#94a3b8')
 const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : o === 'smart' ? 'SMART Core' : 'External')
+const locale = localeFromPath(Astro.url.pathname)
+const structuredData = collectionPage({ name: 'Ontology statistics', description: 'Entity counts and namespace breakdowns for the ISQ ontology.', path: '/ontology/statistics', locale })
+
 ---
 
 <DefaultLayout titleKey="page.ontology.browser_title" description="Entity counts, type distributions, and namespace breakdowns for the ISO & IEC 80000 and SMART Core ontologies.">
@@ -51,16 +57,16 @@ const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="max-w-3xl page-enter">
           <div class="flex items-center gap-2 text-xs text-emerald-300/60 mb-5">
-            <a href={asset("/")} class="hover:text-emerald-200 transition-colors">Home</a>
+            <a href={asset("/")} class="hover:text-emerald-200 transition-colors" data-i18n="label.home_breadcrumb">Home</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
-            <a href={asset("/ontology")} class="hover:text-emerald-200 transition-colors">Ontology</a>
+            <a href={asset("/ontology")} class="hover:text-emerald-200 transition-colors" data-i18n="nav_item.ontology">Ontology</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
-            <span class="text-emerald-200">Statistics</span>
+            <span class="text-emerald-200" data-i18n="ontology.statistics">Statistics</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif">Statistics</h1>
+          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif" data-i18n="ontology.statistics">Statistics</h1>
           <p class="mt-2 text-sm leading-relaxed max-w-xl text-emerald-300/80">
-            Entity counts by type, namespace distribution, and summary metrics for the ontology.
+            <span data-i18n="ontology.statistics_desc">Entity counts by type, namespace distribution, and summary metrics for the ontology.</span>
           </p>
         </div>
       </div>
@@ -79,9 +85,8 @@ const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : 
         ontoColors={ontoColors}
       />
 
-      <!-- Type Breakdown -->
-      <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-        <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">Type Breakdown</h2>
+            <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
+        <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.type_breakdown">Type Breakdown</h2>
         <div class="grid sm:grid-cols-2 gap-3">
           {Object.entries(typeMeta).map(([type, meta]) => (
             <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-50 dark:bg-dark-700 border border-slate-200/60 dark:border-dark-600/60">
@@ -96,7 +101,7 @@ const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : 
       <!-- Summary by namespace -->
       <div class="grid sm:grid-cols-2 gap-6">
         <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">Summary by Namespace</h2>
+          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4" data-i18n="ui.summary_by_namespace">Summary by Namespace</h2>
           <div class="space-y-3">
             {ontologyNamespaces.map((onto) => (
               <div class={`px-4 py-3 rounded-xl border ${onto.color === 'emerald' ? 'bg-emerald-50/50 border-emerald-200/40 dark:bg-emerald-950/20 dark:border-emerald-800/40' : 'bg-brand-50/50 border-brand-200/40 dark:bg-brand-950/20 dark:border-brand-800/40'}`}>
@@ -106,14 +111,14 @@ const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : 
             ))}
             <div class="px-4 py-3 rounded-xl bg-slate-50 dark:bg-dark-700 border border-slate-200/60 dark:border-dark-600/60">
               <div class="text-2xl font-bold text-slate-900 dark:text-slate-100">{allEntities.length}</div>
-              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">Total Entities</div>
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1" data-i18n="ui.total_entities">Total Entities</div>
             </div>
           </div>
         </div>
 
         {/* All namespaces used */}
         <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
-          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4">All Namespaces ({ontologyPrefixes.length})</h2>
+          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-4"><span data-i18n="ui.all_namespaces">All Namespaces</span> ({ontologyPrefixes.length})</h2>
           <div class="space-y-1.5 max-h-80 overflow-y-auto">
             {ontologyPrefixes.map((ns) => (
               <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-dark-700 border border-slate-200/60 dark:border-dark-600/60">
@@ -126,4 +131,5 @@ const ontoDisplayLabels = ontoLabels.map(o => o === 'isq' ? 'ISO & IEC 80000' : 
       </div>
     </section>
   </div>
+  <StructuredData data={structuredData} />
 </DefaultLayout>

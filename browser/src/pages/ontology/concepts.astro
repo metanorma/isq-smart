@@ -1,6 +1,9 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
+import StructuredData from '../../components/StructuredData.astro'
+import { collectionPage } from '../../lib/structuredData'
+import { localeFromPath } from '../../i18n/locale'
 import { ontologyEntities } from '../../data/generated/ontology'
 
 interface Entity {
@@ -36,6 +39,9 @@ const conceptsByScheme = (() => {
   }
   return groups
 })()
+const locale = localeFromPath(Astro.url.pathname)
+const structuredData = collectionPage({ name: 'SKOS Concepts', description: 'Controlled vocabularies and taxonomies in the ISQ and SMART ontologies.', path: '/ontology/concepts', locale })
+
 ---
 
 <DefaultLayout titleKey="page.ontology.browser_title" description="SKOS concepts and concept schemes of the ISO & IEC 80000 and SMART Core ontologies.">
@@ -52,12 +58,12 @@ const conceptsByScheme = (() => {
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
             <a href={asset("/ontology")} class="hover:text-emerald-200 transition-colors">Ontology</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
-            <span class="text-emerald-200">Concepts</span>
+            <span class="text-emerald-200" data-i18n="ontology.concepts">Concepts</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif">SKOS Concepts</h1>
+          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif" data-i18n="ontology.concepts">SKOS Concepts</h1>
           <p class="mt-2 text-sm leading-relaxed max-w-xl text-emerald-300/80">
-            Controlled vocabularies and taxonomies defined using SKOS (Simple Knowledge Organization System).
+            <span data-i18n="ontology.concepts_desc">Controlled vocabularies and taxonomies defined using SKOS (Simple Knowledge Organization System).</span>
           </p>
           <div class="flex gap-2 mt-4">
             <div class="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08]">
@@ -77,7 +83,7 @@ const conceptsByScheme = (() => {
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       {conceptSchemes.length === 0 && concepts.length === 0 ? (
         <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-8 text-center">
-          <p class="text-sm text-slate-500">No SKOS concepts or concept schemes defined.</p>
+          <p class="text-sm text-slate-500" data-i18n="ui.no_skos_concepts">No SKOS concepts or concept schemes defined.</p>
         </div>
       ) : (
         <>
@@ -91,17 +97,17 @@ const conceptsByScheme = (() => {
                   <span class="text-xs text-slate-400">({schemeConcepts.length} concepts)</span>
                 </div>
                 <code class="text-xs text-slate-500 font-mono block mb-3 break-all">{scheme.uri}</code>
-                {scheme.description && <p class="text-xs text-slate-500 mb-3">{scheme.description}</p>}
+                {scheme.description && <p class="text-xs text-slate-500 mb-3" lang="en">{scheme.description}</p>}
                 <div class="overflow-x-auto rounded-lg border border-slate-200/60 dark:border-dark-600/60">
                   <table class="w-full text-xs">
                     <thead>
                       <tr class="bg-slate-50/80 dark:bg-dark-800/80 border-b border-slate-200/60 dark:border-dark-600/60">
-                        <th class="text-left px-3 py-2 font-semibold text-slate-500">Concept</th>
-                        <th class="text-left px-3 py-2 font-semibold text-slate-500">Description</th>
-                        <th class="text-left px-3 py-2 font-semibold text-slate-500">Instance Of</th>
+                        <th class="text-left px-3 py-2 font-semibold text-slate-500" data-i18n="ui.concept">Concept</th>
+                        <th class="text-left px-3 py-2 font-semibold text-slate-500" data-i18n="ui.description">Description</th>
+                        <th class="text-left px-3 py-2 font-semibold text-slate-500" data-i18n="ui.instance_of">Instance Of</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody lang="en">
                       {schemeConcepts.map((c) => (
                         <tr class="border-b border-slate-100/60 dark:border-dark-700/60 last:border-0 hover:bg-slate-50/50 dark:hover:bg-dark-700/50">
                           <td class="px-3 py-2">
@@ -135,8 +141,8 @@ const conceptsByScheme = (() => {
             return (
               <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-6">
                 <div class="flex items-center gap-2 mb-3">
-                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-dark-700 dark:text-slate-400">Unassigned</span>
-                  <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">Concepts without a scheme</h2>
+                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-dark-700 dark:text-slate-400" data-i18n="ui.unassigned">Unassigned</span>
+                  <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="ui.concepts_without_scheme">Concepts without a scheme</h2>
                   <span class="text-xs text-slate-400">({unassigned.length})</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
@@ -156,4 +162,5 @@ const conceptsByScheme = (() => {
       )}
     </section>
   </div>
+  <StructuredData data={structuredData} />
 </DefaultLayout>

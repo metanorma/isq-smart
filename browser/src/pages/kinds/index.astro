@@ -4,10 +4,22 @@ import Breadcrumb from '../../components/Breadcrumb.astro'
 import { kindOfQuantities } from '../../data/generated/kinds'
 import { asset } from '../../lib/asset'
 import { localeFromPath } from '../../i18n/locale'
+import StructuredData from '../../components/StructuredData.astro'
+import { collectionPage } from '../../lib/structuredData'
 
 const sorted = [...kindOfQuantities].sort((a, b) => a.dimensionVector.localeCompare(b.dimensionVector))
 const locale = localeFromPath(Astro.url.pathname)
 const isFr = locale === 'fr'
+const structuredData = collectionPage({
+  name: isFr ? 'Genres de grandeur' : 'Kinds of Quantity',
+  description: isFr ? 'Parcourir les grandeurs par genre, regroupées par dimension.' : 'Browse quantities by their kind — grouped by dimension.',
+  path: '/kinds',
+  locale,
+  items: sorted.map((kind) => {
+    const slug = kind.id.replace(/^kind-/, '')
+    return { name: locale === 'fr' ? (kind.prefLabel.fr || kind.prefLabel.en) : kind.prefLabel.en, path: `/kinds/${slug}` }
+  }),
+})
 ---
 
 <DefaultLayout titleKey="page.kinds.browser_title" description="Browse quantities by their kind — grouped by dimension. Aligned with the Pendrill (2024) concept hierarchy." descriptionKey="page.kinds.description">
@@ -64,4 +76,5 @@ const isFr = locale === 'fr'
       </div>
     </section>
   </div>
+  <StructuredData data={structuredData} />
 </DefaultLayout>

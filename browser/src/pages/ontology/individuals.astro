@@ -1,6 +1,9 @@
 ---
 import DefaultLayout from '../../layouts/DefaultLayout.astro'
 import { asset } from '../../lib/asset'
+import StructuredData from '../../components/StructuredData.astro'
+import { collectionPage } from '../../lib/structuredData'
+import { localeFromPath } from '../../i18n/locale'
 import { ontologyEntities } from '../../data/generated/ontology'
 
 interface Entity {
@@ -27,6 +30,9 @@ function entitySlug(qname: string | undefined) {
   if (!qname) return undefined
   return allEntities.find(e => e.qname === qname)?.slug
 }
+const locale = localeFromPath(Astro.url.pathname)
+const structuredData = collectionPage({ name: 'Named Individuals', description: 'Named individuals in the ISQ and SMART ontologies.', path: '/ontology/individuals', locale })
+
 ---
 
 <DefaultLayout titleKey="page.ontology.browser_title" description="Named individuals of the ISO & IEC 80000 and SMART Core ontologies.">
@@ -43,12 +49,12 @@ function entitySlug(qname: string | undefined) {
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
             <a href={asset("/ontology")} class="hover:text-emerald-200 transition-colors">Ontology</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
-            <span class="text-emerald-200">Individuals</span>
+            <span class="text-emerald-200" data-i18n="ontology.individuals">Individuals</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif">Named Individuals</h1>
+          <h1 class="text-3xl sm:text-4xl font-bold text-white tracking-tight heading-serif" data-i18n="ontology.individuals">Named Individuals</h1>
           <p class="mt-2 text-sm leading-relaxed max-w-xl text-emerald-300/80">
-            Concrete instances of ontology classes — specific named entities with defined identities.
+            <span data-i18n="ontology.individuals_desc">Concrete instances of ontology classes — specific named entities with defined identities.</span>
           </p>
           <div class="flex gap-2 mt-4">
             <div class="px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08]">
@@ -64,20 +70,20 @@ function entitySlug(qname: string | undefined) {
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {individuals.length === 0 ? (
         <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 p-8 text-center">
-          <p class="text-sm text-slate-500">No named individuals defined.</p>
+          <p class="text-sm text-slate-500" data-i18n="ui.no_individuals">No named individuals defined.</p>
         </div>
       ) : (
         <div class="rounded-2xl border border-slate-200/80 dark:border-dark-600/80 bg-white dark:bg-dark-800 overflow-hidden">
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-slate-50/80 dark:bg-dark-800/80 border-b border-slate-200/60 dark:border-dark-600/60">
-                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Individual</th>
-                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Instance Of</th>
-                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs">Description</th>
-                <th class="text-center px-4 py-2 font-semibold text-slate-500 text-xs">Ontology</th>
+                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs" data-i18n="ui.individual">Individual</th>
+                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs" data-i18n="ui.instance_of">Instance Of</th>
+                <th class="text-left px-4 py-2 font-semibold text-slate-500 text-xs" data-i18n="ui.description">Description</th>
+                <th class="text-center px-4 py-2 font-semibold text-slate-500 text-xs" data-i18n="ui.ontology">Ontology</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody lang="en">
               {individuals.map((ind) => (
                 <tr class="border-b border-slate-100/60 dark:border-dark-700/60 last:border-0 hover:bg-slate-50/50 dark:hover:bg-dark-700/50">
                   <td class="px-4 py-2">
@@ -106,4 +112,5 @@ function entitySlug(qname: string | undefined) {
       )}
     </section>
   </div>
+  <StructuredData data={structuredData} />
 </DefaultLayout>

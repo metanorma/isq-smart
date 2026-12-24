@@ -13,7 +13,7 @@
   owl:imports <https://w3id.org/standards/smart/ontologies/core/> ;
   dcterms:title "ISO 80000 & IEC 80000 Domain Ontology"@en ;
   dcterms:description "Extends the SmartSDU Core Ontology with domain classes for ISO 80000 & IEC 80000 quantities, units, and mathematical concepts, and models the full quantity–entity–measurement hierarchy of Pendrill (2024)."@en ;
-  dcterms:publisher <https://www.iso.org> , <https://www.iec.ch> ;
+  dcterms:publisher "ISQ Browser community contributors" ;
   rdfs:label "ISO 80000 & IEC 80000 Domain Ontology"@en ;
   owl:versionInfo "1.1.0" .
 

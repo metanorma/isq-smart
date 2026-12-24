@@ -46,7 +46,7 @@ export default defineConfig({
   site: SITE_URL,
   base: '/isq-smart/',
   output: 'static',
-  integrations: [vue({ appEntrypoint: './src/vue-app.ts' }), mdx(), sitemap(), distHygieneIntegration(), i18nRoutesIntegration(), i18nHtmlIntegration()],
+  integrations: [vue({ appEntrypoint: './src/vue-app.ts' }), mdx(), sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } } }), distHygieneIntegration(), i18nRoutesIntegration(), i18nHtmlIntegration()],
   vite: {
     plugins: [tailwindcss(), yamlDataPlugin(paths), ontologyDataPlugin(paths)],
     ssr: {
