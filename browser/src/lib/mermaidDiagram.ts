@@ -1,5 +1,16 @@
 import type { OntologyEntityData } from '../data/ontologyViewModel'
 
+
+/** Sanitize ontology-derived text before inserting it into a Mermaid diagram. */
+export function sanitizeMermaidLabel(value: string, maxLength = 80): string {
+  return value
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[`"<>{}[\]]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength)
+}
+
 function safeName(qname: string): string {
   return qname.replace(/[:.-]/g, '_')
 }
@@ -67,8 +78,8 @@ function classBox(cls: OntologyEntityData): string[] {
   lines.push(`    <<owl:Class>>`)
   lines.push(`    ${cls.qname}`)
   if (cls.description) {
-    const desc = cls.description.replace(/\n/g, ' ').slice(0, 60)
-    lines.push(`    ${desc}`)
+    const desc = sanitizeMermaidLabel(cls.description, 60)
+    if (desc) lines.push(`    ${desc}`)
   }
   lines.push(`  }`)
   return lines
@@ -134,7 +145,7 @@ function generateIsqDomainDiagram(
 
   // Property relationships with labels
   for (const prop of relevantProps) {
-    const label = prop.label || prop.qname.split(':').pop() || prop.qname
+    const label = sanitizeMermaidLabel(prop.label || prop.qname.split(':').pop() || prop.qname)
     for (const dom of prop.domain ?? []) {
       for (const rng of prop.range ?? []) {
         if (isqClasses.some(c => c.qname === dom) && classes.some(c => c.qname === rng)) {
@@ -149,7 +160,7 @@ function generateIsqDomainDiagram(
           lines.push(`  ${safeName(dom)} .. ${safeName(dom)}_data : ${label}`)
           lines.push(`  class ${safeName(dom)}_data {`)
           lines.push(`    <<datatype>>`)
-          lines.push(`    ${prop.range?.[0] ?? 'xsd:string'}`)
+          lines.push(`    ${sanitizeMermaidLabel(prop.range?.[0] ?? 'xsd:string')}`)
           lines.push(`  }`)
         }
       }
@@ -190,7 +201,7 @@ function generateProvisionDiagram(
     p => p.domain?.some(d => provisionClasses.some(c => c.qname === d)),
   )
   for (const prop of relevantProps) {
-    const label = prop.label || prop.qname.split(':').pop() || prop.qname
+    const label = sanitizeMermaidLabel(prop.label || prop.qname.split(':').pop() || prop.qname)
     for (const dom of prop.domain ?? []) {
       for (const rng of prop.range ?? []) {
         if (provisionClasses.some(c => c.qname === dom) && classes.some(c => c.qname === rng)) {
@@ -236,7 +247,7 @@ function generateTermDiagram(
     p => p.domain?.some(d => termClasses.some(c => c.qname === d)),
   )
   for (const prop of relevantProps.slice(0, 20)) {
-    const label = prop.label || prop.qname.split(':').pop() || prop.qname
+    const label = sanitizeMermaidLabel(prop.label || prop.qname.split(':').pop() || prop.qname)
     for (const dom of prop.domain ?? []) {
       for (const rng of prop.range ?? []) {
         if (termClasses.some(c => c.qname === dom)) {
@@ -246,7 +257,7 @@ function generateTermDiagram(
             lines.push(`  ${safeName(dom)} .. ${safeName(dom)}_${safeName(prop.qname)} : ${label}`)
             lines.push(`  class ${safeName(dom)}_${safeName(prop.qname)} {`)
             lines.push(`    <<datatype>>`)
-            lines.push(`    ${rng}`)
+            lines.push(`    ${sanitizeMermaidLabel(rng)}`)
             lines.push(`  }`)
           }
         }
@@ -272,7 +283,7 @@ function generatePropertyDiagram(
   const rels = new Set<string>()
 
   for (const prop of objProps) {
-    const label = prop.label || prop.qname.split(':').pop() || prop.qname
+    const label = sanitizeMermaidLabel(prop.label || prop.qname.split(':').pop() || prop.qname)
     for (const dom of prop.domain ?? []) {
       for (const rng of prop.range ?? []) {
         rels.add(`  ${safeName(dom)} --> ${safeName(rng)} : ${label}`)
@@ -293,7 +304,7 @@ function generatePropertyDiagram(
     const name = safeName(qname)
     lines.push(`  class ${name} {`)
     lines.push(`    <<owl:Class>>`)
-    lines.push(`    ${qname}`)
+    lines.push(`    ${sanitizeMermaidLabel(qname)}`)
     lines.push(`  }`)
     if (cls) {
       lines.push(styleLine(cls))

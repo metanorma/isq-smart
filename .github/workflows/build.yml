@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Checkout ISO/IEC 80000 source data
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -23,12 +25,16 @@ jobs:
           repository: metanorma/iso-iec-80000
           path: iso-iec-80000
           token: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
+          ref: c26e316bab5b1561c0ccbb93be9249a985db3df6
+          persist-credentials: false
 
       - name: Checkout UnitsDB
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: unitsml/unitsdb
           path: unitsdb
+          ref: c230eabca975ac36f79aac07b87b5914f4105601
+          persist-credentials: false
 
       - name: Checkout SmartSDU reference docs
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -36,6 +42,17 @@ jobs:
           repository: metanorma/sdu-smart
           sparse-checkout: reference-docs
           path: sdu-smart
+          ref: f01a626a1166eba3ff01fef5095b84818b4415ca
+          persist-credentials: false
+
+      - name: Verify no persisted Git credentials
+        run: |
+          for f in .git/config iso-iec-80000/.git/config unitsdb/.git/config sdu-smart/.git/config; do
+            if [ -f "$f" ] && grep -Eq 'extraheader|AUTHORIZATION|x-access-token' "$f"; then
+              echo "Persisted credentials found in $f" >&2
+              exit 1
+            fi
+          done
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:

@@ -10,8 +10,38 @@ import type { UnitsmlYaml } from '../stages/types'
 
 let tmpDir: string
 
+function writeBaseUnitsDb(dir: string): void {
+  writeFileSync(resolve(dir, 'units.yaml'), yamlDump({
+    units: [{
+      identifiers: [{ type: 'nist', id: 'NISTuBase' }],
+      names: [{ value: 'metre', lang: 'en' }],
+      short: 'metre',
+      length: { power: 1 },
+    }],
+  }))
+  writeFileSync(resolve(dir, 'quantities.yaml'), yamlDump({
+    quantities: [{
+      dimension_reference: { type: 'nist', id: 'NISTdBase' },
+      identifiers: [{ type: 'nist', id: 'NISTqBase' }],
+      names: [{ value: 'length', lang: 'en' }],
+      short: 'length',
+      quantity_type: 'base',
+    }],
+  }))
+  writeFileSync(resolve(dir, 'dimensions.yaml'), yamlDump({
+    dimensions: [{
+      identifiers: [{ type: 'nist', id: 'NISTdBase' }],
+      names: [{ value: 'length', lang: 'en' }],
+      short: 'length',
+      length: { power: 1, symbol: 'L' },
+    }],
+  }))
+  writeFileSync(resolve(dir, 'prefixes.yaml'), yamlDump({ prefixes: [] }))
+}
+
 beforeAll(() => {
   tmpDir = mkdtempSync(resolve(tmpdir(), 'isq-units-'))
+  writeBaseUnitsDb(tmpDir)
 })
 
 afterAll(() => {
@@ -206,18 +236,15 @@ describe('buildUnits', () => {
       expect(exotic.unitsmlId).toBeUndefined()
     })
 
-    it('handles missing units.yaml gracefully', () => {
+    it('fails fast when required UnitsDB files are missing', () => {
       const qData: RawEntry[] = [
         makeEntry('q1', 3, 'q1', [{ en: 'metre', symbol: ['m'] }]),
       ]
 
-      // No units.yaml in tmpDir for this test, but we need to use a dir
-      // where units.yaml does NOT exist
       const emptyDir = mkdtempSync(resolve(tmpdir(), 'isq-no-units-'))
       try {
-        const units = buildUnits(qData, emptyDir, makeCtx(), emptyDir)
-        const metre = units.find(u => u.name === 'metre')!
-        expect(metre.nistId).toBeUndefined()
+        expect(() => buildUnits(qData, emptyDir, makeCtx(), emptyDir))
+          .toThrow(/Missing required input units\.yaml/)
       } finally {
         rmSync(emptyDir, { recursive: true, force: true })
       }

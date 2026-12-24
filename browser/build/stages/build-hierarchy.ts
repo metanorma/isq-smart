@@ -58,6 +58,7 @@ export function buildHierarchy(
   ctx: BuildContext,
   generatedDir: string,
 ): HierarchyBuildResult {
+  const visibleEntries = rawEntries.filter(e => !ctx.isExcluded(e.part.toString()))
   const adjacency = new Map<string, { broader: Set<string>; narrower: Set<string> }>()
 
   function ensureNode(id: string): { broader: Set<string>; narrower: Set<string> } {
@@ -80,7 +81,7 @@ export function buildHierarchy(
     }
   }
 
-  const namingLinks = deriveNamingPatternLinks(rawEntries)
+  const namingLinks = deriveNamingPatternLinks(visibleEntries)
   for (const [narrowerId, broaderIds] of namingLinks) {
     for (const broaderId of broaderIds) {
       link(narrowerId, broaderId)

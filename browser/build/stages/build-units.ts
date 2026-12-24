@@ -18,6 +18,7 @@ export function buildUnits(
   // that differ only in line breaks, which must map to a single route.
   const unitsBySlug = new Map<string, { name: string; nameFr?: string; symbols: Set<string>; quantities: { id: string; num: string; name: string; nameFr?: string; part: string }[]; parts: Set<string> }>()
   for (const e of qData) {
+    if (ctx.isExcluded(e.part.toString())) continue
     for (const u of (e.units ?? [])) {
       const slug = unitSlug(u.en)
       if (!unitsBySlug.has(slug)) {
@@ -79,6 +80,7 @@ export function buildUnits(
 
   const dimsByPart = new Map<string, { partKey: string; entries: { num: string; name: string; nameFr?: string; symbols: string[]; unitSymbols: string[] }[] }>()
   for (const e of qData) {
+    if (ctx.isExcluded(e.part.toString())) continue
     const pk = e.part.toString()
     if (!dimsByPart.has(pk)) dimsByPart.set(pk, { partKey: pk, entries: [] })
     const group = dimsByPart.get(pk)!

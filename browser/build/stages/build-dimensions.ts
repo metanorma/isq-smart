@@ -35,8 +35,7 @@ export function buildDimensions(
   const model = typeof unitsdb === 'string' ? UnitsDbModel.load(unitsdb) : unitsdb
 
   if (model.dimensions.length === 0) {
-    writeFileSync(resolve(generatedDir, 'physical-dimensions.ts'), 'export const physicalDimensions = []\n')
-    return { isoUnits, physicalDimensions: [] }
+    throw new Error('[dimensions] UnitsDB model contains no dimensions')
   }
 
   const isoQuantityByName = new Map<string, { id: string; num: string; name: string; nameFr?: string; part: string }[]>()

@@ -11,17 +11,36 @@ import {
   type DimensionVector,
 } from '../model/DimensionVector'
 
-function entryDimension(entry: RawEntry, model: UnitsDbModel): DimensionVector {
-  for (const unit of entry.units ?? []) {
+type DimensionClassification =
+  | { status: 'resolved'; vector: DimensionVector }
+  | { status: 'no-units' }
+  | { status: 'unresolved' }
+
+/** Units whose dimension cannot be derived from UnitsDB (upstream data gaps). */
+const KNOWN_UNRESOLVED_UNIT_IDS = new Set(['t7-26.1', 't7-26.2', 't9-33', 't9-34'])
+
+function classifyEntryDimension(entry: RawEntry, model: UnitsDbModel): DimensionClassification {
+  const units = entry.units ?? []
+  if (!units.length) return { status: 'no-units' }
+  for (const unit of units) {
     const vector = model.resolveUnitDimension(unit)
-    if (vector) return cleanVector(vector)
+    if (vector) return { status: 'resolved', vector: cleanVector(vector) }
   }
-  return {}
+  return { status: 'unresolved' }
+}
+
+export interface UnresolvedUnitEntry {
+  id: string
+  num: string
+  part: string
+  units: { en: string; fr?: string; symbol?: string[] }[]
 }
 
 export interface KindBuildResult {
   kinds: KindOfQuantity[]
   quantityToKind: Record<string, string>
+  unresolved: UnresolvedUnitEntry[]
+  noUnits: string[]
 }
 
 export function buildKinds(
@@ -31,16 +50,46 @@ export function buildKinds(
   model: UnitsDbModel,
 ): KindBuildResult {
   const byDimension = new Map<string, { vec: DimensionVector; vecStr: string; entryIds: string[] }>()
+  const unresolved: UnresolvedUnitEntry[] = []
+  const noUnits: string[] = []
 
   for (const entry of rawEntries) {
     if (ctx.isExcluded(entry.part.toString())) continue
-    const dim = entryDimension(entry, model)
+    const classification = classifyEntryDimension(entry, model)
+    if (classification.status === 'unresolved') {
+      unresolved.push({
+        id: entry.id,
+        num: entry.num,
+        part: entry.part.toString(),
+        units: (entry.units ?? []).map(u => ({ en: u.en, fr: u.fr, symbol: u.symbol })),
+      })
+      continue
+    }
+    if (classification.status === 'no-units') noUnits.push(entry.id)
+    const dim = classification.status === 'resolved' ? classification.vector : {}
     const vecStr = formatVector(dim)
 
     if (!byDimension.has(vecStr)) {
       byDimension.set(vecStr, { vec: dim, vecStr, entryIds: [] })
     }
     byDimension.get(vecStr)!.entryIds.push(entry.id)
+  }
+
+  const unknownUnresolved = unresolved.filter(entry => !KNOWN_UNRESOLVED_UNIT_IDS.has(entry.id))
+  if (unknownUnresolved.length) {
+    throw new Error(
+      `[kinds] ${unknownUnresolved.length} entr${unknownUnresolved.length === 1 ? 'y has' : 'ies have'} unresolved units: `
+      + unknownUnresolved.map(e => `${e.id} (${e.units.map(u => u.symbol?.join('/') || u.en).join('; ')})`).join(', '),
+    )
+  }
+  if (unresolved.length) {
+    console.warn(
+      `[kinds] ${unresolved.length} entr${unresolved.length === 1 ? 'y has' : 'ies have'} unresolved units and were excluded from kinds: `
+      + unresolved.map(e => e.id).join(', '),
+    )
+  }
+  if (noUnits.some(id => !id.startsWith('t11-'))) {
+    console.warn(`[kinds] Entries without units classified as dimensionless: ${noUnits.filter(id => !id.startsWith('t11-')).join(', ')}`)
   }
 
   const kinds: KindOfQuantity[] = []
@@ -77,8 +126,9 @@ export function buildKinds(
     resolve(generatedDir, 'kinds.ts'),
     `import type { KindOfQuantity } from '../ontology'\n`
     + `export const kindOfQuantities: KindOfQuantity[] = ${JSON.stringify(kinds, null, 2)}\n`
-    + `export const quantityToKind: Record<string, string> = ${JSON.stringify(quantityToKind, null, 2)}\n`,
+    + `export const quantityToKind: Record<string, string> = ${JSON.stringify(quantityToKind, null, 2)}\n`
+    + `export const unresolvedUnitEntries: { id: string; num: string; part: string; units: { en: string; fr?: string; symbol?: string[] }[] }[] = ${JSON.stringify(unresolved, null, 2)}\n`,
   )
 
-  return { kinds, quantityToKind }
+  return { kinds, quantityToKind, unresolved, noUnits }
 }

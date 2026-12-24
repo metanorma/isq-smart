@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { resolve } from 'node:path'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { UnitsDbModel } from '../model/UnitsDbModel'
 import { formatVector } from '../model/DimensionVector'
 
 const model = UnitsDbModel.load(resolve(__dirname, '..', '..', '..', 'unitsdb'))
 
 describe('UnitsDbModel', () => {
+  it('fails fast on missing or corrupt UnitsDB inputs', () => {
+    const dir = mkdtempSync(resolve(tmpdir(), 'isq-unitsdb-'))
+    try {
+      expect(() => UnitsDbModel.load(dir)).toThrow(/Missing required input units\.yaml/)
+      writeFileSync(resolve(dir, 'units.yaml'), 'units: [\ninvalid')
+      expect(() => UnitsDbModel.load(dir)).toThrow(/Invalid YAML in units\.yaml/)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it('resolves base and derived unit expressions', () => {
     const cases: [string, string, string][] = [
       ['metre', 'm', 'L'],

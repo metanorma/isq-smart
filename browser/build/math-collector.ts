@@ -114,8 +114,7 @@ export const MathCollector = {
       cache = JSON.parse(readFileSync(cachePath, 'utf-8')) as MathCacheFile
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        console.warn('[math] No pre-rendered cache found at', cachePath)
-        return { mathml: {}, mathmlBlock: {}, latex: {} }
+        throw new Error(`[math] Missing pre-rendered cache at ${cachePath}. Run node scripts/render-math.mjs.`)
       }
       throw error
     }
@@ -132,10 +131,24 @@ export const MathCollector = {
     const mathml: Record<string, string> = {}
     const mathmlBlock: Record<string, string> = {}
     const latex: Record<string, string> = {}
+    const missing: string[] = []
     for (const expr of exprs) {
-      if (cache.mathml[expr]) mathml[expr] = cache.mathml[expr]
-      if (cache.mathmlBlock[expr]) mathmlBlock[expr] = cache.mathmlBlock[expr]
-      if (cache.latex[expr]) latex[expr] = cache.latex[expr]
+      const hasMathml = Boolean(cache.mathml[expr])
+      const hasBlock = Boolean(cache.mathmlBlock[expr])
+      const hasLatex = Boolean(cache.latex[expr])
+      if (!hasMathml && !hasBlock && !hasLatex) {
+        missing.push(expr)
+        continue
+      }
+      if (hasMathml) mathml[expr] = cache.mathml[expr]
+      if (hasBlock) mathmlBlock[expr] = cache.mathmlBlock[expr]
+      if (hasLatex) latex[expr] = cache.latex[expr]
+    }
+    if (missing.length) {
+      throw new Error(
+        `[math] Cache at ${cachePath} is missing ${missing.length} expression(s): `
+        + missing.slice(0, 10).join(', ') + (missing.length > 10 ? ', …' : ''),
+      )
     }
     return { mathml, mathmlBlock, latex }
   },

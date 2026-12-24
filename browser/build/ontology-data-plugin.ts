@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { buildCacheFingerprint, isCacheFingerprintCurrent, writeCacheFingerprint } from './cacheFingerprint'
 import { resolve } from 'node:path'
 import { Parser, Store } from 'n3'
 import type { BuildPaths } from './types'
@@ -14,6 +15,8 @@ import {
   buildOntologyNamespaces,
 } from './ontology-extract'
 import { externalMeta } from './external-vocabulary'
+
+const ONTOLOGY_CACHE_VERSION = 2
 
 export function ontologyDataPlugin(paths: BuildPaths): Plugin {
   const { ontologySrcDir: ontoDir, ontologyRefDir: refDir, generatedDir: genDir } = paths
@@ -41,7 +44,9 @@ export function ontologyDataPlugin(paths: BuildPaths): Plugin {
     const ttlContents: string[] = []
 
     for (const file of ttlFiles) {
-      if (!existsSync(file)) continue
+      if (!existsSync(file)) {
+        throw new Error(`[ontology-data] Missing required Turtle input: ${file}`)
+      }
       const content = readFileSync(file, 'utf-8')
       ttlContents.push(content)
       const quads = parser.parse(content)
@@ -78,6 +83,10 @@ export function ontologyDataPlugin(paths: BuildPaths): Plugin {
         + `export const ontologyNamespaces = ${JSON.stringify(ontologyNamespaces)} as const\n\n`
         + `export type OntologyEntity = typeof ontologyEntities[number]\n`,
     )
+    writeCacheFingerprint(
+      resolve(genDir, '.ontology-data-cache.json'),
+      buildCacheFingerprint(ttlFiles, ONTOLOGY_CACHE_VERSION),
+    )
   }
 
   return {
@@ -85,13 +94,27 @@ export function ontologyDataPlugin(paths: BuildPaths): Plugin {
     async configResolved(config) {
       const isBuild = config.command === 'build'
       const exists = existsSync(resolve(genDir, 'ontology.ts'))
+      if (isBuild && buildGenerated) return
 
       if (!isBuild && exists) {
-        console.log('[ontology-data] Using cached generated data')
-        return
+        const refDir = paths.ontologyRefDir
+        const ttlFiles = [
+          resolve(refDir, 'ontologies/core-ontology.ttl'),
+          resolve(refDir, 'ontologies/external/vocabulary.ttl'),
+          resolve(refDir, 'schemas/shacl/core-ontology.shacl.ttl'),
+          resolve(refDir, 'schemas/shacl/annotation-ontology.shacl.ttl'),
+          resolve(refDir, 'schemas/shacl/terminology-model.shacl.ttl'),
+          ...readdirSync(resolve(refDir, 'taxonomies')).filter(f => f.endsWith('.ttl')).map(f => resolve(refDir, 'taxonomies', f)),
+          resolve(paths.ontologySrcDir, 'isq.ttl'),
+          resolve(paths.ontologySrcDir, 'isq.shacl.ttl'),
+          resolve(paths.ontologySrcDir, 'isq-examples.ttl'),
+        ]
+        const fingerprint = buildCacheFingerprint(ttlFiles, ONTOLOGY_CACHE_VERSION)
+        if (isCacheFingerprintCurrent(resolve(genDir, '.ontology-data-cache.json'), fingerprint)) {
+          console.log('[ontology-data] Using cached generated data')
+          return
+        }
       }
-
-      if (isBuild && buildGenerated) return
 
       console.log('[ontology-data] Generating ontology data...')
       generateOntologyData()
