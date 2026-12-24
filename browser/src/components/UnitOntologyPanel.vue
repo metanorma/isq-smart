@@ -92,7 +92,7 @@ const propertyTable = computed(() => {
 
   // hasDimension
   if (props.unit.dimensionRef) {
-    const dimLink = props.unit.dimensionSlug ? `/dimensions/${props.unit.dimensionSlug}` : ''
+    const dimLink = props.unit.dimensionSlug ? asset(`/dimensions/${props.unit.dimensionSlug}`) : ''
     addRow(ONTOLOGY_PROPERTIES.hasDimension, [
       { label: `unitsml:${props.unit.dimensionRef}`, link: dimLink, type: 'iri' },
     ])
