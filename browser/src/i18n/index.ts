@@ -21,7 +21,7 @@ function lookup(lang: Lang, key: string): string | undefined {
   const language = lang === 'fr' ? FRA : ENG
   const result = messageLookup.resolve(language, key)
   if (result === key) return undefined
-  return BASE_PATH === '/isq-smart/' ? result : result.replaceAll('/isq-smart/', BASE_PATH)
+  return result.replaceAll('{{base}}', BASE_PATH)
 }
 
 export function t(key: string, lang: Lang = 'en'): string {

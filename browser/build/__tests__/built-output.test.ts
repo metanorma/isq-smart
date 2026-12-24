@@ -3,6 +3,7 @@ import { Parser } from 'n3'
 import { join, resolve } from 'node:path'
 import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vitest'
+import { BASE_PATH, SITE_URL } from '../../src/site.config'
 
 const dist = resolve(process.cwd(), 'dist')
 const hasDist = existsSync(join(dist, 'index.html'))
@@ -89,9 +90,12 @@ describe.skipIf(!hasDist)('built output', () => {
     expect(entry).toMatch(/<meta property="og:image" content="https:\/\/metanorma\.github\.io\/isq-smart\/[^"]+"/)
     expect(entry).toContain('<meta property="og:type" content="website"')
     const manifest = JSON.parse(readFileSync(join(dist, 'site.webmanifest'), 'utf-8'))
-    expect(manifest.start_url).toBe('/isq-smart/')
-    expect(manifest.scope).toBe('/isq-smart/')
+    expect(manifest.start_url).toBe(BASE_PATH)
+    expect(manifest.scope).toBe(BASE_PATH)
     expect(manifest.description).toBeTruthy()
+    expect(manifest.icons[0].src).toBe(`${BASE_PATH}web-app-manifest-192x192.png`)
+    const robots = readFileSync(join(dist, 'robots.txt'), 'utf-8')
+    expect(robots).toContain(`Sitemap: ${SITE_URL}${BASE_PATH}sitemap-index.xml`)
   })
 
   it('embeds schema.org JSON-LD on data routes', () => {
