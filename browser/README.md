@@ -50,7 +50,7 @@ CI checks out the three data repositories at pinned commits (kept in sync across
 | Repository | Pinned commit |
 |------------|---------------|
 | `metanorma/iso-iec-80000` | `c26e316bab5b1561c0ccbb93be9249a985db3df6` |
-| `unitsml/unitsdb` | `c230eabca975ac36f79aac07b87b5914f4105601` |
+| `unitsml/unitsdb` | `2b460e97dba8690cc65964599e1f68c01bbdd3b1` |
 | `metanorma/sdu-smart` | `f01a626a1166eba3ff01fef5095b84818b4415ca` |
 
 To update the data inputs, update these three `ref:` values in all three workflows, run `npm run build && npm test`, and merge through the normal PR flow. Checkouts use `persist-credentials: false`; CI verifies no Git credentials are persisted before running repository scripts.
@@ -157,12 +157,12 @@ The build produces a fully static multi-page site in `dist/`:
 
 ```bash
 npm run build
-# dist/ contains 1,700+ static HTML pages + assets
+# dist/ contains 3,487 static HTML pages + assets
 ```
 
 ### GitHub Pages
 
-The production base path is `/isq-smart/` (configured in `astro.config.ts`). In dev, the base path is `/` for convenience.
+Production is `https://metanorma.github.io/isq-smart/`; both the origin (`SITE_URL`) and base path (`BASE_PATH`) are configured in `src/site.config.ts` and imported by `astro.config.ts`. In dev, the base path is `/` for convenience.
 
 ### Any static host
 

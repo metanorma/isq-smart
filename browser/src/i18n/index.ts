@@ -1,8 +1,5 @@
 import { messages } from './messages'
 import { MessageLookup } from './MessageLookup'
-import { buildTextMatcher, TextMatcher } from './TextMatcher'
-import { LanguageStore } from './LanguageStore'
-import { createI18nService, I18nService } from './I18nService'
 import { ENG, FRA, defaultLanguage, languageFromCode } from './Language'
 import { BASE_PATH } from '../site.config'
 import type { Language } from './Language'
@@ -10,12 +7,6 @@ import type { Language } from './Language'
 export type Lang = 'en' | 'fr'
 
 const messageLookup = new MessageLookup(messages as unknown as Record<'en' | 'fr', Record<string, unknown>>)
-const textMatcher = buildTextMatcher(messages as unknown as Record<string, unknown>)
-const languageStore = new LanguageStore()
-
-export function createService(): I18nService {
-  return createI18nService(languageStore, messageLookup, textMatcher)
-}
 
 function lookup(lang: Lang, key: string): string | undefined {
   const language = lang === 'fr' ? FRA : ENG
@@ -35,7 +26,9 @@ export function tMap(key: string): Record<Lang, string> {
   }
 }
 
-export { messages, MessageLookup, TextMatcher, LanguageStore, I18nService }
+export { messages, MessageLookup }
+export type { TextMatcher } from './TextMatcher'
+export { LanguageStore } from './LanguageStore'
 export { ENG, FRA, defaultLanguage, languageFromCode }
 export type { Language }
 
