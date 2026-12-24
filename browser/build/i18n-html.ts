@@ -83,15 +83,14 @@ function findTagEnd(html: string, start: number): number {
   return -1
 }
 
-function resolveMessage(key: string): string | undefined {
+function resolveMessage(key: string, base: string = BASE_PATH): string | undefined {
   const value = lookup.resolve(FRA, key)
-  return value === key ? undefined : value
+  return value === key ? undefined : value.replaceAll('{{base}}', base)
 }
 
 function localizeMessageHtml(html: string, base: string): string {
   const bareBase = base.endsWith('/') ? base.slice(0, -1) : base
-  const normalized = base === '/isq-smart/' ? html : html.replaceAll('/isq-smart/', base)
-  return normalized.replace(/(href|src)=(["'])([^"']+)\2/g, (match, attr: string, quote: string, rawUrl: string) => {
+  return html.replace(/(href|src)=(["'])([^"']+)\2/g, (match, attr: string, quote: string, rawUrl: string) => {
     if (!rawUrl.startsWith(`${bareBase}/`)) return match
     const path = rawUrl.slice(bareBase.length)
     if (!isLocalizablePagePath(path)) return match
@@ -181,7 +180,7 @@ export function translateHtml(html: string, options: TranslateOptions = {}): str
     for (const [i18nAttr, targetAttr] of ATTR_TRANSLATIONS) {
       const key = attrs.get(i18nAttr)
       if (!key) continue
-      const translated = resolveMessage(key)
+      const translated = resolveMessage(key, base)
       if (translated !== undefined) tag = setAttr(tag, targetAttr, translated)
     }
 
@@ -224,7 +223,7 @@ export function translateHtml(html: string, options: TranslateOptions = {}): str
     const i18nKey = attrs.get('data-i18n') || (htmlAttr && htmlAttr !== 'true' ? htmlAttr : undefined)
     let frame: Frame = { tag: tagName, skip: skipSelf }
     if (!parentSkip && i18nKey) {
-      const translated = resolveMessage(i18nKey)
+      const translated = resolveMessage(i18nKey, base)
       if (translated !== undefined) {
         const isHtml = attrs.has('data-i18n-html')
         const content = isHtml ? localizeMessageHtml(translated, base) : escapeText(translated)

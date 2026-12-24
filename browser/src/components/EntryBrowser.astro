@@ -175,10 +175,10 @@ const labels = {
 
 <script>
   import { readFilterQuery, writeFilterQuery } from '../lib/filterQuery'
+  import type { EntryBrowserItem as EntryItem } from '../data/entryBrowserIndex'
 
   const root = document.querySelector<HTMLElement>('[data-entry-browser]')
   if (root) {
-    interface EntryItem { i: string; n: string; t: string; tf?: string; s: string[]; u: string[]; p: string; f: string }
     const indexUrl = root.dataset.indexUrl ?? ''
     const locale = root.dataset.locale ?? 'en'
     const list = root.querySelector<HTMLElement>('[data-entry-list]')

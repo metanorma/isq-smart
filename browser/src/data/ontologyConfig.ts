@@ -14,6 +14,12 @@ export const NS = {
   },
 } as const
 
+export const TAXONOMY_NS = {
+  bindingness: { prefix: 'bindingness-type', uri: 'https://w3id.org/standards/smart/taxonomies/bindingness-type/' },
+  publication: { prefix: 'publication-type', uri: 'https://w3id.org/standards/smart/taxonomies/publication-type/' },
+  termForm: { prefix: 'term-form-type', uri: 'https://w3id.org/standards/smart/taxonomies/term-form-type/' },
+} as const
+
 // ── Class qnames ──
 
 export const ONTOLOGY_CLASSES = {
@@ -93,11 +99,11 @@ export function dimensionQname(dimensionSlug: string): string {
 
 /** Controlled vocabulary IRIs used by the linked-data exports. */
 export const VOCAB = {
-  bindingnessNormative: 'bindingness-type:normative',
-  publicationTypeInternationalStandard: 'publication-type:internationalStandard',
-  termFormFullForm: 'term-form-type:fullForm',
-  termFormSymbol: 'term-form-type:symbol',
-  termFormVariant: 'term-form-type:variant',
+  bindingnessNormative: `${TAXONOMY_NS.bindingness.prefix}:normative`,
+  publicationTypeInternationalStandard: `${TAXONOMY_NS.publication.prefix}:internationalStandard`,
+  termFormFullForm: `${TAXONOMY_NS.termForm.prefix}:fullForm`,
+  termFormSymbol: `${TAXONOMY_NS.termForm.prefix}:symbol`,
+  termFormVariant: `${TAXONOMY_NS.termForm.prefix}:variant`,
 } as const
 
 // ── Badge color mapping per ontology class ──

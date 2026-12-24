@@ -11,7 +11,7 @@ import { distHygieneIntegration } from './build/distHygiene'
 import { i18nRoutesIntegration } from './build/i18n-routes'
 import { i18nHtmlIntegration } from './build/i18n-html'
 import { resolveInformationModelDir } from './build/sduSmartPath'
-import { SITE_URL } from './src/site.config'
+import { BASE_PATH, SITE_URL } from './src/site.config'
 import type { BuildPaths } from './build/types'
 
 const here = import.meta.dirname
@@ -44,7 +44,7 @@ const paths: BuildPaths = {
 
 export default defineConfig({
   site: SITE_URL,
-  base: '/isq-smart/',
+  base: BASE_PATH,
   output: 'static',
   integrations: [
     vue({ appEntrypoint: './src/vue-app.ts' }),

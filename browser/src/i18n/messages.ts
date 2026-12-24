@@ -306,7 +306,7 @@ export const messages = {
           "story_1_label": "length",
           "story_2_label": "length of rod",
           "story_3_label": "length of rod AB, 09:15",
-          "entity_note": "The entity axis runs in parallel: <a href='/isq-smart/ontology/ex-rod' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rod</a> is the entity the dedicated quantity characterizes, and <a href='/isq-smart/ontology/ex-rodAB' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rodAB</a> is the instance the measurement was performed on. The RDF source for the whole example is downloadable at <a href='/isq-smart/ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>isq-examples.ttl</a> — and the same intake path lets you supply <a href='/isq-smart/methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>your own measurements</a>."
+          "entity_note": "The entity axis runs in parallel: <a href='{{base}}ontology/ex-rod' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rod</a> is the entity the dedicated quantity characterizes, and <a href='{{base}}ontology/ex-rodAB' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rodAB</a> is the instance the measurement was performed on. The RDF source for the whole example is downloadable at <a href='{{base}}ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>isq-examples.ttl</a> — and the same intake path lets you supply <a href='{{base}}methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>your own measurements</a>."
         },
         "measurements": {
           "title": "Bring your own measurements",
@@ -317,9 +317,9 @@ export const messages = {
           "th_object": "Object",
           "th_meaning": "Meaning",
           "intake_title": "The intake path",
-          "intake_1": "Provide a Turtle file using the isq: terms above — see the <a href='/isq-smart/ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>worked example</a> for a complete graph (rod, length of rod, instantiation, measured result with uncertainty).",
+          "intake_1": "Provide a Turtle file using the isq: terms above — see the <a href='{{base}}ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>worked example</a> for a complete graph (rod, length of rod, instantiation, measured result with uncertainty).",
           "intake_2": "Extend browser/public/ontologies/ with the file (a downstream deployment can add it at build time; no code changes are needed).",
-          "intake_3": "The ontology plugin extracts every new individual automatically: it gets a detail page with its Assertions and Values, RDF exports, and appears in the <a href='/isq-smart/ontology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>measurements index</a>.",
+          "intake_3": "The ontology plugin extracts every new individual automatically: it gets a detail page with its Assertions and Values, RDF exports, and appears in the <a href='{{base}}ontology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>measurements index</a>.",
           "governance_note": "Note: the browser does not validate measurement quality or provenance — that remains the data provider's responsibility (instrument, procedure, and operator metadata can be attached using the same RDF approach, e.g. prov: or smart:Activity).",
           "why_title": "Why a contract, not content",
           "why_body": "Measurement data is inherently third-party: it belongs to laboratories, registries, and industry. Bundling measurements here would blur the line between the standard and its application — precisely the boundary Pendrill (2024) draws at level 3. The contract keeps that boundary clean: the standard defines the quantities, the ontology defines the measurement structure, and whoever measures owns the results."
@@ -327,7 +327,7 @@ export const messages = {
         "measurements_index": {
           "title": "Measurements",
           "intro_1": "Measurement records are <strong>not published by the ISQ Browser</strong>. This page renders <code>isq:MeasuredQuantity</code> individuals supplied by an ontology intake file using the Pendrill measurement model. The bundled rod example is reference data for the model itself.",
-          "intro_2": "To supply your own measurements, see the <a href='/isq-smart/methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>intake contract</a> — a single Turtle file using the <code>isq:</code> terms is all that is required.",
+          "intro_2": "To supply your own measurements, see the <a href='{{base}}methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>intake contract</a> — a single Turtle file using the <code>isq:</code> terms is all that is required.",
           "empty": "No measurement records are loaded."
         }
       },
@@ -1043,7 +1043,7 @@ export const messages = {
           "story_1_label": "longueur",
           "story_2_label": "longueur de tige",
           "story_3_label": "longueur de la tige AB, 09:15",
-          "entity_note": "L'axe des entités est parallèle : <a href='/isq-smart/ontology/ex-rod' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rod</a> est l'entité que la grandeur dédiée caractérise, et <a href='/isq-smart/ontology/ex-rodAB' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rodAB</a> est l'instance sur laquelle la mesure a été effectuée. La source RDF de l'exemple complet est téléchargeable dans <a href='/isq-smart/ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>isq-examples.ttl</a> — et le même chemin d'apport permet de fournir <a href='/isq-smart/methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>vos propres mesures</a>."
+          "entity_note": "L'axe des entités est parallèle : <a href='{{base}}ontology/ex-rod' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rod</a> est l'entité que la grandeur dédiée caractérise, et <a href='{{base}}ontology/ex-rodAB' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>ex:rodAB</a> est l'instance sur laquelle la mesure a été effectuée. La source RDF de l'exemple complet est téléchargeable dans <a href='{{base}}ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>isq-examples.ttl</a> — et le même chemin d'apport permet de fournir <a href='{{base}}methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>vos propres mesures</a>."
         },
         "measurements": {
           "title": "Apportez vos propres mesures",
@@ -1054,9 +1054,9 @@ export const messages = {
           "th_object": "Objet",
           "th_meaning": "Signification",
           "intake_title": "Le chemin d'apport",
-          "intake_1": "Fournir un fichier Turtle utilisant les termes isq: ci-dessus — voir l'<a href='/isq-smart/ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>exemple guidé</a> pour un graphe complet (tige, longueur de tige, instanciation, résultat mesuré avec incertitude).",
+          "intake_1": "Fournir un fichier Turtle utilisant les termes isq: ci-dessus — voir l'<a href='{{base}}ontologies/isq-examples.ttl' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>exemple guidé</a> pour un graphe complet (tige, longueur de tige, instanciation, résultat mesuré avec incertitude).",
           "intake_2": "Ajouter le fichier dans browser/public/ontologies/ (un déploiement aval peut l'ajouter au moment de la compilation ; aucune modification de code n'est nécessaire).",
-          "intake_3": "Le plugin d'ontologie extrait automatiquement chaque nouvel individu : il obtient une page de détail avec ses assertions et ses valeurs, des exports RDF, et apparaît dans l'<a href='/isq-smart/ontology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>index des mesures</a>.",
+          "intake_3": "Le plugin d'ontologie extrait automatiquement chaque nouvel individu : il obtient une page de détail avec ses assertions et ses valeurs, des exports RDF, et apparaît dans l'<a href='{{base}}ontology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>index des mesures</a>.",
           "governance_note": "Note : le navigateur ne valide ni la qualité ni la provenance des mesures — cela reste la responsabilité du fournisseur de données (métadonnées d'instrument, de procédure et d'opérateur annexables selon la même approche RDF, p. ex. prov: ou smart:Activity).",
           "why_title": "Pourquoi un contrat, pas du contenu",
           "why_body": "Les données de mesure sont par nature tierces : elles appartiennent aux laboratoires, aux registres et à l'industrie. Regrouper des mesures ici brouillerait la frontière entre la norme et son application — précisément la limite que Pendrill (2024) trace au niveau 3. Le contrat garde cette frontière nette : la norme définit les grandeurs, l'ontologie définit la structure de mesure, et qui mesure possède les résultats."
@@ -1064,7 +1064,7 @@ export const messages = {
         "measurements_index": {
           "title": "Mesures",
           "intro_1": "Les enregistrements de mesure ne sont <strong>pas publiés par le navigateur ISQ</strong>. Cette page restitue les individus <code>isq:MeasuredQuantity</code> fournis par un fichier d'apport d'ontologie selon le modèle de mesure de Pendrill. L'exemple de la tige fourni avec le site est une donnée de référence pour le modèle lui-même.",
-          "intro_2": "Pour fournir vos propres mesures, voir le <a href='/isq-smart/methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>contrat d'apport</a> — un seul fichier Turtle utilisant les termes <code>isq:</code> suffit.",
+          "intro_2": "Pour fournir vos propres mesures, voir le <a href='{{base}}methodology/measurements' class='text-brand-600 dark:text-brand-400 font-medium hover:underline'>contrat d'apport</a> — un seul fichier Turtle utilisant les termes <code>isq:</code> suffit.",
           "empty": "Aucun enregistrement de mesure chargé."
         }
       },
